@@ -1,0 +1,102 @@
+import type { Sdf } from "@/ui/graphics/sdf/sdf";
+import { roundCone } from "@/ui/graphics/sdf/shapes/round-cone";
+import { sphere } from "@/ui/graphics/sdf/shapes/sphere";
+import { bounded } from "@/ui/graphics/sdf/operations/bounded";
+import { rotateZ } from "@/ui/graphics/sdf/operations/rotate-z";
+import { smoothUnion } from "@/ui/graphics/sdf/operations/smooth-union";
+import { translate } from "@/ui/graphics/sdf/operations/translate";
+
+const ARM = 1;
+const HUB = 0.18;
+const ROOT = 0.15;
+const NECK = 0.068;
+const NECK_AT = 0.66;
+const BALL = 0.15;
+const BALL_AT = 0.82;
+const TIP = 0.026;
+const TIP_AT = 0.94;
+/** Fillets where the arms meet the hub, and where each neck swells into its ball. */
+const FILLET = 0.1;
+const SWELL = 0.09;
+/** The cross-arm tilts a touch, like the logo's. */
+const TILT = -0.1;
+
+const s = (fraction: number) => fraction * ARM;
+
+function ballArm(dx: number, dy: number): Sdf {
+  return smoothUnion(
+    s(SWELL),
+    roundCone(0, 0, 0, dx * s(NECK_AT), dy * s(NECK_AT), 0, s(ROOT), s(NECK)),
+    translate(sphere(s(BALL)), dx * s(BALL_AT), dy * s(BALL_AT), 0),
+  );
+}
+
+function pointArm(dz: number): Sdf {
+  return roundCone(0, 0, 0, 0, 0, dz * s(TIP_AT), s(ROOT), s(TIP));
+}
+
+const jack = smoothUnion(
+  s(FILLET),
+  sphere(s(HUB)),
+  ballArm(1, 0),
+  ballArm(-1, 0),
+  ballArm(0, 1),
+  ballArm(0, -1),
+  pointArm(1),
+  pointArm(-1),
+);
+
+const EXTENT = ARM * 1;
+
+/**
+ * The jack's six rounded ends in its own space, tilt included: the four balls
+ * along +x, -x, +y and -y, then the two points along +z and -z.
+ */
+const ends = (() => {
+  const c = Math.cos(TILT);
+  const n = Math.sin(TILT);
+  const ball = (dx: number, dy: number) => ({
+    centre: [(dx * c - dy * n) * s(BALL_AT), (dx * n + dy * c) * s(BALL_AT), 0] as const,
+    radius: s(BALL),
+  });
+  const point = (dz: number) => ({ centre: [0, 0, dz * s(TIP_AT)] as const, radius: s(TIP) });
+  return [ball(1, 0), ball(-1, 0), ball(0, 1), ball(0, -1), point(1), point(-1)] as const;
+})();
+
+/**
+ * The JAC mark as a solid, and what else needs its shape: a jack, centred on
+ * the origin, posed as the logo draws it when seen from +z. Shaped after cast
+ * toy jacks: six thick arms meet in a hub with wide fillets. Four lie in the
+ * picture plane, narrow to a neck and swell into a ball; the two facing toward
+ * and away from the viewer are straight cones from the hub to a point. Sizes
+ * are fractions of one arm.
+ */
+export const jackMarkSolid = {
+  /**
+   * The solid itself. Seen straight down its z axis, +y at the top, it is
+   * also the flat logo: `silhouette` cuts the logo's outline from it, so a
+   * flat logo and the 3D jack never disagree.
+   */
+  sdf: bounded(rotateZ(jack, TILT), 0, 0, 0, EXTENT) as Sdf,
+  /** Half the side of a cube centred on the origin that holds the whole jack. */
+  extent: EXTENT,
+  /**
+   * The jack's arms, for anything that needs its shape other than as a solid,
+   * such as a physics body: each arm's radius where it leaves the hub (`root`),
+   * at its neck and at its end, and how far along it each sits; the cross-arm's tilt.
+   */
+  arms: {
+    hub: s(HUB),
+    root: s(ROOT),
+    neck: s(NECK),
+    neckAt: s(NECK_AT),
+    ball: s(BALL),
+    ballAt: s(BALL_AT),
+    tip: s(TIP),
+    tipAt: s(TIP_AT),
+    tilt: TILT,
+  },
+  /** The six ends, balls then points, each the centre and radius of the curve a floor would touch. */
+  ends,
+  label: "The JAC mark: a jack, seen from above.",
+} as const;

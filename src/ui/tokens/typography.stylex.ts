@@ -1,0 +1,39 @@
+import * as stylex from "@stylexjs/stylex";
+
+/** Families point at the CSS variables next/font sets on <html> (src/ui/fonts/fonts.ts). */
+export const fontFamily = stylex.defineVars({
+  sans: "var(--font-sans), ui-sans-serif, system-ui, sans-serif",
+  mono: "var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace",
+});
+
+/** Fluid scale: each step clamps between a mobile and a desktop size. */
+export const fontSize = stylex.defineVars({
+  xs: "0.75rem",
+  sm: "0.875rem",
+  md: "1rem",
+  lg: "clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem)",
+  xl: "clamp(1.375rem, 1.2rem + 0.75vw, 1.75rem)",
+  xxl: "clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem)",
+  display: "clamp(2.5rem, 1.8rem + 3vw, 4rem)",
+});
+
+export const fontWeight = stylex.defineVars({
+  regular: "400",
+  medium: "500",
+  semibold: "600",
+  bold: "700",
+});
+
+export const lineHeight = stylex.defineVars({
+  tight: "1.05",
+  snug: "1.25",
+  normal: "1.5",
+  relaxed: "1.7",
+});
+
+export const letterSpacing = stylex.defineVars({
+  tight: "-0.03em",
+  snug: "-0.015em",
+  normal: "0",
+  wide: "0.06em",
+});

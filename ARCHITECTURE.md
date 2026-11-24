@@ -1,0 +1,208 @@
+# Architecture
+
+How the JAC marketing site is put together: what it is for, how the code is laid out, and the tooling behind its figures (the 3D jacks, and the 2D product mocks). For the rules every change follows (layering, StyleX, Motion), see [AGENTS.md](AGENTS.md); this file is the map, that one is the law.
+
+## Purpose
+
+The site markets **JAC**, a lightweight agent SDK: a library developers import to give agents tools, run them on any model, and stream every step to their UI as events. It is not an agent product. The site's job is to say that in seconds and then show it: a hero where three toy jacks are agents at work, a quick start, the models it runs on, and the features, each with a live visual.
+
+## Stack
+
+| Concern | Tool |
+| --- | --- |
+| Framework | Next.js 16 (App Router, Turbopack, `cacheComponents`), React 19 |
+| Language, runtime | TypeScript, Bun (`bun` / `bunx` only) |
+| Styling | StyleX, compiled by the Rust/SWC plugin (no Babel) |
+| Animation | Motion (`LazyMotion strict`, `m.*` components) |
+| 3D | three.js 0.180, with solids modelled as signed distance functions and meshed in house |
+| Code highlighting | Shiki, server only |
+| Icons | lucide-react; simple-icons for model marks, server only |
+
+```bash
+bun run dev        # localhost:3000
+bun run check      # tsc + eslint
+bun run test       # rules tests, then the production build's e2e suite (see "Tests")
+bun run build
+bun run bake:drop  # re-simulate the hero's jack drop (see "Baked physics")
+```
+
+## Structure
+
+```
+src/
+  app/          Routes only: the home page, the 404, the icon.
+  sdk/          Feature modules: what the site is about. Each owns its model (data, copy) and the components that draw it.
+                The product's language, as model only: facts, run events, model providers, sample agents.
+  billing/      Pricing.
+  account/      Session (the seam auth plugs into).
+  site/         Routes, header, footer, the JAC mark (flat and live 3D), the floor scene of jacks and a ball, the 404.
+  marketing/    Landing sections, one folder each: hero, quickstart, features (a folder per card), models, model-brands, pricing, cta, faq.
+  ui/           The design system and engines. Knows nothing about JAC.
+    tokens/       StyleX tokens: color, space, radius, typography, layout, media, container, motion, shadow, layer.
+    primitives/   Stack, Text, Heading, Button, Link, Surface, Section, Badge, StatusDot, FigureSection, ...
+    styles/       Shared style maps: fillStyles (background and ink, paired), truncateStyles.
+    graphics/     Figure tooling: sdf/ and quaternion/ (one function per file), prints/, solid-stage/ (3D, grouped by concern).
+    annotate/     Labels laid over a figure: top layer, pinned, name tag, shimmer text.
+    mock/         Product mocks, in parts: window, app layout, toolbar, table head, status chip, sidebar, cursor.
+    seo/          Structured data.
+    card-stack/ code/ tabs/ disclosure/ motion/ icons/ fonts/ global/
+scripts/        Offline tools, never shipped: a rigid-body solver and the drop bake.
+tests/          rules/ (architecture, read from the source) and e2e/ (the production build in Chrome).
+```
+
+Imports point one way, `app → feature modules → ui`, and ESLint and the rules tests enforce it. A feature module may read another's model (marketing reads sdk's sample agents), never its components. Anything with meaning on the site lives in its feature module; `ui/` holds whole kits that know nothing of the site (see AGENTS.md, "Where code goes").
+
+### The pages
+
+**Home** (`app/(marketing)/page.tsx`), top to bottom: Hero, Quickstart, Models, Features, Pricing, CTA, FAQ. The FAQ is also published as a schema.org `FAQPage` for search.
+
+**404** (`app/not-found.tsx`): "We dropped the ball", beside the jacks and a ball that drops in, bounces, and goes flat.
+
+## 3D figures
+
+Every 3D figure (the hero, the 404, the live logo in the header and footer) runs on one pipeline: model a solid as a signed distance function, mesh it once, and hand the meshes to a stage that poses, lights and draws them with three.js.
+
+### 1. Solids: `ui/graphics/sdf/`
+
+| File | What it does |
+| --- | --- |
+| `sdf.ts` | The `Sdf` type: a solid as its signed distance function. |
+| `shapes/` | Distance functions, one per file: sphere, torus, round cone. |
+| `operations/` | One per file: translate, rotate (about y, about z, by a matrix), smooth union, smooth subtract, bounded. |
+| `mesh-sdf.ts` | Meshes a distance function into triangles (surface nets) with smooth normals. |
+| `rest-on-floor.ts` | Finds the turn and lift that set a solid down on three of its rounded ends, as a tossed jack lands. |
+
+The JAC mark's jack is built this way in `site/mark/jack-mark-solid.ts` (six arms filleted into a hub), with `jack-mark-resting.ts` setting it down on three ends.
+
+### 2. The stage: `ui/graphics/solid-stage/`
+
+`SolidStage` (`solid-stage.tsx`) is the React leaf. It takes **pieces** (a solid, a pose over time, a tone, an optional finish, shadow, drag mode, morph and screen anchors) and a **view** (camera position, target, field of view), and draws on a `StageCanvas`. A stage builds only once it comes within a screen of the viewport, so one far down the page costs nothing at load; three.js loads in its own chunk, and `mesh-pieces.ts` meshes one solid per task so the page keeps painting while it does. The render loop runs only while the canvas is on screen; with reduced motion it draws one still frame at `stillAt`. Each stage leaves `performance` marks (`solid-stage:shown`, `solid-stage:mesh`) that the e2e tests read.
+
+`stage.ts` builds the scene from parts grouped by concern:
+
+| Part | How |
+| --- | --- |
+| Renderer | `WebGLRenderer` with alpha (the page shows through), antialiasing, `NeutralToneMapping`, pixel ratio capped at 2. |
+| Reflections | A `RoomEnvironment` prefiltered with `PMREMGenerator`: soft studio light for glossy and metal finishes. |
+| Lights | `lighting/stage-lights.ts`: a key light from above, front and left, which casts shadows; a rim light from behind, coloured by the lead finish (JAC's sage for the black plastic); a hemisphere bounce from the floor on dark pages. |
+| Floor | `floor/floor-shadow.ts`: on a light page an unseen `ShadowMaterial` that only darkens where shadows fall; on a dark page a matte lit pool fading out at its edges. VSM shadow maps for soft shadows. The floor fades toward the canvas edges so it never meets a border in a line. |
+| Contact shadows | `floor/contact-shadows.ts`: a soft dark disc under each piece that rests on the floor, tracking it as it moves. |
+| Materials, geometry | `materials/finish-materials.ts` makes one material per finish in use; `piece-geometries.ts` one geometry per solid, and its own for a piece that changes shape. |
+| Resize | Fits the drawing buffer only when the canvas's size changes, and redraws the last frame in the same callback: resizing a WebGL buffer clears it, and a cleared canvas left for the browser to paint flickers. |
+| Bleed | Optionally the canvas reaches past its frame (`setViewOffset` plus a CSS mask), so things falling or rolling in fade in instead of crossing a border. |
+| Morph | A piece can carry a second shape as a morph target (the 404's ball going flat, from `site/floor-scene/deflate.ts`). |
+| Drag | `pointer/piece-drag.ts`: a mouse turns the piece under it, freely or only about the vertical for pieces resting on the floor. |
+| Hover and tracking | `pointer/piece-picker.ts` and `pointer/piece-hover.ts` find the piece under the pointer (tap to pick on touch); `tracking/track-pieces.ts` reports where each piece and its anchors are on screen, through `onTrack`, so HTML labels can follow them. |
+| Floor pulses | `floor/floor-pulses.ts`: a pool of light that swells under a piece, as when an agent starts a step. |
+
+Pieces can also play a **baked track** (`motion/sample-track.ts`): motion recorded from a simulation, sampled by time.
+
+### 3. Finishes: `ui/graphics/solid-stage/materials/finishes.ts`
+
+A finish is a `MeshPhysicalMaterial` setting, plus optionally a procedural surface painted in the solid's own space (`paint-surface.ts`, a shader patch with simplex noise: grain, rust, chipped paint, speckle) and its own rim-light colour.
+
+| Finish | Look | Used by |
+| --- | --- | --- |
+| `smoked-plastic` | Black plastic cast a little clear, thin-film rainbow, sage rim | Hero, front jack |
+| `chrome` | Polished chrome plate | Hero, back left |
+| `black-plastic-sage` | Black lacquered plastic, sage rim | Hero, back right; 404; logo (light page) |
+| `gloss` | Lacquered gloss in the tone's colour | Logo (dark page); the stage's default |
+| `cast-iron`, `cast-iron-lit` | Pitted old iron (the lit one for dark pages) | 404 |
+| `chipped-paint` | Enamel chipped back to metal | 404 |
+| `sage-rubber` | Satin sage rubber with a moulded seam | The ball |
+
+Colours come from tokens, never from the figure code: `color.figure` (the jacks' body), `color.figureAccent` (the ball), `color.accentGlow` (the rim), `color.figureFloor` (the floor). The stage reads them live, so the scene follows the page's light or dark scheme.
+
+### 4. The floor scene: `site/floor-scene/`
+
+The hero and the 404 share one scene: three jacks close together and a sage rubber ball in front.
+
+- `floor-scene-layout.ts` fixes where everything rests, the camera (a long lens from low and left), gravity, and the canvas bleed.
+- `jacks/` and `ball/` build the pieces: a jack resting or dropped, the ball rolling in or dropped. `BallFlight` works the drop through landing by landing. `floor-scene.ts` puts them together. The hero opens with the jacks dropped from above (the baked drop) as the ball rolls in from the right and settles with its seam low across its front. The 404 drops the ball instead, which bounces, rolls, and slowly goes flat.
+
+### The models section: `marketing/models/`
+
+Each model provider's mark as a die-cut sticker (`scenes/stickers/`), tossed onto the hero's floor seen through the hero's camera (`scenes/desk/desk-camera.ts`). Pointing at a sticker names its model in the heading's lead (`NamedModelProvider`, read with `useNamedModel`); clicking one presses it down and keeps its tag up; a fingertip slides one about, nudging the others aside. Each sticker's moves run on a `SceneClock`, which replaces a piece's move from a moment on. The marks and their colours come from `model-brands/`.
+
+### 5. Baked physics: `scripts/`
+
+Offline, never shipped. `scripts/physics/` is a small sequential-impulse rigid-body solver over clusters of spheres (`SphereWorld` steps `SphereBody`s; `find-contacts.ts` finds where they touch; `jack-body.ts` builds a jack from spheres). `bake-floor-drop.ts` (`bun run bake:drop`) drops each jack on its own, keeps only falls that land on three ends and never touch another jack or the ball, turns and slides each fall to rest exactly where the layout puts it, and writes the frames to `site/floor-scene/floor-drop.ts`. Rerun it whenever the layout changes.
+
+### 6. Labels over the 3D: `ui/annotate/` and the hero's agents
+
+HTML, not WebGL, so text stays crisp and accessible.
+
+- `TopLayer` draws a figure's annotations in a layer above the page's content and under the sticky header, inside `<main>` so assistive tech finds them in a landmark.
+- `Pinned` places something at a point given as shares of the frame, which is what `onTrack` reports.
+- `NameTag` is the small mono tag; `ShimmerText` sweeps a band of light across a label at work.
+
+The hero (`marketing/hero/agents/`) uses these: each jack is an agent (research, design, coding, from `sdk/agents/sample-agents.ts`). Hovering a jack plays its job on its own name tag, one streamed step at a time in a vertical ticker, from its user's message to the outcome, while a pool of light swells under it.
+
+## 2D figures and feature mocks
+
+### Mocks: `ui/mock/`
+
+The feature visuals are the apps you'd see each capability in, every part real: your app's chat, a cloud console beside your editor, JAC's console, and your admin dashboard.
+
+| Piece | Use |
+| --- | --- |
+| `MockWindow` | An app window: its title bar (`MockWindowBar`: `MockTrafficLights` and an address pill) over the body, on the canvas or, as a terminal, in the inverse. |
+| `MockApp` | An app's layout: its sidebar beside the page it has open. Measures itself, so what's in it shows more once there is room, and is positioned, for a cursor laid over it. |
+| `MockToolbar` | The bar across the top of a page: its title and controls, ruled off. |
+| `MockTableHead` | The labels over a table's columns, in small mono type. |
+| `MockChip` | A status pill ("Working", "Done"): neutral, or sage while active. |
+| `MockSidebar` | An app's sidebar: brand and pages, icons only until its container is wide enough for their names. |
+| `MockCursor` | A pointer that travels about a mock, presses, and can carry a name tag. |
+| `useTargetPoint` | Where an element marked `data-target` sits in a mock, for the cursor to travel to, measured from layout so it holds at any width. |
+
+The style rules the mocks follow:
+
+- **Real apps, real words.** Each mock is the app the feature lives in, with real content: the question, the steps, the code, the calls and their costs. Agents are named, with their model's mark on a tile tinted in its colour.
+- **A cursor shows the feature.** Where a feature is something you'd open or inspect (a step's event, a tool call's result, a run's log), a cursor goes there and opens it.
+- **Sage means at work.** Running steps, active chips and lit tools are `color.accent` (or `accentSoft` behind it); everything else is ink and line tokens.
+- **Flat surfaces.** `color.canvas` and `color.surface` fills, `color.line` hairlines, `shadow.card` at most.
+
+### The features section: `marketing/features/`
+
+A 2×2 grid of `FeatureCard`s under a large centred heading. Each card's visual rises out of the card's top edge and sinks into a fade at its bottom (a fixed 380px stage).
+
+| Card | Visual | Lives in |
+| --- | --- | --- |
+| Every step, ready to render | Your app's chat: the agent's steps stream in, then a cursor opens a step's `RunEvent` | `features/events/research-chat-viz.tsx` |
+| Cloud agents, local execution | A cloud console's logs as the call goes out and back, beside an editor where the agent's caret makes the edit | `features/bridge/tool-bridge-viz.tsx` |
+| The tools every agent needs | JAC's console: a run's hosted tool calls, billed to one key, a cursor opening each one's result | `features/hosted-tools/tool-calls-console.tsx` |
+| Tokens and cost on every run | Your admin's usage page: spend by model, the run landing, a cursor opening its log | `features/usage/usage-admin-viz.tsx` |
+
+Each card's folder holds what it shows, one file per part a visitor can point at (the console's sidebar, a log line, the run log drawer), with its sample data beside it; `agents/` and `sites/` hold what more than one card draws. The visuals play on a timer while on screen (`useTicker` in `ui/motion/`) and hold their finished state when motion is reduced. Code in them is highlighted on the server, as the quick start's is.
+
+### Other figure tooling
+
+| Tool | What | Used by |
+| --- | --- | --- |
+| `ui/card-stack/` | A deck whose front card is readable and the rest peek out above it | The quick start |
+
+## Styling reference
+
+StyleX is the only styling channel: no Tailwind, CSS modules, inline styles or class strings. Tokens live in `ui/tokens/*.stylex.ts`; components never use a raw colour, size or duration where a token exists.
+
+| Token file | Holds |
+| --- | --- |
+| `color` | Semantic roles: `ink`, `inkMuted`, `inkSubtle`, `canvas`, `surface`, `line`, `accent`, `accentSoft`, `accentInk`, `inverse`, `inverseInk`, and the figure roles above. Each has a dark-page value. |
+| `space`, `radius`, `typography`, `layout` | Spacing, corners, type scale, page widths. |
+| `media`, `container` | Breakpoints and container queries (`defineConsts`). |
+| `motion` | Durations and easings, mirrored for JS in `ui/motion/transition.ts`. |
+| `shadow` | `card`, `float`. |
+| `layer` | Stacking: annotations under the header. |
+
+Text tokens (`ink`, `inkMuted`, `inkSubtle`) hold 4.5:1 contrast against `canvas`, `surface` and `surfaceRaised` in both schemes, so small text passes WCAG AA wherever it sits.
+
+Two deliberate exceptions, each confined to one file: `ShimmerText` animates a background position (a shimmer has to move through the letters), and the stage's canvas styles are dynamic StyleX functions sized from its bleed.
+
+## Tests
+
+| Suite | Runs | Checks |
+| --- | --- | --- |
+| `tests/rules/` | `bun run test:rules`, in a fraction of a second | The AGENTS.md rules, read from the source with the TypeScript compiler: one export per file, named for it; no barrels; kebab-case; files under 300 lines; no divider comments; JSDoc for module comments; dependency direction, `@/` imports only, no reaching into another module's components, nothing dead; bare elements nested at most 2 deep, at most 6 per component; no copy, `className`/`style` or raw colours in components; `"use client"` only at boundaries, never on routes or sections. |
+| `tests/e2e/` | `bun run test:e2e`: builds, serves the production build on :3100, drives the local Chrome | 3D first draw and meshing within budget, no long task over budget at load, a stage below the fold not built until approached; resizing never paints a stage blank; a steady frame rate (skipped on a software renderer); every section renders in order with no console errors or failed requests; the FAQ's structured data; the 404; axe in light and dark; Lighthouse scores for the home page. |
+
+Budgets live in `tests/e2e/budgets.ts`. Lighthouse can't score a page served with a 404 status, so the 404's accessibility is left to axe.
