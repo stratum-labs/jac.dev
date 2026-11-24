@@ -1,7 +1,8 @@
 import { type Camera, type Object3D, Vector3 } from "three";
 
-import { frameShare } from "@/ui/graphics/solid-stage/camera/frame-share";
-import type { StageBleed, TrackedPiece, Vec3 } from "@/ui/graphics/solid-stage/stage-types";
+import { toFrameShare } from "@/ui/graphics/solid-stage/camera/to-frame-share";
+import type { Vec3 } from "@/ui/graphics/vector/vec3";
+import type { StageBleed, TrackedPiece } from "@/ui/graphics/solid-stage/stage-types";
 
 /**
  * Where each piece's centre and anchors (points in its own space) are on
@@ -27,11 +28,11 @@ export function trackPieces(
     piece.getWorldPosition(centre);
     toCamera.copy(camera.position).sub(centre).normalize();
     return {
-      centre: frameShare(camera, centre, scratch, bleed),
+      centre: toFrameShare(camera, centre, scratch, bleed),
       anchors: (anchors[i] ?? []).map((local) => {
         const world = new Vector3(...local).applyMatrix4(piece.matrixWorld);
         const facing = out.copy(world).sub(centre).normalize().dot(toCamera);
-        return { ...frameShare(camera, world, scratch, bleed), facing };
+        return { ...toFrameShare(camera, world, scratch, bleed), facing };
       }),
     };
   });

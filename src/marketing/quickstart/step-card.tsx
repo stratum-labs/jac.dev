@@ -1,6 +1,6 @@
 import { LanguageCells } from "@/marketing/quickstart/language-cells";
 import { languages } from "@/marketing/quickstart/languages";
-import type { Step } from "@/marketing/quickstart/quickstart-steps";
+import type { QuickstartStep } from "@/marketing/quickstart/quickstart-steps";
 import { StepTitle } from "@/marketing/quickstart/step-title";
 import { CodeBlock } from "@/ui/code/code-block";
 import { CodeCard } from "@/ui/code/code-card";
@@ -12,7 +12,7 @@ import { WhenTab } from "@/ui/tabs/when-tab";
  * One quick-start step. Every language's code is highlighted on the server;
  * the shared language tabs decide which one shows.
  */
-export function StepCard({ step, number }: { step: Step; number: number }) {
+export function StepCard({ step, number }: { step: QuickstartStep; number: number }) {
   return (
     <CodeCard
       tabs={<LanguageCells />}

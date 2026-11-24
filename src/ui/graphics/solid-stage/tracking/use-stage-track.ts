@@ -7,16 +7,16 @@ import type { StageTrack } from "@/ui/graphics/solid-stage/stage-types";
 /** Movement smaller than this share of the frame is not worth a re-render. */
 const STILL = 0.0005;
 
-const near = (a: number, b: number) => Math.abs(a - b) < STILL;
+const barelyMoved = (a: number, b: number) => Math.abs(a - b) < STILL;
 
-function same(a: StageTrack, b: StageTrack): boolean {
+function sameTrack(a: StageTrack, b: StageTrack): boolean {
   if (a.hovered !== b.hovered || a.held !== b.held || a.pieces.length !== b.pieces.length) return false;
   return a.pieces.every((piece, i) => {
     const other = b.pieces[i];
     return (
-      near(piece.centre.x, other.centre.x) &&
-      near(piece.centre.y, other.centre.y) &&
-      piece.anchors.every((anchor, j) => near(anchor.x, other.anchors[j].x) && near(anchor.y, other.anchors[j].y))
+      barelyMoved(piece.centre.x, other.centre.x) &&
+      barelyMoved(piece.centre.y, other.centre.y) &&
+      piece.anchors.every((anchor, j) => barelyMoved(anchor.x, other.anchors[j].x) && barelyMoved(anchor.y, other.anchors[j].y))
     );
   });
 }
@@ -29,7 +29,7 @@ export function useStageTrack() {
   const [track, setTrack] = useState<StageTrack>();
   const last = useRef<StageTrack>(undefined);
   const onTrack = useCallback((next: StageTrack) => {
-    if (last.current && same(last.current, next)) return;
+    if (last.current && sameTrack(last.current, next)) return;
     last.current = next;
     setTrack(next);
   }, []);

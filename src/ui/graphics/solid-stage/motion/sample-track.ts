@@ -1,5 +1,6 @@
 import { slerp } from "@/ui/graphics/quaternion/slerp";
-import type { Quat, Vec3 } from "@/ui/graphics/solid-stage/stage-types";
+import type { Quat } from "@/ui/graphics/quaternion/quat";
+import type { Vec3 } from "@/ui/graphics/vector/vec3";
 
 /**
  * A solid's motion recorded from a simulation: `rate` frames a second, each

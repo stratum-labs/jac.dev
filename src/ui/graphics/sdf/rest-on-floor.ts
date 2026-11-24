@@ -1,17 +1,13 @@
-import { type Mat3 } from "@/ui/graphics/sdf/operations/rotate-by";
-
-type Vec3 = readonly [x: number, y: number, z: number];
+import type { Mat3 } from "@/ui/graphics/mat3/mat3";
+import { cross } from "@/ui/graphics/vector/cross";
+import { dot } from "@/ui/graphics/vector/dot";
+import { normalize } from "@/ui/graphics/vector/normalize";
+import { scale } from "@/ui/graphics/vector/scale";
+import { subtract } from "@/ui/graphics/vector/subtract";
+import type { Vec3 } from "@/ui/graphics/vector/vec3";
 
 /** A rounded end a solid can stand on: the centre of its curve and the curve's radius. */
 export type Foot = { centre: Vec3; radius: number };
-
-const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const unit = (a: Vec3): Vec3 => {
-  const length = Math.hypot(a[0], a[1], a[2]);
-  return [a[0] / length, a[1] / length, a[2] / length];
-};
 
 /**
  * How a solid sits when set down on three of its rounded ends: the rotation
@@ -21,11 +17,11 @@ const unit = (a: Vec3): Vec3 => {
 export function restOnFloor(feet: readonly [Foot, Foot, Foot]): { rotation: Mat3; lift: number } {
   // "Up" starts pointing away from the feet; each pass finds the plane that
   // touches all three ends from below and takes its normal as the new "up".
-  let up = unit(feet.reduce<Vec3>((sum, foot) => sub(sum, foot.centre), [0, 0, 0]));
+  let up = normalize(feet.reduce<Vec3>((sum, foot) => subtract(sum, foot.centre), [0, 0, 0]));
   let contacts: Vec3[] = [];
   for (let pass = 0; pass < 32; pass++) {
-    contacts = feet.map(({ centre, radius }) => sub(centre, [up[0] * radius, up[1] * radius, up[2] * radius]));
-    let normal = unit(cross(sub(contacts[1], contacts[0]), sub(contacts[2], contacts[0])));
+    contacts = feet.map(({ centre, radius }) => subtract(centre, scale(up, radius)));
+    let normal = normalize(cross(subtract(contacts[1], contacts[0]), subtract(contacts[2], contacts[0])));
     if (dot(normal, up) < 0) normal = [-normal[0], -normal[1], -normal[2]];
     up = normal;
   }

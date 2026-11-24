@@ -21,23 +21,24 @@ const SWELL = 0.09;
 /** The cross-arm tilts a touch, like the logo's. */
 const TILT = -0.1;
 
-const s = (fraction: number) => fraction * ARM;
+/** A size given as a fraction of one arm, in the solid's units. */
+const arms = (fraction: number) => fraction * ARM;
 
 function ballArm(dx: number, dy: number): Sdf {
   return smoothUnion(
-    s(SWELL),
-    roundCone(0, 0, 0, dx * s(NECK_AT), dy * s(NECK_AT), 0, s(ROOT), s(NECK)),
-    translate(sphere(s(BALL)), dx * s(BALL_AT), dy * s(BALL_AT), 0),
+    arms(SWELL),
+    roundCone(0, 0, 0, dx * arms(NECK_AT), dy * arms(NECK_AT), 0, arms(ROOT), arms(NECK)),
+    translate(sphere(arms(BALL)), dx * arms(BALL_AT), dy * arms(BALL_AT), 0),
   );
 }
 
 function pointArm(dz: number): Sdf {
-  return roundCone(0, 0, 0, 0, 0, dz * s(TIP_AT), s(ROOT), s(TIP));
+  return roundCone(0, 0, 0, 0, 0, dz * arms(TIP_AT), arms(ROOT), arms(TIP));
 }
 
 const jack = smoothUnion(
-  s(FILLET),
-  sphere(s(HUB)),
+  arms(FILLET),
+  sphere(arms(HUB)),
   ballArm(1, 0),
   ballArm(-1, 0),
   ballArm(0, 1),
@@ -56,10 +57,10 @@ const ends = (() => {
   const c = Math.cos(TILT);
   const n = Math.sin(TILT);
   const ball = (dx: number, dy: number) => ({
-    centre: [(dx * c - dy * n) * s(BALL_AT), (dx * n + dy * c) * s(BALL_AT), 0] as const,
-    radius: s(BALL),
+    centre: [(dx * c - dy * n) * arms(BALL_AT), (dx * n + dy * c) * arms(BALL_AT), 0] as const,
+    radius: arms(BALL),
   });
-  const point = (dz: number) => ({ centre: [0, 0, dz * s(TIP_AT)] as const, radius: s(TIP) });
+  const point = (dz: number) => ({ centre: [0, 0, dz * arms(TIP_AT)] as const, radius: arms(TIP) });
   return [ball(1, 0), ball(-1, 0), ball(0, 1), ball(0, -1), point(1), point(-1)] as const;
 })();
 
@@ -86,14 +87,14 @@ export const jackMarkSolid = {
    * at its neck and at its end, and how far along it each sits; the cross-arm's tilt.
    */
   arms: {
-    hub: s(HUB),
-    root: s(ROOT),
-    neck: s(NECK),
-    neckAt: s(NECK_AT),
-    ball: s(BALL),
-    ballAt: s(BALL_AT),
-    tip: s(TIP),
-    tipAt: s(TIP_AT),
+    hub: arms(HUB),
+    root: arms(ROOT),
+    neck: arms(NECK),
+    neckAt: arms(NECK_AT),
+    ball: arms(BALL),
+    ballAt: arms(BALL_AT),
+    tip: arms(TIP),
+    tipAt: arms(TIP_AT),
     tilt: TILT,
   },
   /** The six ends, balls then points, each the centre and radius of the curve a floor would touch. */

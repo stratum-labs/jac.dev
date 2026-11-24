@@ -1,5 +1,5 @@
 import { orbitView } from "@/ui/graphics/solid-stage/camera/orbit-view";
-import type { Vec3 } from "@/ui/graphics/solid-stage/stage-types";
+import type { Vec3 } from "@/ui/graphics/vector/vec3";
 
 /**
  * The hero's camera, so the desk is the same ground the jacks stand on:

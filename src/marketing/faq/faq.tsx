@@ -1,8 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 
 import { faqCopy } from "@/marketing/faq/faq-copy";
-import { faqPageSchema } from "@/marketing/faq/faq-page-schema";
-import { questions } from "@/marketing/faq/questions";
+import { type Question, questions } from "@/marketing/faq/questions";
 import { anchors } from "@/site/anchors";
 import { Disclosure } from "@/ui/disclosure/disclosure";
 import { Reveal } from "@/ui/motion/reveal";
@@ -28,6 +27,19 @@ export function Faq() {
       </Reveal>
     </Section>
   );
+}
+
+/** The questions as a schema.org FAQPage, so search engines can show them as rich results. */
+function faqPageSchema(questions: ReadonlyArray<Question>) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: questions.map(({ question, answer }) => ({
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: { "@type": "Answer", text: answer },
+    })),
+  };
 }
 
 const styles = stylex.create({

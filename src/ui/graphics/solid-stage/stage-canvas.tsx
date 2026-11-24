@@ -1,3 +1,4 @@
+import { sharePercent } from "@/ui/annotate/share-percent";
 import type { ReactNode, RefObject } from "react";
 import * as stylex from "@stylexjs/stylex";
 
@@ -16,7 +17,6 @@ type StageCanvasProps = {
   xstyle?: stylex.StyleXStyles;
 };
 
-const pct = (share: number) => `${(share * 100).toFixed(3)}%`;
 
 /**
  * The canvas a stage draws on, in the page's layout at `aspect`: on its own,
@@ -38,8 +38,8 @@ export function StageCanvas({ canvasRef, frameRef, label, aspect, bleed, layer, 
   const across = 1 + left + right;
   const down = 1 + top + bottom;
   const mask = [
-    `linear-gradient(to right, transparent, black ${pct(left / across)}, black ${pct((1 + left) / across)}, ${right ? "transparent" : "black"})`,
-    `linear-gradient(to bottom, transparent, black ${pct(top / down)}, black ${pct((1 + top) / down)}, ${bottom ? "transparent" : "black"})`,
+    `linear-gradient(to right, transparent, black ${sharePercent(left / across)}, black ${sharePercent((1 + left) / across)}, ${right ? "transparent" : "black"})`,
+    `linear-gradient(to bottom, transparent, black ${sharePercent(top / down)}, black ${sharePercent((1 + top) / down)}, ${bottom ? "transparent" : "black"})`,
   ].join(", ");
   return (
     <div ref={frameRef} {...stylex.props(styles.frame, styles.aspect(aspect), xstyle)}>
@@ -47,7 +47,7 @@ export function StageCanvas({ canvasRef, frameRef, label, aspect, bleed, layer, 
         ref={canvasRef}
         role="img"
         aria-label={label}
-        {...stylex.props(styles.spill, styles.spillBy(pct(-top), pct(-left), pct(across), pct(down)), styles.fade(mask))}
+        {...stylex.props(styles.spill, styles.spillBy(sharePercent(-top), sharePercent(-left), sharePercent(across), sharePercent(down)), styles.fade(mask))}
       />
       {layer}
     </div>

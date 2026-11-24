@@ -1,11 +1,11 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useRef } from "react";
 import * as stylex from "@stylexjs/stylex";
 
-import { cssRgb } from "@/ui/graphics/css-rgb";
-import { drawSvg } from "@/ui/graphics/prints/draw-svg";
+import { cssToRgb } from "@/ui/graphics/css-to-rgb";
 import { resolveToken } from "@/ui/graphics/resolve-token";
+import { rgbString } from "@/ui/graphics/rgb-string";
 
 type ArtPrintsProps = {
   /** SVG artwork, one canvas each. A module-level constant: a new array draws them all again. */
@@ -20,7 +20,6 @@ type ArtPrintsProps = {
   onReady: (canvases: ReadonlyArray<HTMLCanvasElement>) => void;
 };
 
-const rgb = (css: string) => `rgb(${cssRgb(css).map((c) => Math.round(c * 255)).join(" ")})`;
 
 /**
  * Draws SVG artwork onto clear canvases, for textures and shapes: renders it
@@ -29,18 +28,15 @@ const rgb = (css: string) => `rgb(${cssRgb(css).map((c) => Math.round(c * 255)).
  */
 export function ArtPrints({ art, ink, size = 256, share = 0.86, onReady }: ArtPrintsProps) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const onReadyRef = useRef(onReady);
-  useEffect(() => {
-    onReadyRef.current = onReady;
-  });
+  const ready = useEffectEvent((canvases: ReadonlyArray<HTMLCanvasElement>) => onReady(canvases));
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     let cancelled = false;
-    const style = { size, share, ink: rgb(resolveToken(root, ink)) };
+    const style = { size, share, ink: rgbString(cssToRgb(resolveToken(root, ink))) };
     const svgs = [...root.children].map((slot) => slot.querySelector("svg"));
     Promise.all(svgs.map((svg) => (svg ? drawSvg(svg, style) : Promise.resolve(document.createElement("canvas"))))).then((canvases) => {
-      if (!cancelled) onReadyRef.current(canvases);
+      if (!cancelled) ready(canvases);
     });
     return () => {
       cancelled = true;
@@ -53,6 +49,26 @@ export function ArtPrints({ art, ink, size = 256, share = 0.86, onReady }: ArtPr
       ))}
     </div>
   );
+}
+
+/** How artwork is drawn: pixels across, the colour `currentColor` takes, and the share of the width the artwork fills. */
+type ArtStyle = { size: number; ink: string; share: number };
+
+/** Draws an SVG centred on a clear square canvas, for a texture or a shape to cut. */
+async function drawSvg(svg: SVGSVGElement, { size, ink, share }: ArtStyle): Promise<HTMLCanvasElement> {
+  const art = Math.round(size * share);
+  const copy = svg.cloneNode(true) as SVGSVGElement;
+  copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  copy.setAttribute("width", String(art));
+  copy.setAttribute("height", String(art));
+  copy.style.color = ink;
+  const image = new Image();
+  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`;
+  await image.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  canvas.getContext("2d")?.drawImage(image, (size - art) / 2, (size - art) / 2, art, art);
+  return canvas;
 }
 
 const styles = stylex.create({

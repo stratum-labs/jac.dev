@@ -1,3 +1,4 @@
+import { jackShadow } from "@/site/floor-scene/jacks/jack-shadow";
 import { floorDrop } from "@/site/floor-scene/floor-drop";
 import { floorSceneLayout } from "@/site/floor-scene/floor-scene-layout";
 import { jackAnchors } from "@/site/floor-scene/jacks/jack-anchors";
@@ -37,8 +38,8 @@ export function droppedJack(index: number, finish: SchemeFinish, opens: number):
     // Faint while it falls, the pool its three ends make once it is down.
     shadow: (time) => {
       const [x, y, z] = at(time).position;
-      const opacity = time < seen ? 0 : 0.16 / (1 + 3 * Math.max(0, y - restHeight));
-      return { position: [x, FLOOR, z], radius: 0.9 * SIZE * (1 + 0.3 * (y - restHeight)), opacity };
+      const opacity = time < seen ? 0 : jackShadow.opacity / (1 + jackShadow.fade * Math.max(0, y - restHeight));
+      return { position: [x, FLOOR, z], radius: jackShadow.across * SIZE * (1 + jackShadow.growth * (y - restHeight)), opacity };
     },
     // Its shadow shows only once it does: none on the floor for a jack not yet in sight.
     castsShadow: (time) => time >= seen,

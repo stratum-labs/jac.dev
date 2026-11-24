@@ -1,4 +1,4 @@
-import type { Vec3 } from "@/ui/graphics/solid-stage/stage-types";
+import type { Vec3 } from "@/ui/graphics/vector/vec3";
 
 const THIN = 0.2;
 

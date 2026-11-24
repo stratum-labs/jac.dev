@@ -41,12 +41,12 @@ src/
     tokens/       StyleX tokens: color, space, radius, typography, layout, media, container, motion, shadow, layer.
     primitives/   Stack, Text, Heading, Button, Link, Surface, Section, Badge, StatusDot, FigureSection, ...
     styles/       Shared style maps: fillStyles (background and ink, paired), truncateStyles.
-    graphics/     Figure tooling: sdf/ and quaternion/ (one function per file), prints/, solid-stage/ (3D, grouped by concern).
+    graphics/     Figure tooling: vector/ quaternion/ mat3/ random/ (the one maths kit), sdf/ (with surface-nets/), prints/, solid-stage/ (3D, grouped by concern).
     annotate/     Labels laid over a figure: top layer, pinned, name tag, shimmer text.
     mock/         Product mocks, in parts: window, app layout, toolbar, table head, status chip, sidebar, cursor.
     seo/          Structured data.
     card-stack/ code/ tabs/ disclosure/ motion/ icons/ fonts/ global/
-scripts/        Offline tools, never shipped: a rigid-body solver and the drop bake.
+scripts/        Offline tools, never shipped: a rigid-body solver (physics/) and the drop bake (floor-drop/).
 tests/          rules/ (architecture, read from the source) and e2e/ (the production build in Chrome).
 ```
 
@@ -78,7 +78,7 @@ The JAC mark's jack is built this way in `site/mark/jack-mark-solid.ts` (six arm
 
 `SolidStage` (`solid-stage.tsx`) is the React leaf. It takes **pieces** (a solid, a pose over time, a tone, an optional finish, shadow, drag mode, morph and screen anchors) and a **view** (camera position, target, field of view), and draws on a `StageCanvas`. A stage builds only once it comes within a screen of the viewport, so one far down the page costs nothing at load; three.js loads in its own chunk, and `mesh-pieces.ts` meshes one solid per task so the page keeps painting while it does. The render loop runs only while the canvas is on screen; with reduced motion it draws one still frame at `stillAt`. Each stage leaves `performance` marks (`solid-stage:shown`, `solid-stage:mesh`) that the e2e tests read.
 
-`stage.ts` builds the scene from parts grouped by concern:
+`StageRunner` (`stage-runner.ts`) owns a stage's life on the page: it builds it on approach, runs the loop while on screen, fits it on resize and recolours it when the scheme changes. `SolidStage` only creates and disposes the runner, reading its callbacks through `useEffectEvent` so new ones never rebuild the stage. The `Stage` class (`stage.ts`) builds the scene from parts grouped by concern:
 
 | Part | How |
 | --- | --- |
@@ -87,11 +87,11 @@ The JAC mark's jack is built this way in `site/mark/jack-mark-solid.ts` (six arm
 | Lights | `lighting/stage-lights.ts`: a key light from above, front and left, which casts shadows; a rim light from behind, coloured by the lead finish (JAC's sage for the black plastic); a hemisphere bounce from the floor on dark pages. |
 | Floor | `floor/floor-shadow.ts`: on a light page an unseen `ShadowMaterial` that only darkens where shadows fall; on a dark page a matte lit pool fading out at its edges. VSM shadow maps for soft shadows. The floor fades toward the canvas edges so it never meets a border in a line. |
 | Contact shadows | `floor/contact-shadows.ts`: a soft dark disc under each piece that rests on the floor, tracking it as it moves. |
-| Materials, geometry | `materials/finish-materials.ts` makes one material per finish in use; `piece-geometries.ts` one geometry per solid, and its own for a piece that changes shape. |
+| Materials, geometry | `materials/finish-materials.ts` makes one material per finish in use and `materials/piece-paint.ts` dresses each piece in one; `piece-geometries.ts` makes one geometry per solid, and its own for a piece that changes shape. `pose-mesh.ts` sets a mesh to its piece's pose each frame. |
 | Resize | Fits the drawing buffer only when the canvas's size changes, and redraws the last frame in the same callback: resizing a WebGL buffer clears it, and a cleared canvas left for the browser to paint flickers. |
 | Bleed | Optionally the canvas reaches past its frame (`setViewOffset` plus a CSS mask), so things falling or rolling in fade in instead of crossing a border. |
 | Morph | A piece can carry a second shape as a morph target (the 404's ball going flat, from `site/floor-scene/deflate.ts`). |
-| Drag | `pointer/piece-drag.ts`: a mouse turns the piece under it, freely or only about the vertical for pieces resting on the floor. |
+| Pointer | `pointer/stage-pointer.ts` puts the pointer parts together. `PieceDrag`: a mouse turns the piece under it, freely or only about the vertical for pieces resting on the floor, or hands the drag to a piece's own pull. |
 | Hover and tracking | `pointer/piece-picker.ts` and `pointer/piece-hover.ts` find the piece under the pointer (tap to pick on touch); `tracking/track-pieces.ts` reports where each piece and its anchors are on screen, through `onTrack`, so HTML labels can follow them. |
 | Floor pulses | `floor/floor-pulses.ts`: a pool of light that swells under a piece, as when an agent starts a step. |
 
@@ -122,11 +122,23 @@ The hero and the 404 share one scene: three jacks close together and a sage rubb
 
 ### The models section: `marketing/models/`
 
-Each model provider's mark as a die-cut sticker (`scenes/stickers/`), tossed onto the hero's floor seen through the hero's camera (`scenes/desk/desk-camera.ts`). Pointing at a sticker names its model in the heading's lead (`NamedModelProvider`, read with `useNamedModel`); clicking one presses it down and keeps its tag up; a fingertip slides one about, nudging the others aside. Each sticker's moves run on a `SceneClock`, which replaces a piece's move from a moment on. The marks and their colours come from `model-brands/`.
+Each model provider's mark as a die-cut sticker (`scenes/stickers/`), tossed onto the hero's floor seen through the hero's camera (`scenes/desk/desk-camera.ts`). Pointing at a sticker names its model in the heading's lead (`NamedModelProvider`, read with `useNamedModel`); clicking one presses it down and keeps its tag up; a fingertip slides one about, nudging the others aside. `DeskStickers` (`scenes/desk/desk-stickers.ts`) owns the stickers and their `SceneClock`, which replaces a piece's move from a moment on: a press picks one up, a drag slides it, and the one let go becomes a `ShovedSticker` that anything slid into it pushes aside. The marks and their colours come from `model-brands/`.
 
 ### 5. Baked physics: `scripts/`
 
-Offline, never shipped. `scripts/physics/` is a small sequential-impulse rigid-body solver over clusters of spheres (`SphereWorld` steps `SphereBody`s; `find-contacts.ts` finds where they touch; `jack-body.ts` builds a jack from spheres). `bake-floor-drop.ts` (`bun run bake:drop`) drops each jack on its own, keeps only falls that land on three ends and never touch another jack or the ball, turns and slides each fall to rest exactly where the layout puts it, and writes the frames to `site/floor-scene/floor-drop.ts`. Rerun it whenever the layout changes.
+Offline, never shipped. `scripts/physics/` is a small sequential-impulse rigid-body solver over clusters of spheres: `SphereWorld.step` applies gravity, finds contacts, wakes bodies a hit disturbs, solves, integrates, separates and settles, each a named phase. `bake-floor-drop.ts` (`bun run bake:drop`) is two lines: `chooseDrops()` then `floorDropSource()`. The pipeline in `scripts/floor-drop/`:
+
+| Step | Module |
+| --- | --- |
+| Settings | `bake-config.ts`: every tunable, named, with its unit. |
+| Simulate | `simulate-landing.ts`: one jack dropped alone from a seeded start, until it rests: a `Landing`. |
+| Check the landing | `landing-rules.ts`: settles in time, rests on three ends, stays near where it lands, rests as the scene's jacks do. |
+| Fit | `fit-to-scene.ts`: turns and slides the whole fall to rest on its place in the scene (`match-rest.ts` finds the turn by the jack's symmetry): a `Fall`. |
+| Check the fall | `fall-rules.ts`: starts out of sight, misses the waiting ball. |
+| Choose | `choose-drops.ts`: for each jack the first seed whose fall keeps clear of the others and of the ball rolling in. |
+| Write | `floor-drop-source.ts`: the falls as `site/floor-scene/floor-drop.ts`. |
+
+`tests/rules/baked-drop.test.ts` re-bakes and fails if the committed file is stale.
 
 ### 6. Labels over the 3D: `ui/annotate/` and the hero's agents
 
@@ -180,6 +192,27 @@ Each card's folder holds what it shows, one file per part a visitor can point at
 | Tool | What | Used by |
 | --- | --- | --- |
 | `ui/card-stack/` | A deck whose front card is readable and the rest peek out above it | The quick start |
+
+## Glossary
+
+One name per idea, so a name says what something is. Use these; when touching code that uses another word for one of them, rename it.
+
+| Term | Means | Not |
+| --- | --- | --- |
+| `Vec3`, `Quat`, `Mat3` | A point or direction; an orientation as a unit quaternion; a 3 by 3 matrix row by row. From `ui/graphics/vector`, `quaternion`, `mat3`. | `V3`, `Q`, local copies |
+| solid | A shape as a signed distance function (`Sdf`). | shape, model |
+| piece | One solid on a stage, with its pose over time (`StagePiece`, meshed `ScenePiece`). | object, item |
+| pose | Where a piece is at a moment: position, turn, scale (`Pose`; a scene's moves return a `ScenePose`). | placement, transform |
+| turn | A rotation, as a quaternion, or an angle about one axis (`yaw` about the vertical). | spin (a turning speed), rotation |
+| frame | Two meanings, kept apart by context: one sample of a baked or simulated motion (`Frame`), or the box the camera frames on the page. | |
+| bleed | How far a canvas reaches past its frame, as shares of it (`StageBleed`). | spill, overflow |
+| share | A fraction of a box, 0 to 1 (`share()`, `FramePoint`). | percent, ratio |
+| figure | A picture the page shows, drawn in 3D or 2D (`HeroAgentsFigure`, `FigureSection`). | model (a model is an AI model here) |
+| job, beat | An agent's job as its name tag plays it, and one step of that (`agentJobs`, `JobBeat`). | relay, script |
+| body sphere | One sphere of a physics body (`BodySphere`). | ball (the rubber ball, or a jack's ball ends) |
+| landing, fall | A jack's simulated drop before it is fitted to the scene (`Landing`), and after (`Fall`). | drop (the whole opening) |
+| finish | How a material takes the light (`Finish`), chosen per colour scheme (`SchemeFinish`). | material (the three.js object) |
+| track | Where every piece is on screen, for annotations (`StageTrack`); a baked track is recorded motion (`BakedTrack`). | |
 
 ## Styling reference
 

@@ -1,10 +1,6 @@
+import type { Quat } from "@/ui/graphics/quaternion/quat";
+import type { Vec3 } from "@/ui/graphics/vector/vec3";
 import type { SurfaceMesh } from "@/ui/graphics/sdf/mesh-sdf";
-
-/** A point or a set of angles (radians) in the stage's space. */
-export type Vec3 = readonly [x: number, y: number, z: number];
-
-/** An orientation as a unit quaternion. */
-export type Quat = readonly [x: number, y: number, z: number, w: number];
 
 /**
  * Where a piece is at one moment. Anything left out stays at rest: origin,
@@ -81,10 +77,10 @@ export type TrackedPiece = { centre: FramePoint; anchors: ReadonlyArray<TrackedA
 
 /**
  * Where every piece is on screen, which one the pointer is over (or a tap
- * picked) and which one a mouse is turning; -1 for none. Reported whenever
- * any of it may have changed, so annotations can follow the pieces.
+ * picked) and which one a mouse is turning, if any. Reported whenever any of
+ * it may have changed, so annotations can follow the pieces.
  */
-export type StageTrack = { hovered: number; held: number; pieces: ReadonlyArray<TrackedPiece> };
+export type StageTrack = { hovered?: number; held?: number; pieces: ReadonlyArray<TrackedPiece> };
 
 /** A pulse of light on the floor under a piece, one per `id`: say, each time an agent calls a tool. */
 export type StagePulse = { piece: number; id: number };

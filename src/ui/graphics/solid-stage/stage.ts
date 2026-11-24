@@ -1,44 +1,20 @@
-import {
-  Color,
-  Mesh,
-  MeshPhysicalMaterial,
-  NeutralToneMapping,
-  PMREMGenerator,
-  PerspectiveCamera,
-  SRGBColorSpace,
-  Scene,
-  VSMShadowMap,
-  WebGLRenderer,
-} from "three";
+import { Mesh, type MeshPhysicalMaterial, type Quaternion, NeutralToneMapping, PMREMGenerator, PerspectiveCamera, SRGBColorSpace, Scene, type Texture, VSMShadowMap, WebGLRenderer } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 import { ContactShadows } from "@/ui/graphics/solid-stage/floor/contact-shadows";
-import { createFloorPulses } from "@/ui/graphics/solid-stage/floor/floor-pulses";
-import { floorShadow } from "@/ui/graphics/solid-stage/floor/floor-shadow";
+import { FloorPulses } from "@/ui/graphics/solid-stage/floor/floor-pulses";
+import { FloorShadow } from "@/ui/graphics/solid-stage/floor/floor-shadow";
 import { StageLights } from "@/ui/graphics/solid-stage/lighting/stage-lights";
 import { FinishMaterials } from "@/ui/graphics/solid-stage/materials/finish-materials";
 import { finishes } from "@/ui/graphics/solid-stage/materials/finishes";
+import { PiecePaint } from "@/ui/graphics/solid-stage/materials/piece-paint";
 import { printMesh } from "@/ui/graphics/solid-stage/materials/print-mesh";
 import { PieceGeometries } from "@/ui/graphics/solid-stage/piece-geometries";
-import { attachPieceClick } from "@/ui/graphics/solid-stage/pointer/piece-click";
-import { attachPieceDrag } from "@/ui/graphics/solid-stage/pointer/piece-drag";
-import { attachPieceHover } from "@/ui/graphics/solid-stage/pointer/piece-hover";
-import { createPiecePicker } from "@/ui/graphics/solid-stage/pointer/piece-picker";
-import type {
-  ScenePiece,
-  SchemeFinish,
-  StageBleed,
-  StageFloor,
-  StagePulse,
-  StageTrack,
-  StageView,
-} from "@/ui/graphics/solid-stage/stage-types";
-import { trackPieces } from "@/ui/graphics/solid-stage/tracking/track-pieces";
+import { StagePointer } from "@/ui/graphics/solid-stage/pointer/stage-pointer";
+import type { ScenePiece, SchemeFinish, SrgbColor, StageBleed, StageFloor, StagePulse, StageTrack, StageView } from "@/ui/graphics/solid-stage/stage-types";
 
-/** sRGB channels, 0 to 1. */
-export type Rgb = readonly [r: number, g: number, b: number];
 /** The token colours for the body, the accent, the rim light and the floor, and whether the page is dark. */
-export type StageColors = { body: Rgb; accent: Rgb; rim: Rgb; floor: Rgb; dark: boolean };
+export type StageColors = { body: SrgbColor; accent: SrgbColor; rim: SrgbColor; floor: SrgbColor; dark: boolean };
 
 export type StageOptions = {
   /** The finish of body pieces that name none, and the one that sets the rim light. */
@@ -61,201 +37,185 @@ export type StageOptions = {
   onPick?: (piece: number) => void;
 };
 
-export type Stage = {
-  /** Draws one frame, `time` seconds in. */
-  render: (time: number) => void;
-  /**
-   * Fits the drawing buffer to the canvas's size on the page, if it changed,
-   * and redraws the last frame at once: resizing the buffer clears it, and a
-   * cleared canvas left for the browser to paint shows as a flicker.
-   */
-  resize: () => void;
-  recolor: (colors: StageColors) => void;
-  dispose: () => void;
-};
+/** How high the pulses lie above the floor: a hair above the contact shadows, so they lie on top. */
+const PULSE_LIFT = 0.003;
+/** How soft the studio room's reflections are: the blur its environment map is prefiltered with. */
+const ROOM_BLUR = 0.04;
+/** The nearest and farthest the camera sees, in scene units: every scene sits well within. */
+const CAMERA_NEAR = 0.1;
+const CAMERA_FAR = 100;
 
 /**
  * Glossy solids on a transparent canvas, in a soft studio light with a
  * coloured rim light behind them. Each piece moves by its own pose, and a
  * drag turns just the piece under the pointer, which stays where it is let go.
- *
- * @param canvas The canvas to draw on; the stage takes its WebGL context.
- * @param pieces The meshed pieces, in the order every index refers to.
- * @param view The camera.
- * @param colors The token colours, resolved for the page's scheme.
  */
-export function createStage(
-  canvas: HTMLCanvasElement,
-  pieces: ReadonlyArray<ScenePiece>,
-  view: StageView,
-  colors: StageColors,
-  { bodyFinish, floor, bleed, draggable, onDrag, onTrack, pulses, instant = false, onPick }: StageOptions,
-): Stage {
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
-  renderer.setClearColor(0x000000, 0);
-  renderer.toneMapping = NeutralToneMapping;
-  renderer.outputColorSpace = SRGBColorSpace;
-  // Variance shadow maps blur well, for the soft shadows of a studio light.
-  renderer.shadowMap.enabled = Boolean(floor);
-  renderer.shadowMap.type = VSMShadowMap;
+export class Stage {
+  private readonly renderer: WebGLRenderer;
+  private readonly scene = new Scene();
+  private readonly pmrem: PMREMGenerator;
+  private readonly environment: Texture;
+  private readonly materials = new FinishMaterials();
+  private readonly geometries = new PieceGeometries();
+  private readonly meshes: ReadonlyArray<Mesh>;
+  private readonly shadows: ContactShadows;
+  private readonly lights: StageLights;
+  private readonly floorLook: FloorShadow | undefined;
+  private readonly camera: PerspectiveCamera;
+  private readonly pulseDrawing: FloorPulses | undefined;
+  private readonly pointer: StagePointer;
+  private readonly paint: PiecePaint;
+  /** The time last drawn, to redraw after a resize clears the canvas. */
+  private drawnAt: number | undefined;
+  /** The drawing buffer's size and pixel ratio as last fitted. */
+  private size = "";
 
-  const scene = new Scene();
-  const pmrem = new PMREMGenerator(renderer);
-  const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environment = environment;
+  /**
+   * @param canvas The canvas to draw on; the stage takes its WebGL context.
+   * @param pieces The meshed pieces, in the order every index refers to.
+   * @param view The camera.
+   * @param colors The token colours, resolved for the page's scheme.
+   */
+  constructor(
+    private readonly canvas: HTMLCanvasElement,
+    private readonly pieces: ReadonlyArray<ScenePiece>,
+    view: StageView,
+    colors: StageColors,
+    private readonly options: StageOptions,
+  ) {
+    const { floor, bleed, pulses, instant = false } = options;
+    this.renderer = studioRenderer(canvas, Boolean(floor));
+    this.pmrem = new PMREMGenerator(this.renderer);
+    this.environment = this.pmrem.fromScene(new RoomEnvironment(), ROOM_BLUR).texture;
+    this.scene.environment = this.environment;
+    this.meshes = pieces.map((piece) => this.addMesh(piece));
+    this.shadows = new ContactShadows(this.scene, pieces);
+    this.lights = new StageLights(this.scene, view, floor);
+    this.floorLook = floor ? new FloorShadow(this.scene, this.lights.key, floor, this.lights.aim) : undefined;
+    this.camera = new PerspectiveCamera(view.fov, 1, CAMERA_NEAR, CAMERA_FAR);
+    this.camera.position.set(...view.position);
+    this.camera.lookAt(...view.target);
+    this.pulseDrawing = pulses && floor ? new FloorPulses(this.scene, floor.height + PULSE_LIFT, instant) : undefined;
+    this.pointer = new StagePointer(canvas, this.camera, this.meshes, pieces, { ...options, bleed });
+    this.paint = new PiecePaint(pieces, this.meshes, this.materials, options.bodyFinish);
+    this.recolor(colors);
+    this.fit();
+  }
 
-  const materials = new FinishMaterials();
-  const geometries = new PieceGeometries();
-  const meshes = pieces.map((piece) => {
-    const mesh = new Mesh(geometries.of(piece), materials.accent);
-    if (piece.morph) mesh.updateMorphTargets();
-    mesh.castShadow = Boolean(floor);
-    // A print rides on its piece, turning and moving with it.
-    if (piece.print) mesh.add(printMesh(piece.print));
-    scene.add(mesh);
-    return mesh;
-  });
-  const shadows = new ContactShadows(scene, pieces);
-  const lights = new StageLights(scene, view, floor);
-  const floorLook = floor ? floorShadow(scene, lights.key, floor, lights.aim) : undefined;
+  /** Draws one frame, `time` seconds in. */
+  render(time: number) {
+    this.drawnAt = time;
+    this.pieces.forEach((piece, i) => poseMesh(this.meshes[i], piece, time, this.pointer.turnOf(i), Boolean(this.options.floor)));
+    this.shadows.place(time);
+    if (this.pulseDrawing && this.options.pulses) this.pulseDrawing.update(this.options.pulses(), (piece) => this.meshes[piece].position, time);
+    this.renderer.render(this.scene, this.camera);
+    this.pointer.report();
+  }
 
-  const camera = new PerspectiveCamera(view.fov, 1, 0.1, 100);
-  camera.position.set(...view.position);
-  camera.lookAt(...view.target);
+  /**
+   * Fits the drawing buffer to the canvas's size on the page, if it changed,
+   * and redraws the last frame at once: resizing the buffer clears it, and a
+   * cleared canvas left for the browser to paint shows as a flicker.
+   */
+  resize() {
+    if (this.fit() && this.drawnAt !== undefined) this.render(this.drawnAt);
+  }
 
-  // A hair above the contact shadows, so the pulse lies on top of them.
-  const pulseDrawing = pulses && floor ? createFloorPulses(scene, floor.height + 0.003, instant) : undefined;
-
-  const pick = createPiecePicker(canvas, camera, meshes);
-  // Where everything is on screen, for annotations to follow: after each render, and as the pointer moves between pieces.
-  const report = onTrack
-    ? () =>
-        onTrack({
-          hovered: hover?.hovered() ?? -1,
-          held: drag?.held() ?? -1,
-          pieces: trackPieces(camera, meshes, pieces.map((piece) => piece.anchors), bleed),
-        })
-    : undefined;
-  const drag = draggable
-    ? attachPieceDrag(
-        canvas,
-        camera,
-        pick,
-        pieces.map((piece) => piece.drag),
-        pieces.map((piece) => piece.pull),
-        () => {
-          onDrag();
-          report?.();
-        },
-      )
-    : undefined;
-  const hover = report ? attachPieceHover(canvas, pick, report) : undefined;
-  const detachClick = onPick ? attachPieceClick(canvas, pick, (index) => Boolean(pieces[index]?.pickable), onPick) : undefined;
-
-  const ownMaterials = new Map<number, MeshPhysicalMaterial>();
-  const paint = (material: MeshPhysicalMaterial, [r, g, b]: Rgb) => {
-    material.color = new Color().setRGB(r, g, b, SRGBColorSpace);
-  };
-  const recolor = ({ body, accent, rim, floor: floorColor, dark }: StageColors) => {
-    floorLook?.recolor(dark, floorColor);
+  /** Repaints everything for the page's colours and scheme. */
+  recolor({ body, accent, rim, floor, dark }: StageColors) {
     const scheme = dark ? "dark" : "light";
-    pieces.forEach((piece, i) => {
-      // Accent pieces take the token gloss unless they name a finish of their own.
-      const named = piece.finish ?? (piece.tone === "body" ? bodyFinish : undefined);
-      // A piece in a colour of its own takes its own copy of its finish's material.
-      if (piece.color) {
-        ownMaterials.get(i)?.dispose();
-        const own = (named ? materials.of(named[scheme]) : materials.accent).clone();
-        paint(own, piece.color);
-        ownMaterials.set(i, own);
-        meshes[i].material = own;
-        return;
-      }
-      if (!named) return;
-      const finish = named[scheme];
-      const material = materials.of(finish);
-      paint(material, finishes[finish].color ?? (piece.tone === "body" ? body : accent));
-      meshes[i].material = material;
-    });
-    paint(materials.accent, accent);
-    pulseDrawing?.setColor(accent);
-    const lead = finishes[bodyFinish[scheme]];
-    lights.recolor({ rim: lead.rimLight ?? rim, rimStrength: lead.rimStrength ?? 1, floor: floorColor, dark });
-  };
-  recolor(colors);
+    this.floorLook?.recolor(dark, floor);
+    this.paint.apply(scheme, body, accent);
+    this.pulseDrawing?.setColor(accent);
+    const lead = finishes[this.options.bodyFinish[scheme]];
+    this.lights.recolor({ rim: lead.rimLight ?? rim, rimStrength: lead.rimStrength ?? 1, floor, dark });
+  }
 
-  let drawnAt: number | undefined;
-  let size = "";
-  const fit = () => {
-    const width = canvas.clientWidth;
-    const height = canvas.clientHeight;
+  dispose() {
+    this.paint.dispose();
+    this.meshes.forEach(disposePrints);
+    this.pointer.dispose();
+    this.pulseDrawing?.dispose();
+    this.shadows.dispose();
+    this.floorLook?.dispose();
+    this.lights.dispose();
+    this.geometries.dispose();
+    this.materials.dispose();
+    this.environment.dispose();
+    this.pmrem.dispose();
+    this.renderer.dispose();
+  }
+
+  /** A mesh for `piece`, in the scene, carrying its print. */
+  private addMesh(piece: ScenePiece): Mesh {
+    const mesh = new Mesh(this.geometries.of(piece), this.materials.accent);
+    if (piece.morph) mesh.updateMorphTargets();
+    mesh.castShadow = Boolean(this.options.floor);
+    if (piece.print) mesh.add(printMesh(piece.print));
+    this.scene.add(mesh);
+    return mesh;
+  }
+
+  /** Sizes the drawing buffer and camera to the canvas, if its size changed; whether it did. */
+  private fit(): boolean {
+    const { clientWidth: width, clientHeight: height } = this.canvas;
     const ratio = Math.min(window.devicePixelRatio, 2);
     const next = `${width}x${height}@${ratio}`;
-    if (!width || !height || next === size) return false;
-    size = next;
-    renderer.setPixelRatio(ratio);
-    renderer.setSize(width, height, false);
-    floorLook?.resize(width * ratio, height * ratio);
+    if (!width || !height || next === this.size) return false;
+    this.size = next;
+    this.renderer.setPixelRatio(ratio);
+    this.renderer.setSize(width, height, false);
+    this.floorLook?.resize(width * ratio, height * ratio);
+    const { bleed } = this.options;
     if (bleed) {
       // The camera frames the frame; the canvas is that frame widened on each
       // side, drawn as an off-centre window onto the same view.
       const frameWidth = width / (1 + bleed.left + bleed.right);
       const frameHeight = height / (1 + bleed.top + bleed.bottom);
-      camera.aspect = frameWidth / frameHeight;
-      camera.setViewOffset(frameWidth, frameHeight, -bleed.left * frameWidth, -bleed.top * frameHeight, width, height);
-    } else camera.aspect = width / height;
-    camera.updateProjectionMatrix();
+      this.camera.aspect = frameWidth / frameHeight;
+      this.camera.setViewOffset(frameWidth, frameHeight, -bleed.left * frameWidth, -bleed.top * frameHeight, width, height);
+    } else this.camera.aspect = width / height;
+    this.camera.updateProjectionMatrix();
     return true;
-  };
-  fit();
+  }
+}
 
-  const render = (time: number) => {
-    drawnAt = time;
-    pieces.forEach((piece, i) => {
-      const mesh = meshes[i];
-      const { position = [0, 0, 0], rotation = [0, 0, 0], quaternion, scale = [1, 1, 1] } = piece.pose(time);
-      mesh.position.set(...position);
-      if (quaternion) mesh.quaternion.set(...quaternion);
-      else mesh.rotation.set(...rotation);
-      // A drag's turn goes on top of the pose, about the scene's own axes.
-      if (drag) mesh.quaternion.premultiply(drag.turns[i]);
-      mesh.scale.set(...scale);
-      if (piece.morph && mesh.morphTargetInfluences) mesh.morphTargetInfluences[0] = piece.morph.amount(time);
-      if (floor && piece.castsShadow) mesh.castShadow = piece.castsShadow(time);
-    });
-    shadows.place(time);
-    if (pulseDrawing && pulses) pulseDrawing.update(pulses(), (piece) => meshes[piece].position, time);
-    renderer.render(scene, camera);
-    report?.();
-  };
+/** A renderer for a transparent studio shot. Variance shadow maps blur well, for the soft shadows of a studio light. */
+function studioRenderer(canvas: HTMLCanvasElement, shadows: boolean): WebGLRenderer {
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
+  renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = NeutralToneMapping;
+  renderer.outputColorSpace = SRGBColorSpace;
+  renderer.shadowMap.enabled = shadows;
+  renderer.shadowMap.type = VSMShadowMap;
+  return renderer;
+}
 
-  const resize = () => {
-    if (fit() && drawnAt !== undefined) render(drawnAt);
-  };
+/** Frees the prints a mesh carries. */
+function disposePrints(mesh: Mesh) {
+  mesh.children.forEach((child) => {
+    if (!(child instanceof Mesh)) return;
+    const material = child.material as MeshPhysicalMaterial;
+    child.geometry.dispose();
+    material.map?.dispose();
+    material.dispose();
+  });
+}
 
-  const dispose = () => {
-    ownMaterials.forEach((material) => material.dispose());
-    meshes.forEach((mesh) =>
-      mesh.children.forEach((child) => {
-        if (!(child instanceof Mesh)) return;
-        child.geometry.dispose();
-        (child.material as MeshPhysicalMaterial).map?.dispose();
-        (child.material as MeshPhysicalMaterial).dispose();
-      }),
-    );
-    drag?.dispose();
-    hover?.dispose();
-    detachClick?.();
-    pulseDrawing?.dispose();
-    shadows.dispose();
-    floorLook?.dispose();
-    lights.dispose();
-    geometries.dispose();
-    materials.dispose();
-    environment.dispose();
-    pmrem.dispose();
-    renderer.dispose();
-  };
-
-  return { render, resize, recolor, dispose };
+/**
+ * Sets `mesh` to `piece`'s pose `time` seconds in: place, turn, size, shape,
+ * and whether it casts its shadow.
+ *
+ * @param turn A drag's turn, put on top of the pose about the scene's own axes.
+ * @param onFloor Whether the stage has a floor for shadows to fall on.
+ */
+function poseMesh(mesh: Mesh, piece: ScenePiece, time: number, turn: Quaternion | undefined, onFloor: boolean) {
+  const { position = [0, 0, 0], rotation = [0, 0, 0], quaternion, scale = [1, 1, 1] } = piece.pose(time);
+  mesh.position.set(...position);
+  if (quaternion) mesh.quaternion.set(...quaternion);
+  else mesh.rotation.set(...rotation);
+  if (turn) mesh.quaternion.premultiply(turn);
+  mesh.scale.set(...scale);
+  if (piece.morph && mesh.morphTargetInfluences) mesh.morphTargetInfluences[0] = piece.morph.amount(time);
+  if (onFloor && piece.castsShadow) mesh.castShadow = piece.castsShadow(time);
 }

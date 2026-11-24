@@ -129,7 +129,8 @@ const fragmentNormal = /* glsl */ `
 normal = weatherBump(-vViewPosition, normal, weatherHeight, faceDirection);
 `;
 
-const linear = (rgb: Rgb) => new Color().setRGB(rgb[0], rgb[1], rgb[2], SRGBColorSpace);
+/** An sRGB colour in three.js's linear working space, for a shader uniform. */
+const linearColor = (rgb: Rgb) => new Color().setRGB(rgb[0], rgb[1], rgb[2], SRGBColorSpace);
 
 /**
  * Paints `recipe` onto a physical material by patching its shader, or removes
@@ -147,22 +148,22 @@ export function paintSurface(material: MeshPhysicalMaterial, key: string, recipe
   const { paint, speckle } = recipe;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
-      uMetal: { value: linear(recipe.metal) },
+      uMetal: { value: linearColor(recipe.metal) },
       uMetalness: { value: recipe.metalness },
       uMetalRough: { value: recipe.metalRoughness },
-      uRustDark: { value: linear(recipe.rustDark) },
-      uRustLight: { value: linear(recipe.rustLight) },
+      uRustDark: { value: linearColor(recipe.rustDark) },
+      uRustLight: { value: linearColor(recipe.rustLight) },
       uRustRough: { value: recipe.rustRoughness },
       uRustAt: { value: recipe.rustAt },
       uGrain: { value: recipe.grain },
-      uPaint: { value: linear(paint?.color ?? recipe.metal) },
-      uStain: { value: linear(paint?.stain ?? recipe.metal) },
+      uPaint: { value: linearColor(paint?.color ?? recipe.metal) },
+      uStain: { value: linearColor(paint?.stain ?? recipe.metal) },
       uPaintRough: { value: paint?.roughness ?? recipe.metalRoughness },
       // With no paint, a threshold no noise reaches: nothing is painted.
       uPaintAt: { value: paint?.at ?? 10 },
       uPaintThickness: { value: paint?.thickness ?? 0 },
       uWear: { value: paint?.wear ?? 0 },
-      uSpeckle: { value: linear(speckle?.color ?? recipe.metal) },
+      uSpeckle: { value: linearColor(speckle?.color ?? recipe.metal) },
       // With no speckle, a threshold no noise reaches.
       uSpeckleAt: { value: speckle?.at ?? 10 },
       uSpeckleScale: { value: speckle?.scale ?? 1 },

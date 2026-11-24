@@ -1,7 +1,5 @@
+import type { Mat3 } from "@/ui/graphics/mat3/mat3";
 import type { Sdf } from "@/ui/graphics/sdf/sdf";
-
-/** A 3 by 3 matrix, its entries row by row. */
-export type Mat3 = [number, number, number, number, number, number, number, number, number];
 
 /** Turns a solid by a rotation matrix, given as its nine entries row by row. */
 export function rotateBy(sdf: Sdf, m: Readonly<Mat3>): Sdf {

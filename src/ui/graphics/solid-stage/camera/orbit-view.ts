@@ -1,4 +1,5 @@
-import type { StageView, Vec3 } from "@/ui/graphics/solid-stage/stage-types";
+import type { Vec3 } from "@/ui/graphics/vector/vec3";
+import type { StageView } from "@/ui/graphics/solid-stage/stage-types";
 
 const DEG = Math.PI / 180;
 

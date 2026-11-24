@@ -1,7 +1,7 @@
 import { ballSolid } from "@/site/floor-scene/ball/ball-solid";
 import { floorSceneLayout } from "@/site/floor-scene/floor-scene-layout";
 import type { StagePiece } from "@/ui/graphics/solid-stage/solid-stage";
-import type { Vec3 } from "@/ui/graphics/solid-stage/stage-types";
+import type { Vec3 } from "@/ui/graphics/vector/vec3";
 
 const BALL = floorSceneLayout.ball.radius;
 

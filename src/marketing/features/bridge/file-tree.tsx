@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 
 import { appProject } from "@/marketing/features/bridge/app-project";
-import { TreeFile } from "@/marketing/features/bridge/tree-file";
+import { FileTreeEntry } from "@/marketing/features/bridge/file-tree-entry";
 import { color } from "@/ui/tokens/color.stylex";
 import { container } from "@/ui/tokens/container.stylex";
 import { space } from "@/ui/tokens/space.stylex";
@@ -13,7 +13,7 @@ export function FileTree() {
     <nav aria-hidden {...stylex.props(styles.root)}>
       <span {...stylex.props(styles.project)}>{appProject.name}</span>
       {appProject.files.map((file) => (
-        <TreeFile key={file.name} name={file.name} depth={file.depth} open={file.name === appProject.open} />
+        <FileTreeEntry key={file.name} name={file.name} depth={file.depth} open={file.name === appProject.open} />
       ))}
     </nav>
   );

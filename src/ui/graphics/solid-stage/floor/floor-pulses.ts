@@ -32,71 +32,80 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
+/** A pulse being drawn: its pool, when it started, and the piece it is under. */
 type Drawn = { mesh: Mesh<PlaneGeometry, ShaderMaterial>; born: number; piece: number };
-
-export type FloorPulses = {
-  /** Starts a pulse under each of `pulses` not seen before, and plays those under way, `time` seconds in, at where each piece stands (`at`). */
-  update: (pulses: ReadonlyArray<StagePulse>, at: (piece: number) => Vector3, time: number) => void;
-  setColor: (rgb: readonly [number, number, number]) => void;
-  dispose: () => void;
-};
 
 /**
  * Pools of light on the floor under pieces: each swells out from under its
  * piece and fades, as when an agent there starts a step. The piece stands
  * over its middle. With motion reduced (`instant`), none play.
- *
- * @param scene Where the pools are drawn.
- * @param height The floor's height, which the pools lie a hair above.
- * @param instant Motion is reduced: no pulse plays.
  */
-export function createFloorPulses(scene: Object3D, height: number, instant: boolean): FloorPulses {
-  const color = new Color();
-  const plane = new PlaneGeometry(REACH * 2, REACH * 2).rotateX(-Math.PI / 2);
-  const seen = new Set<string>();
-  const drawn: Drawn[] = [];
+export class FloorPulses {
+  private readonly color = new Color();
+  private readonly plane = new PlaneGeometry(REACH * 2, REACH * 2).rotateX(-Math.PI / 2);
+  /** Pulses already started, by piece and id, so each plays once while it is asked for. */
+  private readonly seen = new Set<string>();
+  private readonly drawn: Drawn[] = [];
 
-  const update = (pulses: ReadonlyArray<StagePulse>, at: (piece: number) => Vector3, time: number) => {
-    for (const { piece, id } of pulses) {
-      const key = `${piece}:${id}`;
-      if (seen.has(key) || instant) continue;
-      seen.add(key);
-      const material = new ShaderMaterial({
-        uniforms: { color: { value: color }, progress: { value: 0 } },
-        vertexShader,
-        fragmentShader,
-        transparent: true,
-        depthWrite: false,
-        side: DoubleSide,
-      });
-      const mesh = new Mesh(plane, material);
-      scene.add(mesh);
-      drawn.push({ mesh, born: time, piece });
-    }
+  /**
+   * @param scene Where the pools are drawn.
+   * @param height The floor's height, which the pools lie a hair above.
+   * @param instant Motion is reduced: no pulse plays.
+   */
+  constructor(
+    private readonly scene: Object3D,
+    private readonly height: number,
+    private readonly instant: boolean,
+  ) {}
+
+  /** Starts a pulse under each of `pulses` not seen before, and plays those under way, `time` seconds in, at where each piece stands (`at`). */
+  update(pulses: ReadonlyArray<StagePulse>, at: (piece: number) => Vector3, time: number) {
+    for (const pulse of pulses) this.start(pulse, time);
     // Forget pulses no longer asked for, so a replay pulses again.
-    const asked = new Set(pulses.map(({ piece, id }) => `${piece}:${id}`));
-    for (const key of [...seen]) if (!asked.has(key)) seen.delete(key);
+    const asked = new Set(pulses.map(keyOf));
+    for (const key of [...this.seen]) if (!asked.has(key)) this.seen.delete(key);
+    for (const entry of [...this.drawn]) this.play(entry, at, time);
+  }
 
-    for (const entry of [...drawn]) {
-      const progress = (time - entry.born) / LASTS;
-      if (progress >= 1 || progress < 0) {
-        scene.remove(entry.mesh);
-        entry.mesh.material.dispose();
-        drawn.splice(drawn.indexOf(entry), 1);
-        continue;
-      }
-      const { x, z } = at(entry.piece);
-      entry.mesh.position.set(x, height, z);
-      entry.mesh.material.uniforms.progress.value = progress;
+  setColor([r, g, b]: readonly [number, number, number]) {
+    this.color.setRGB(r, g, b, SRGBColorSpace);
+  }
+
+  dispose() {
+    this.drawn.forEach(({ mesh }) => mesh.material.dispose());
+    this.plane.dispose();
+  }
+
+  private start(pulse: StagePulse, time: number) {
+    const key = keyOf(pulse);
+    if (this.seen.has(key) || this.instant) return;
+    this.seen.add(key);
+    const material = new ShaderMaterial({
+      uniforms: { color: { value: this.color }, progress: { value: 0 } },
+      vertexShader,
+      fragmentShader,
+      transparent: true,
+      depthWrite: false,
+      side: DoubleSide,
+    });
+    const mesh = new Mesh(this.plane, material);
+    this.scene.add(mesh);
+    this.drawn.push({ mesh, born: time, piece: pulse.piece });
+  }
+
+  /** Moves a pulse under way to its piece and on through its swell, or clears it once over. */
+  private play(entry: Drawn, at: (piece: number) => Vector3, time: number) {
+    const progress = (time - entry.born) / LASTS;
+    if (progress >= 1 || progress < 0) {
+      this.scene.remove(entry.mesh);
+      entry.mesh.material.dispose();
+      this.drawn.splice(this.drawn.indexOf(entry), 1);
+      return;
     }
-  };
-
-  return {
-    update,
-    setColor: ([r, g, b]) => color.setRGB(r, g, b, SRGBColorSpace),
-    dispose: () => {
-      drawn.forEach(({ mesh }) => mesh.material.dispose());
-      plane.dispose();
-    },
-  };
+    const { x, z } = at(entry.piece);
+    entry.mesh.position.set(x, this.height, z);
+    entry.mesh.material.uniforms.progress.value = progress;
+  }
 }
+
+const keyOf = ({ piece, id }: StagePulse) => `${piece}:${id}`;

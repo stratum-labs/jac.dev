@@ -2,7 +2,7 @@
 
 import { type ReactNode, useEffect, useState } from "react";
 
-import { AgentKeys } from "@/marketing/hero/agents/agent-keys";
+import { AgentFocusButtons } from "@/marketing/hero/agents/agent-focus-buttons";
 import type { AgentsOverlayProps } from "@/marketing/hero/agents/agents-overlay-props";
 import { heroScene } from "@/marketing/hero/hero-scene";
 import { SolidStage, type StageTones } from "@/ui/graphics/solid-stage/solid-stage";
@@ -26,22 +26,20 @@ const LINGER_MS = 1400;
 export function AgentsStage({ overlay }: { overlay: (props: AgentsOverlayProps) => ReactNode }) {
   const { pieces, view, floor, bleed, aspect, stillAt, label, finish } = heroScene;
   const [track, onTrack] = useStageTrack();
-  const [focused, setFocused] = useState(-1);
-  const [lingering, setLingering] = useState(-1);
+  const [focused, setFocused] = useState<number>();
+  const [lingering, setLingering] = useState<number>();
   const [pulses, setPulses] = useState<ReadonlyArray<StagePulse>>([]);
-  const hovered = track?.hovered ?? -1;
-  const held = track?.held ?? -1;
   // A piece being turned stays picked; one the pointer has left lingers a moment.
-  const picked = focused >= 0 ? focused : held >= 0 ? held : hovered;
+  const picked = focused ?? track?.held ?? track?.hovered;
   // Remembered as it is picked, during render, so it shows on the same frame.
-  if (picked >= 0 && lingering !== picked) setLingering(picked);
+  if (picked !== undefined && lingering !== picked) setLingering(picked);
   useEffect(() => {
-    if (picked >= 0) return;
-    const timer = setTimeout(() => setLingering(-1), LINGER_MS);
+    if (picked !== undefined) return;
+    const timer = setTimeout(() => setLingering(undefined), LINGER_MS);
     return () => clearTimeout(timer);
   }, [picked]);
 
-  const active = picked >= 0 ? picked : lingering;
+  const active = picked ?? lingering;
   return (
     <>
       <SolidStage
@@ -59,7 +57,7 @@ export function AgentsStage({ overlay }: { overlay: (props: AgentsOverlayProps) 
       >
         {track && overlay({ track, active, onPulses: setPulses })}
       </SolidStage>
-      <AgentKeys onPick={setFocused} />
+      <AgentFocusButtons onPick={setFocused} />
     </>
   );
 }

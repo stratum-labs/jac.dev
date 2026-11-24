@@ -1,15 +1,15 @@
 import * as stylex from "@stylexjs/stylex";
 
-import { landingRunLog } from "@/marketing/features/usage/landing-run-log";
+import { liveRunLog } from "@/marketing/features/usage/live-run-log";
 import { RunStep } from "@/marketing/features/usage/run-step";
 import { space } from "@/ui/tokens/space.stylex";
 import { fontSize } from "@/ui/tokens/typography.stylex";
 
-/** Every step the landing run streamed, in order. */
+/** Every step the live run streamed, in order. */
 export function RunSteps() {
   return (
     <ol {...stylex.props(styles.root)}>
-      {landingRunLog.map((step) => (
+      {liveRunLog.map((step) => (
         <RunStep key={step.label} label={step.label} detail={step.detail} />
       ))}
     </ol>

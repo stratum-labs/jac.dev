@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 import { ArrowRight } from "lucide-react";
 
 import { routes } from "@/site/routes";
-import { DroppedBallModel } from "@/site/not-found/dropped-ball-model";
+import { DroppedBallFigure } from "@/site/not-found/dropped-ball-figure";
 import { notFoundCopy } from "@/site/not-found/not-found-copy";
 import { Button } from "@/ui/primitives/button/button";
 import { Eyebrow } from "@/ui/primitives/eyebrow/eyebrow";
@@ -16,7 +16,7 @@ import { color } from "@/ui/tokens/color.stylex";
 export function NotFoundSection() {
   const { code, title, body, home, docs } = notFoundCopy;
   return (
-    <FigureSection figure={<DroppedBallModel />}>
+    <FigureSection figure={<DroppedBallFigure />}>
       <Stack gap="xl" align="start">
         <Stack gap="md" align="start" xstyle={styles.reachable}>
           <Eyebrow tone="accent">{code}</Eyebrow>

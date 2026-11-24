@@ -6,7 +6,8 @@ import { floorSceneLayout } from "@/site/floor-scene/floor-scene-layout";
 import { axisAngle } from "@/ui/graphics/quaternion/axis-angle";
 import { multiply } from "@/ui/graphics/quaternion/multiply";
 import type { StagePiece } from "@/ui/graphics/solid-stage/solid-stage";
-import type { Pose, Quat } from "@/ui/graphics/solid-stage/stage-types";
+import type { Quat } from "@/ui/graphics/quaternion/quat";
+import type { Pose } from "@/ui/graphics/solid-stage/stage-types";
 
 const { floor: FLOOR } = floorSceneLayout;
 const { x: REST_X, z: REST_Z, radius: BALL } = floorSceneLayout.ball;

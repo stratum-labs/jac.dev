@@ -1,34 +1,15 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useRef } from "react";
 import type * as stylex from "@stylexjs/stylex";
 import { useReducedMotion } from "motion/react";
 
 import { TopLayer } from "@/ui/annotate/top-layer";
-import { cssRgb } from "@/ui/graphics/css-rgb";
-import { resolveToken } from "@/ui/graphics/resolve-token";
 import type { Sdf } from "@/ui/graphics/sdf/sdf";
-import { meshPieces } from "@/ui/graphics/solid-stage/mesh-pieces";
 import { StageCanvas } from "@/ui/graphics/solid-stage/stage-canvas";
-import { color } from "@/ui/tokens/color.stylex";
-import type { Stage, StageColors } from "@/ui/graphics/solid-stage/stage";
-import type {
-  ContactShadow,
-  DragTurn,
-  Morph,
-  PiecePrint,
-  PiecePull,
-  PieceTone,
-  Pose,
-  SchemeFinish,
-  StageBleed,
-  StageFloor,
-  StageTrack,
-  StagePulse,
-  SrgbColor,
-  StageView,
-  Vec3,
-} from "@/ui/graphics/solid-stage/stage-types";
+import { StageRunner } from "@/ui/graphics/solid-stage/stage-runner";
+import type { Vec3 } from "@/ui/graphics/vector/vec3";
+import type { ContactShadow, DragTurn, Morph, PiecePrint, PiecePull, PieceTone, Pose, SchemeFinish, StageBleed, StageFloor, StageTrack, StagePulse, SrgbColor, StageView } from "@/ui/graphics/solid-stage/stage-types";
 
 /**
  * Colour tokens (such as `color.ink`) for the two materials, the light that
@@ -143,131 +124,35 @@ export function SolidStage({
 }: SolidStageProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
-  // Read when the first frame lands, so a new callback never rebuilds the stage.
-  const onShownRef = useRef(onShown);
-  const onTrackRef = useRef(onTrack);
-  const tracking = Boolean(onTrack);
-  // Read by the stage each frame, so changing them never rebuilds it.
-  const pulsesRef = useRef(pulses ?? []);
-  const pulsing = pulses !== undefined;
-  const onPickRef = useRef(onPick);
-  const picking = onPick !== undefined;
-  const stageRef = useRef<Stage>(undefined);
-  useEffect(() => {
-    onShownRef.current = onShown;
-    onTrackRef.current = onTrack;
-    pulsesRef.current = pulses ?? [];
-    onPickRef.current = onPick;
-  });
-  const reduced = useReducedMotion();
+  const reduced = Boolean(useReducedMotion());
+  // Read when they happen, so a new callback or a new list of pulses never rebuilds the stage.
+  const shown = useEffectEvent(() => onShown?.());
+  const track = useEffectEvent((next: StageTrack) => onTrack?.(next));
+  const currentPulses = useEffectEvent(() => pulses ?? []);
+  const pick = useEffectEvent((piece: number) => onPick?.(piece));
+  const [tracking, pulsing, picking] = [onTrack !== undefined, pulses !== undefined, onPick !== undefined];
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    let stage: Stage | undefined;
-    let frame = 0;
-    // Poses count time from when the stage first appears, so motion that plays
-    // once (a drop, a settle) starts where it should.
-    let start = 0;
-    let disposed = false;
-
-    const scheme = window.matchMedia("(prefers-color-scheme: dark)");
-    const readColors = (): StageColors => ({
-      body: cssRgb(resolveToken(canvas, tones.body)),
-      accent: cssRgb(resolveToken(canvas, tones.accent)),
-      rim: cssRgb(resolveToken(canvas, tones.rim)),
-      floor: cssRgb(resolveToken(canvas, tones.floor ?? color.figureFloor)),
-      dark: scheme.matches,
+    const runner = new StageRunner(canvas, {
+      pieces,
+      view,
+      floor,
+      bleed,
+      label,
+      tones,
+      bodyFinish,
+      stillAt,
+      resolution,
+      reduced,
+      onShown: () => shown(),
+      onTrack: tracking ? (next) => track(next) : undefined,
+      pulses: pulsing ? () => currentPulses() : undefined,
+      onPick: picking ? (piece) => pick(piece) : undefined,
     });
-    const mouse = window.matchMedia("(pointer: fine)");
-
-    let shown = false;
-    // Marked for performance tooling: when each stage first drew, and how long its solids took to mesh.
-    const drawn = () => {
-      if (shown || !stage) return;
-      shown = true;
-      performance.mark("solid-stage:shown", { detail: label });
-      onShownRef.current?.();
-    };
-    const loop = (now: number) => {
-      start ||= now;
-      stage?.render((now - start) / 1000);
-      drawn();
-      frame = requestAnimationFrame(loop);
-    };
-    const still = () => {
-      stage?.render(stillAt);
-      drawn();
-    };
-    const visibility = new IntersectionObserver(([entry]) => {
-      cancelAnimationFrame(frame);
-      if (entry.isIntersecting && !reduced) frame = requestAnimationFrame(loop);
-    });
-    const sizing = new ResizeObserver(() => stage?.resize());
-    const repaint = () => {
-      stage?.recolor(readColors());
-      if (reduced) still();
-    };
-
-    const build = async () => {
-      const [{ createStage }, scenePieces] = await Promise.all([
-        import("@/ui/graphics/solid-stage/stage"),
-        (async () => {
-          const meshing = performance.now();
-          const meshed = await meshPieces(pieces, resolution, () => disposed);
-          performance.measure("solid-stage:mesh", { start: meshing, detail: label });
-          return meshed;
-        })(),
-      ]);
-      if (disposed || !scenePieces) return;
-      stage = createStage(canvas, scenePieces, view, readColors(), {
-        bodyFinish,
-        floor,
-        bleed,
-        draggable: mouse.matches,
-        // The loop redraws a moving stage anyway; a still one redraws per turn.
-        onDrag: () => {
-          if (reduced) still();
-        },
-        onTrack: tracking ? (track) => onTrackRef.current?.(track) : undefined,
-        pulses: pulsing ? () => pulsesRef.current : undefined,
-        instant: Boolean(reduced),
-        onPick: picking ? (piece) => onPickRef.current?.(piece) : undefined,
-      });
-      stageRef.current = stage;
-      // Draw the opening frame at once, before it scrolls into view, so it is ready when it does.
-      if (reduced) still();
-      else {
-        stage.render(0);
-        drawn();
-        visibility.observe(canvas);
-      }
-      sizing.observe(canvas);
-      scheme.addEventListener("change", repaint);
-    };
-    // Built once within a screen of the viewport: a stage far down the page costs nothing at load.
-    const approach = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        approach.disconnect();
-        void build();
-      },
-      { rootMargin: "100% 0px" },
-    );
-    approach.observe(canvas);
-
-    return () => {
-      disposed = true;
-      approach.disconnect();
-      cancelAnimationFrame(frame);
-      visibility.disconnect();
-      sizing.disconnect();
-      scheme.removeEventListener("change", repaint);
-      stage?.dispose();
-      stageRef.current = undefined;
-    };
+    return () => runner.dispose();
   }, [pieces, view, floor, bleed, tones, bodyFinish, stillAt, resolution, reduced, tracking, pulsing, picking, label]);
-
 
   return (
     <StageCanvas

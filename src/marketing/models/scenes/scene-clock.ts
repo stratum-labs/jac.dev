@@ -1,10 +1,11 @@
-import type { Quat, Vec3 } from "@/ui/graphics/solid-stage/stage-types";
+import type { Quat } from "@/ui/graphics/quaternion/quat";
+import type { Vec3 } from "@/ui/graphics/vector/vec3";
 
 /** Where a piece is at one moment: always a place and a turn, and a size if not its own. */
-export type Placed = { position: Vec3; quaternion: Quat; scale?: Vec3 };
+export type ScenePose = { position: Vec3; quaternion: Quat; scale?: Vec3 };
 
 /** How a piece moves from some moment on, by the stage's time (seconds). */
-export type Move = (time: number) => Placed;
+export type Move = (time: number) => ScenePose;
 
 /**
  * A scene's time as last drawn, and each moving piece's current move. A
@@ -25,18 +26,18 @@ export class SceneClock {
   }
 
   /** Where the `index`th piece is at `time`. */
-  placed(index: number, time: number): Placed {
+  placed(index: number, time: number): ScenePose {
     return this.moves[index](time);
   }
 
   /** Where the `index`th piece is at `time` as the stage draws it, the clock caught up to that time. */
-  pose(index: number, time: number): Placed {
+  pose(index: number, time: number): ScenePose {
     this.now = Math.max(this.now, time);
     return this.placed(index, time);
   }
 
   /** Replaces the `index`th piece's move from `start` on with `next`, built from where the piece is then. */
-  change(index: number, start: number, next: (from: Placed) => Move) {
+  change(index: number, start: number, next: (from: ScenePose) => Move) {
     const previous = this.moves[index];
     const following = next(previous(start));
     this.moves[index] = (time) => (time < start ? previous : following)(time);

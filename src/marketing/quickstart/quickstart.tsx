@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 
-import { QuickstartDeck } from "@/marketing/quickstart/quickstart-deck";
+import { QuickstartCodeColumn } from "@/marketing/quickstart/quickstart-code-column";
 import { QuickstartIntro } from "@/marketing/quickstart/quickstart-intro";
 import { anchors } from "@/site/anchors";
 import { Reveal } from "@/ui/motion/reveal";
@@ -25,7 +25,7 @@ export function Quickstart() {
       <Reveal>
         <div {...stylex.props(styles.panel)}>
           <QuickstartIntro titleId={TITLE_ID} />
-          <QuickstartDeck peek={PEEK_ABOVE} />
+          <QuickstartCodeColumn peek={PEEK_ABOVE} />
         </div>
       </Reveal>
     </Section>

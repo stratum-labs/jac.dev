@@ -11,6 +11,9 @@ const { x: REST_X, z: REST_Z, radius: BALL } = floorSceneLayout.ball;
 const FLAT_SPREAD = 1.17;
 const flight = new BallFlight();
 
+/** Its shadow: this many radii across on the floor, growing by `growth` for each unit of height, and `opacity` dark, fading by `fade` for each unit. */
+const SHADOW = { across: 1.05, growth: 0.45, opacity: 0.36, fade: 1.6 };
+
 /** The ball dropped in from above, nearer the camera than where it comes to rest; with a slow leak, it goes flat once still. */
 export function droppedBall(deflating: boolean): StagePiece {
   const flatness = deflating ? (time: number) => flight.leaked(time) : () => 0;
@@ -37,8 +40,8 @@ export function droppedBall(deflating: boolean): StagePiece {
       const { height } = flight.bounce(time);
       return {
         position: [REST_X, FLOOR, REST_Z + flight.travelled - flight.travel(time)],
-        radius: BALL * (1.05 + 0.45 * height) * (1 + (FLAT_SPREAD - 1) * flatness(time)),
-        opacity: 0.36 / (1 + 1.6 * height),
+        radius: BALL * (SHADOW.across + SHADOW.growth * height) * (1 + (FLAT_SPREAD - 1) * flatness(time)),
+        opacity: SHADOW.opacity / (1 + SHADOW.fade * height),
       };
     },
   };

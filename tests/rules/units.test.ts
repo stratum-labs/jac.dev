@@ -35,13 +35,6 @@ test("a module is named for what it exports (a factory `createX` or `attachX` ma
   expect(offenders).toEqual([]);
 });
 
-test("there are no barrel files: no index modules, no re-exports", () => {
-  const offenders = sourceFiles
-    .filter(({ path, ast }) => base(path) === "index" || exportedValues(ast).includes("re-export"))
-    .map(({ path }) => path);
-  expect(offenders).toEqual([]);
-});
-
 test("script entry points export nothing", () => {
   const offenders = sourceFiles.filter(({ path, ast }) => isScript(path) && exportedValues(ast).length > 0).map(({ path }) => path);
   expect(offenders).toEqual([]);

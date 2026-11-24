@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { litPixels } from "./lit-pixels";
 import { stageMarks } from "./stage-marks";
 import { watchBlankFrames } from "./watch-blank-frames";
 
@@ -17,10 +18,12 @@ for (const path of ["/", "/missing-page"]) {
   test(`resizing never paints the 3D stage blank on ${path}`, async ({ page }) => {
     await page.goto(path);
     await expect.poll(async () => (await stageMarks(page)).some((mark) => /^Three jacks/.test(mark.label))).toBe(true);
+    // The hero opens empty, its jacks above the frame and its ball off to the side: wait until it shows something.
+    await expect.poll(() => litPixels(page)).toBeGreaterThan(100);
     const samples = await watchBlankFrames(page);
     await dragResize(page);
     const lit = await samples();
     expect(lit.length).toBeGreaterThan(10);
-    expect(lit.filter((pixels) => pixels === 0)).toHaveLength(0);
+    expect(lit.filter((pixels) => pixels === 0), `lit pixels per sample: ${lit.join(", ")}`).toHaveLength(0);
   });
 }

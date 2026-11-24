@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 
 import { InlineSwap } from "@/marketing/models/inline-swap";
-import type { LeadSwap as Swap } from "@/marketing/models/models-copy";
+import type { LeadSwapCopy } from "@/marketing/models/models-copy";
 import { clientLine } from "@/marketing/models/client-line";
 import { modelProviders } from "@/sdk/model-providers";
 import { CodeTokens } from "@/ui/code/code-tokens";
@@ -16,7 +16,7 @@ import { fontFamily, fontSize } from "@/ui/tokens/typography.stylex";
  * line, as code in the sentence. Each model's code is highlighted here, on the
  * server; only which shows is decided in the browser.
  */
-export async function LeadSwap({ swap }: { swap: Swap }) {
+export async function LeadSwap({ swap }: { swap: LeadSwapCopy }) {
   const lines = await Promise.all(modelProviders.map(({ id }) => tokenize(clientLine(id), "python")));
   return (
     <InlineSwap

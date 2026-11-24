@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 
 import { HeroActions } from "@/marketing/hero/hero-actions";
-import { HeroAgentsModel } from "@/marketing/hero/agents/hero-agents-model";
+import { HeroAgentsFigure } from "@/marketing/hero/agents/hero-agents-figure";
 import { heroCopy } from "@/marketing/hero/hero-copy";
 import { FigureSection } from "@/ui/primitives/figure-section/figure-section";
 import { Stack } from "@/ui/primitives/stack/stack";
@@ -18,7 +18,7 @@ import { fontFamily, fontSize, fontWeight, letterSpacing, lineHeight } from "@/u
 export function Hero() {
   const { before, accent, after } = heroCopy.headline;
   return (
-    <FigureSection figure={<HeroAgentsModel />}>
+    <FigureSection figure={<HeroAgentsFigure />}>
       <Stack gap="xl" align="start">
         <h1 {...stylex.props(styles.title)}>
           {before}

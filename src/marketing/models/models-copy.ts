@@ -3,7 +3,7 @@
  * that go ("without touching your agent"), what reads in their place before
  * the chosen model's one client line, and the words after.
  */
-export type LeadSwap = {
+export type LeadSwapCopy = {
   before: string;
   words: string;
   leadIn: string;
@@ -22,5 +22,5 @@ export const modelsCopy = {
     words: "without touching your agent",
     leadIn: "with one line, ",
     after: ", and get tokens and cost back on every finished run.",
-  } satisfies LeadSwap,
+  } satisfies LeadSwapCopy,
 };

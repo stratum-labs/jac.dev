@@ -1,4 +1,5 @@
-import type { Quat, Vec3 } from "@/ui/graphics/solid-stage/stage-types";
+import type { Quat } from "@/ui/graphics/quaternion/quat";
+import type { Vec3 } from "@/ui/graphics/vector/vec3";
 
 /** The turn `angle` radians about the unit `axis`. */
 export function axisAngle([x, y, z]: Vec3, angle: number): Quat {

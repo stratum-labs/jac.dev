@@ -8,7 +8,7 @@ import { color } from "@/ui/tokens/color.stylex";
 import { radius } from "@/ui/tokens/radius.stylex";
 import { space } from "@/ui/tokens/space.stylex";
 
-const count = new Intl.NumberFormat("en-US");
+const thousands = new Intl.NumberFormat("en-US");
 
 /** The finished event that closed a run: the run, its tools and tokens, and its bill. The usage cursor lands on it. */
 export function FinishedEventCard({ run }: { run: AdminRun }) {
@@ -21,7 +21,7 @@ export function FinishedEventCard({ run }: { run: AdminRun }) {
         </Text>
       </Text>
       <Text as="span" size="xs" tone="muted" mono>
-        {finishedRun.tools} tools · {count.format(finishedRun.tokens)} tokens
+        {finishedRun.tools} tools · {thousands.format(finishedRun.tokens)} tokens
       </Text>
       <RunBill customer={run.customer} costUsd={finishedRun.costUsd} />
     </div>

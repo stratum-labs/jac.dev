@@ -11,7 +11,7 @@ export type SceneKit = {
   paperColor: SrgbColor;
 };
 
-/** A label for a piece: the model it names (-1 for none), in the agent's tag, by name and provider. */
+/** A label for a piece: the model it names, in the agent's tag, by name and provider. */
 export type SceneTag = { piece: number; model: number };
 
 /** A scene about the providers, built once its kit is ready. */
@@ -26,10 +26,10 @@ export type ProviderScene = {
   label: string;
   /** Seconds into the scene to hold when motion is reduced. */
   stillAt: number;
-  /** Which model a piece is (-1 for none). */
-  modelOf: (piece: number) => number;
-  /** Told after every frame which model the pointer is over (-1 for none), and which piece. */
-  hover: (model: number, piece: number) => void;
+  /** Which model a piece is, if it is one. */
+  modelOf: (piece: number | undefined) => number | undefined;
+  /** Told after every frame which model the pointer is over, if any. */
+  hover: (model: number | undefined) => void;
   /** What to label now, if anything. */
   tag: () => SceneTag | undefined;
   /** For a scene that keeps what was chosen labelled: a second label that stays up while `tag` follows the pointer. */
@@ -38,4 +38,3 @@ export type ProviderScene = {
   select?: (model: number) => void;
 };
 
-export type SceneBuilder = (kit: SceneKit) => ProviderScene;

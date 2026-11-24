@@ -6,7 +6,7 @@ import * as stylex from "@stylexjs/stylex";
 import { JackMark } from "@/site/mark/jack-mark";
 import { jackMarkSolid } from "@/site/mark/jack-mark-solid";
 import { frontView } from "@/ui/graphics/solid-stage/camera/front-view";
-import { rock } from "@/site/mark/rock";
+import { rockingRotation } from "@/site/mark/rocking-rotation";
 import { SolidStage, type StagePiece, type StageTones } from "@/ui/graphics/solid-stage/solid-stage";
 import type { SchemeFinish } from "@/ui/graphics/solid-stage/stage-types";
 import { color } from "@/ui/tokens/color.stylex";
@@ -21,7 +21,7 @@ const tones: StageTones = { body: color.ink, accent: color.accent, rim: color.ac
 const finish: SchemeFinish = { light: "black-plastic-sage", dark: "gloss" };
 /** It rocks gently about the logo's pose. It sits in a link, so it isn't dragged. */
 const pieces: ReadonlyArray<StagePiece> = [
-  { solid: jackMarkSolid.sdf, extent: jackMarkSolid.extent, tone: "body", pose: (time) => ({ rotation: rock(time, [0, 0, 0], 0.32) }), drag: "none" },
+  { solid: jackMarkSolid.sdf, extent: jackMarkSolid.extent, tone: "body", pose: (time) => ({ rotation: rockingRotation(time, [0, 0, 0], 0.32) }), drag: "none" },
 ];
 const view = frontView(jackMarkSolid.extent);
 /**

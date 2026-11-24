@@ -5,42 +5,56 @@ const SLOP = 6;
 
 /**
  * Reports a click (or tap) on a piece that can be picked: pressed and let go
- * on the same piece without moving off it. The cursor shows which pieces
- * can be. Returns a function that detaches it.
- *
- * @param canvas The stage's canvas.
- * @param pick Finds the piece under the pointer.
- * @param pickable Whether the piece at an index can be clicked.
- * @param onPick Called with the index of the piece clicked.
+ * on the same piece without moving off it. The cursor shows which pieces can be.
  */
-export function attachPieceClick(canvas: HTMLCanvasElement, pick: PiecePicker, pickable: (index: number) => boolean, onPick: (index: number) => void) {
-  let pressed = -1;
-  let x = 0;
-  let y = 0;
-  const onDown = (event: PointerEvent) => {
-    const index = pick(event);
-    pressed = pickable(index) ? index : -1;
-    x = event.clientX;
-    y = event.clientY;
+export class PieceClick {
+  /** The pickable piece the press landed on, and where. */
+  private pressed: { piece: number; x: number; y: number } | undefined;
+
+  /**
+   * @param canvas The stage's canvas.
+   * @param pick Finds the piece under the pointer.
+   * @param pickable Whether the piece at an index can be clicked.
+   * @param onPick Called with the index of the piece clicked.
+   */
+  constructor(
+    private readonly canvas: HTMLCanvasElement,
+    private readonly pick: PiecePicker,
+    private readonly pickable: (piece: number) => boolean,
+    private readonly onPick: (piece: number) => void,
+  ) {
+    canvas.addEventListener("pointerdown", this.press);
+    canvas.addEventListener("pointerup", this.release);
+    canvas.addEventListener("pointermove", this.showCursor);
+  }
+
+  dispose() {
+    this.canvas.removeEventListener("pointerdown", this.press);
+    this.canvas.removeEventListener("pointerup", this.release);
+    this.canvas.removeEventListener("pointermove", this.showCursor);
+  }
+
+  private pickableAt(event: PointerEvent): number | undefined {
+    const piece = this.pick(event);
+    return piece !== undefined && this.pickable(piece) ? piece : undefined;
+  }
+
+  private readonly press = (event: PointerEvent) => {
+    const piece = this.pickableAt(event);
+    this.pressed = piece === undefined ? undefined : { piece, x: event.clientX, y: event.clientY };
   };
-  const onUp = (event: PointerEvent) => {
-    const index = pressed;
-    pressed = -1;
-    if (index < 0 || Math.hypot(event.clientX - x, event.clientY - y) > SLOP || pick(event) !== index) return;
-    onPick(index);
+
+  private readonly release = (event: PointerEvent) => {
+    const pressed = this.pressed;
+    this.pressed = undefined;
+    if (!pressed || Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > SLOP || this.pick(event) !== pressed.piece) return;
+    this.onPick(pressed.piece);
   };
-  // Runs after a drag's own cursor, so a piece that can only be picked still shows it can.
-  const onMove = (event: PointerEvent) => {
+
+  /** Runs after a drag's own cursor, so a piece that can only be picked still shows it can. */
+  private readonly showCursor = (event: PointerEvent) => {
     if (event.pointerType !== "mouse" || event.buttons) return;
-    if (pickable(pick(event))) canvas.style.cursor = "pointer";
-    else if (canvas.style.cursor === "pointer") canvas.style.cursor = "";
-  };
-  canvas.addEventListener("pointerdown", onDown);
-  canvas.addEventListener("pointerup", onUp);
-  canvas.addEventListener("pointermove", onMove);
-  return () => {
-    canvas.removeEventListener("pointerdown", onDown);
-    canvas.removeEventListener("pointerup", onUp);
-    canvas.removeEventListener("pointermove", onMove);
+    if (this.pickableAt(event) !== undefined) this.canvas.style.cursor = "pointer";
+    else if (this.canvas.style.cursor === "pointer") this.canvas.style.cursor = "";
   };
 }

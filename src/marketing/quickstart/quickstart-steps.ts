@@ -1,7 +1,7 @@
 import type { Language } from "@/marketing/quickstart/languages";
 
 /** One step of the quickstart after install: its title, and its code per language. */
-export type Step = {
+export type QuickstartStep = {
   id: string;
   title: string;
   code: Record<Language, string>;
@@ -15,7 +15,7 @@ export type Step = {
  * being brought in line with it. TypeScript is a preview of the planned
  * package's shape.
  */
-export const quickstartSteps: ReadonlyArray<Step> = [
+export const quickstartSteps: ReadonlyArray<QuickstartStep> = [
   {
     id: "tools",
     title: "Add tools",

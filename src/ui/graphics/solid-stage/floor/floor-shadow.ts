@@ -11,11 +11,18 @@ import {
   Vector2,
 } from "three";
 
-import type { StageFloor, Vec3 } from "@/ui/graphics/solid-stage/stage-types";
+import type { Vec3 } from "@/ui/graphics/vector/vec3";
+import type { StageFloor } from "@/ui/graphics/solid-stage/stage-types";
 
 /** How soft the floor's shadows are: their blur in shadow-map texels, and the map's size. */
 const BLUR = 14;
 const MAP = 1024;
+/** Samples taken across that blur: more is smoother and slower. */
+const BLUR_SAMPLES = 16;
+/** Where the light's shadow camera starts seeing, just in front of the light. */
+const LENS_NEAR = 0.1;
+/** Pixels across the lit pool's fade: a smooth falloff needs no more. */
+const POOL_TEXTURE = 128;
 /** The lit floor of a dark page: full strength out to this share of its reach, fading to nothing at its edge. */
 const POOL_FULL = 0.3;
 /**
@@ -27,19 +34,6 @@ const EDGE = 0.15;
 /** sRGB channels, 0 to 1. */
 type Rgb = readonly [r: number, g: number, b: number];
 
-export type FloorShadow = {
-  /**
-   * On a light page the floor is unseen and only darkens where shadows fall:
-   * the page itself reads as the lit floor. On a dark page there is no light
-   * there for a shadow to take away, so the floor becomes a matte surface in
-   * `color`, lit by the same light, fading into the page at its edges, and the
-   * shadows fall on that.
-   */
-  recolor: (dark: boolean, color: Rgb) => void;
-  /** The canvas's drawing size in pixels, which the floor fades out toward the edges of. */
-  resize: (width: number, height: number) => void;
-  dispose: () => void;
-};
 
 /** Has `material` fade out near the edges of a canvas `viewport` pixels across, whatever it shows. */
 function fadeAtEdges(material: Material, viewport: { value: Vector2 }) {
@@ -61,7 +55,7 @@ function fadeAtEdges(material: Material, viewport: { value: Vector2 }) {
 
 /** Full in the middle, easing to nothing at the edge: how much of the lit floor shows. */
 function poolFade(): DataTexture {
-  const size = 128;
+  const size = POOL_TEXTURE;
   const data = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++)
     for (let x = 0; x < size; x++) {
@@ -76,48 +70,81 @@ function poolFade(): DataTexture {
 }
 
 /**
- * Lays a floor centred at `at` that catches `light`'s shadows, and has the
- * light cast them over the floor's reach. The renderer's shadow map and each
+ * A floor centred at `at` that catches `light`'s shadows, with the light set
+ * to cast them over the floor's reach. The renderer's shadow map and each
  * caster's `castShadow` are the caller's.
  */
-export function floorShadow(scene: Scene, light: DirectionalLight, floor: StageFloor, at: Vec3): FloorShadow {
-  light.castShadow = true;
-  light.shadow.mapSize.set(MAP, MAP);
-  light.shadow.radius = BLUR;
-  light.shadow.blurSamples = 16;
-  const lens = light.shadow.camera;
-  lens.left = lens.bottom = -floor.reach;
-  lens.right = lens.top = floor.reach;
-  lens.near = 0.1;
-  lens.far = light.position.distanceTo(light.target.position) + floor.reach * 2;
+export class FloorShadow {
+  private readonly plane: PlaneGeometry;
+  private readonly catcher: ShadowMaterial;
+  private readonly fade = poolFade();
+  /** Lit only by the scene's lights, never its reflections: matte, as a floor is. */
+  private readonly pool = new MeshLambertMaterial({ transparent: true, alphaMap: this.fade, depthWrite: false });
+  /** The canvas's drawing size, which both looks fade out toward the edges of. */
+  private readonly viewport = { value: new Vector2(1, 1) };
+  private readonly mesh: Mesh<PlaneGeometry, ShadowMaterial | MeshLambertMaterial>;
 
-  const plane = new PlaneGeometry(floor.reach * 2, floor.reach * 2).rotateX(-Math.PI / 2);
-  const catcher = new ShadowMaterial({ opacity: floor.shadow, depthWrite: false });
-  const fade = poolFade();
-  // Lit only by the scene's lights, never its reflections: matte, as a floor is.
-  const pool = new MeshLambertMaterial({ transparent: true, alphaMap: fade, depthWrite: false });
-  const viewport = { value: new Vector2(1, 1) };
-  fadeAtEdges(catcher, viewport);
-  fadeAtEdges(pool, viewport);
-  const mesh = new Mesh<PlaneGeometry, ShadowMaterial | MeshLambertMaterial>(plane, catcher);
-  mesh.position.set(...at);
-  mesh.receiveShadow = true;
-  // Drawn first, under everything, contact shadows included.
-  mesh.renderOrder = -2;
-  scene.add(mesh);
+  /**
+   * @param scene Where the floor goes.
+   * @param light The key light, which casts the shadows.
+   * @param floor How far the floor reaches and how dark its shadows are.
+   * @param at Where its middle is: under the camera's target.
+   */
+  constructor(
+    scene: Scene,
+    private readonly light: DirectionalLight,
+    private readonly floor: StageFloor,
+    at: Vec3,
+  ) {
+    this.castShadowsOverFloor();
+    this.plane = new PlaneGeometry(floor.reach * 2, floor.reach * 2).rotateX(-Math.PI / 2);
+    this.catcher = new ShadowMaterial({ opacity: floor.shadow, depthWrite: false });
+    fadeAtEdges(this.catcher, this.viewport);
+    fadeAtEdges(this.pool, this.viewport);
+    this.mesh = new Mesh<PlaneGeometry, ShadowMaterial | MeshLambertMaterial>(this.plane, this.catcher);
+    this.mesh.position.set(...at);
+    this.mesh.receiveShadow = true;
+    // Drawn first, under everything, contact shadows included.
+    this.mesh.renderOrder = -2;
+    scene.add(this.mesh);
+  }
 
-  return {
-    recolor: (dark, [r, g, b]) => {
-      pool.color.setRGB(r, g, b, SRGBColorSpace);
-      mesh.material = dark && floor.dark !== "unseen" ? pool : catcher;
-    },
-    resize: (width, height) => viewport.value.set(width, height),
-    dispose: () => {
-      plane.dispose();
-      catcher.dispose();
-      pool.dispose();
-      fade.dispose();
-      light.dispose();
-    },
-  };
+  /**
+   * On a light page the floor is unseen and only darkens where shadows fall:
+   * the page itself reads as the lit floor. On a dark page there is no light
+   * there for a shadow to take away, so the floor becomes a matte surface in
+   * `color`, lit by the same light, fading into the page at its edges, and the
+   * shadows fall on that.
+   */
+  recolor(dark: boolean, [r, g, b]: Rgb) {
+    this.pool.color.setRGB(r, g, b, SRGBColorSpace);
+    this.mesh.material = dark && this.floor.dark !== "unseen" ? this.pool : this.catcher;
+  }
+
+  /** The canvas's drawing size in pixels, which the floor fades out toward the edges of. */
+  resize(width: number, height: number) {
+    this.viewport.value.set(width, height);
+  }
+
+  dispose() {
+    this.plane.dispose();
+    this.catcher.dispose();
+    this.pool.dispose();
+    this.fade.dispose();
+    this.light.dispose();
+  }
+
+  /** Has the light cast soft shadows across the floor's whole reach. */
+  private castShadowsOverFloor() {
+    const { light, floor } = this;
+    light.castShadow = true;
+    light.shadow.mapSize.set(MAP, MAP);
+    light.shadow.radius = BLUR;
+    light.shadow.blurSamples = BLUR_SAMPLES;
+    const lens = light.shadow.camera;
+    lens.left = lens.bottom = -floor.reach;
+    lens.right = lens.top = floor.reach;
+    lens.near = LENS_NEAR;
+    lens.far = light.position.distanceTo(light.target.position) + floor.reach * 2;
+  }
 }

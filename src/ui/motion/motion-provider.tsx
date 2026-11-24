@@ -5,7 +5,7 @@ import { LazyMotion, MotionConfig } from "motion/react";
 
 import { transition } from "@/ui/motion/transition";
 
-const loadFeatures = () => import("@/ui/motion/features").then((module) => module.default);
+const loadFeatures = () => import("@/ui/motion/motion-features").then((module) => module.default);
 
 /**
  * `strict` makes `motion.*` throw, so every animated element uses `m.*` from

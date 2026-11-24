@@ -6,7 +6,7 @@ import * as stylex from "@stylexjs/stylex";
 import { productById } from "@/billing/product-by-id";
 import { ToolCallRow } from "@/marketing/features/hosted-tools/tool-call-row";
 import { toolCallsLog } from "@/marketing/features/hosted-tools/tool-calls-log";
-import { toolCallsScript } from "@/marketing/features/hosted-tools/tool-calls-script";
+import { toolCallsTimeline } from "@/marketing/features/hosted-tools/tool-calls-timeline";
 import { MockCursor } from "@/ui/mock/mock-cursor";
 import { useTargetPoint } from "@/ui/mock/use-target-point";
 import { useTicker } from "@/ui/motion/use-ticker";
@@ -19,8 +19,8 @@ const FRAME_MS = 1300;
  */
 export function ToolCallsTable({ results }: { results: Record<string, ReactNode> }) {
   const ref = useRef<HTMLDivElement>(null);
-  const tick = useTicker(ref, toolCallsScript.length, FRAME_MS);
-  const frame = toolCallsScript[tick];
+  const tick = useTicker(ref, toolCallsTimeline.length, FRAME_MS);
+  const frame = toolCallsTimeline[tick];
   const at = useTargetPoint(ref, frame.point && `call-${frame.point}`, tick, { x: 0.3, y: 0.6 });
   return (
     <div ref={ref} {...stylex.props(styles.root)}>

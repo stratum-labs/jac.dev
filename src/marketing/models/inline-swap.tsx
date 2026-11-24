@@ -25,7 +25,7 @@ type InlineSwapProps = {
  */
 export function InlineSwap({ before, words, chosen, after }: InlineSwapProps) {
   const { model } = useNamedModel();
-  const shown = model >= 0 ? chosen[model] : words;
+  const shown = model === undefined ? words : chosen[model];
   return (
     <span {...stylex.props(styles.stack)}>
       {[words, ...chosen].map((wording, index) => (

@@ -2,9 +2,14 @@ import { DataTexture, Mesh, MeshBasicMaterial, PlaneGeometry, type Scene } from 
 
 import type { ScenePiece } from "@/ui/graphics/solid-stage/stage-types";
 
+/** Pixels across the shadow's texture: it is only ever a soft blur. */
+const TEXTURE_SIZE = 64;
+/** How far above the floor a contact shadow lies: a hair, so it never flickers into it. */
+const LIFT = 0.002;
+
 /** A soft round shadow: black, fading from its centre to nothing at its edge. */
 function shadowTexture(): DataTexture {
-  const size = 64;
+  const size = TEXTURE_SIZE;
   const data = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++)
     for (let x = 0; x < size; x++) {
@@ -51,7 +56,7 @@ export class ContactShadows {
       const mesh = this.meshes[i];
       if (!mesh || !piece.shadow) return;
       const { position: at, radius, opacity } = piece.shadow(time);
-      mesh.position.set(at[0], at[1] + 0.002, at[2]);
+      mesh.position.set(at[0], at[1] + LIFT, at[2]);
       mesh.scale.set(radius * 2, 1, radius * 2);
       mesh.material.opacity = opacity;
     });

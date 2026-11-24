@@ -1,6 +1,7 @@
 import { DirectionalLight, HemisphereLight, SRGBColorSpace, type Scene } from "three";
 
-import type { SrgbColor, StageFloor, StageView, Vec3 } from "@/ui/graphics/solid-stage/stage-types";
+import type { Vec3 } from "@/ui/graphics/vector/vec3";
+import type { SrgbColor, StageFloor, StageView } from "@/ui/graphics/solid-stage/stage-types";
 
 /** The rim light's usual strength: a light from behind that outlines the solids. */
 const RIM = 3.2;

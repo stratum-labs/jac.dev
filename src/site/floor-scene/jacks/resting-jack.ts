@@ -1,3 +1,4 @@
+import { jackShadow } from "@/site/floor-scene/jacks/jack-shadow";
 import { floorSceneLayout } from "@/site/floor-scene/floor-scene-layout";
 import { jackAnchors } from "@/site/floor-scene/jacks/jack-anchors";
 import { jackMarkResting } from "@/site/mark/jack-mark-resting";
@@ -20,7 +21,7 @@ export function restingJack({ x, z, yaw }: { x: number; z: number; yaw: number }
       scale: [SIZE, SIZE, SIZE],
     }),
     // A faint pool under its footprint, where its three ends meet the floor.
-    shadow: () => ({ position: [x, FLOOR, z], radius: 0.9 * SIZE, opacity: 0.16 }),
+    shadow: () => ({ position: [x, FLOOR, z], radius: jackShadow.across * SIZE, opacity: jackShadow.opacity }),
     // Nudged, it spins where it stands rather than tipping through the floor.
     drag: "upright",
     anchors: jackAnchors.resting,
