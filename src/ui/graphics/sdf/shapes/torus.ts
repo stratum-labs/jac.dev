@@ -1,4 +1,4 @@
-import type { Sdf } from "@/ui/graphics/sdf/sdf";
+import type { Sdf } from "@/ui/graphics/sdf/Sdf";
 
 /** Ring of radius `major` and tube radius `minor`, lying in the xz plane. */
 export function torus(major: number, minor: number): Sdf {

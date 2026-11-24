@@ -1,4 +1,4 @@
-import type { Vec3 } from "@/ui/graphics/vector/vec3";
+import type { Vec3 } from "@/ui/graphics/vector/Vec3";
 
 /** `a` minus `b`: the step from `b` to `a`. */
 export function subtract(a: Vec3, b: Vec3): Vec3 {

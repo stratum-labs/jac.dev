@@ -1,5 +1,5 @@
-import type { DistanceField } from "@/ui/graphics/sdf/distance-field";
-import type { Sdf } from "@/ui/graphics/sdf/sdf";
+import type { DistanceField } from "@/ui/graphics/sdf/distanceField";
+import type { Sdf } from "@/ui/graphics/sdf/Sdf";
 
 /**
  * A solid's outline seen straight down its z axis, as a distance field

@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import ts from "typescript";
 
-import { sourceFiles } from "./source-files";
+import { sourceFiles } from "./sourceFiles";
 
 test("module-level comments are JSDoc, not line comments", () => {
   const offenders = sourceFiles.flatMap(({ path, text, ast }) => {
@@ -41,5 +41,28 @@ test("every comment sits on the code it explains: none floats above a blank line
     }
     return found;
   });
+  expect(offenders).toEqual([]);
+});
+
+test("everything a caller sees has a JSDoc: each export, and each public field, method and constructor with arguments of an exported class", () => {
+  const documented = (node: ts.Node) => ts.getJSDocCommentsAndTags(node).length > 0;
+  const exported = (node: ts.Node) => ts.canHaveModifiers(node) && Boolean(ts.getModifiers(node)?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword));
+  const isPrivate = (member: ts.ClassElement) => ts.canHaveModifiers(member) && Boolean(ts.getModifiers(member)?.some((modifier) => modifier.kind === ts.SyntaxKind.PrivateKeyword));
+  // Routes export what Next asks for, and tests export nothing a caller reads.
+  const offenders = sourceFiles
+    .filter(({ path }) => (path.startsWith("src/") || path.startsWith("scripts/")) && !path.startsWith("src/app/"))
+    .flatMap(({ path, ast }) =>
+      ast.statements.filter(exported).flatMap((statement) => {
+        const found: string[] = [];
+        const name = ts.isVariableStatement(statement) ? statement.declarationList.declarations[0].name.getText(ast) : (statement as ts.DeclarationStatement).name?.getText(ast);
+        if ((ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement) || ts.isVariableStatement(statement)) && !documented(statement)) found.push(`${path}: ${name}`);
+        if (ts.isClassDeclaration(statement))
+          for (const member of statement.members) {
+            if (isPrivate(member) || documented(member) || (ts.isConstructorDeclaration(member) && member.parameters.length === 0)) continue;
+            found.push(`${path}: ${name}.${member.name?.getText(ast) ?? "constructor"}`);
+          }
+        return found;
+      }),
+    );
   expect(offenders).toEqual([]);
 });

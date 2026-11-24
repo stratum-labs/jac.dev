@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 
-import { moduleImports } from "./module-imports";
-import { sourceFiles } from "./source-files";
-import { topModule } from "./top-module";
+import { moduleImports } from "./moduleImports";
+import { sourceFiles } from "./sourceFiles";
+import { topModule } from "./topModule";
 
 const imports = sourceFiles.map((file) => ({ file, imports: moduleImports(file) }));
 
@@ -27,7 +27,7 @@ test("src/ imports by the @/ alias only, so a module's place in the tree shows i
   expect(offenders).toEqual([]);
 });
 
-test("a feature module may read another's model, never its components", () => {
+test("a feature module may read another's model, never its components: only ui/'s are shared", () => {
   const offenders = imports
     .filter(({ file }) => !["app", "ui", undefined].includes(topModule(file.path)))
     .flatMap(({ file, imports }) =>

@@ -11,6 +11,7 @@ export const duration = stylex.defineVars({
   slow: "400ms",
 });
 
+/** Curves for CSS transitions, mirrored in `ui/motion/transition.ts`. */
 export const easing = stylex.defineVars({
   standard: "cubic-bezier(0.2, 0, 0, 1)",
   enter: "cubic-bezier(0.16, 1, 0.3, 1)",

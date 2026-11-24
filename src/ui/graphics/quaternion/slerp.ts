@@ -1,4 +1,4 @@
-import type { Quat } from "@/ui/graphics/quaternion/quat";
+import type { Quat } from "@/ui/graphics/quaternion/Quat";
 
 /** The turn `t` of the way from `a` to `b` (0 to 1) along the shorter arc. */
 export function slerp(a: Quat, b: Quat, t: number): Quat {

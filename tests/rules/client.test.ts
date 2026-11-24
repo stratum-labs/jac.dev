@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import ts from "typescript";
 
-import { moduleImports } from "./module-imports";
-import { sourceFiles } from "./source-files";
+import { moduleImports } from "./moduleImports";
+import { sourceFiles } from "./sourceFiles";
 
 const src = sourceFiles.filter(({ path }) => path.startsWith("src/"));
 const byPath = new Map(src.map((file) => [file.path, file]));

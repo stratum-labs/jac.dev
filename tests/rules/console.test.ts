@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import ts from "typescript";
 
-import { sourceFiles } from "./source-files";
+import { sourceFiles } from "./sourceFiles";
 
 test("nothing logs: no console calls in src/, scripts/ or tests/", () => {
   const offenders = sourceFiles.flatMap(({ path, ast }) => {

@@ -22,6 +22,7 @@ The site markets **JAC**, a lightweight agent SDK: a library developers import t
 bun run dev        # localhost:3000
 bun run check      # tsc + eslint
 bun run test       # rules tests, then the production build's e2e suite (see "Tests")
+bun run test:visual # the production build's parts against their screenshots
 bun run build
 bun run bake:drop  # re-simulate the hero's jack drop (see "Baked physics")
 ```
@@ -31,26 +32,24 @@ bun run bake:drop  # re-simulate the hero's jack drop (see "Baked physics")
 ```
 src/
   app/          Routes only: the home page, the 404, the icon.
-  sdk/          Feature modules: what the site is about. Each owns its model (data, copy) and the components that draw it.
-                The product's language, as model only: facts, run events, model providers, sample agents.
+  marketing/    The landing page, a sub-module per section in page order: Hero/ Quickstart/ Models/ Features/ (a folder per card) Pricing/ Cta/ Faq/;
+                and the model they share: anchors, run events, model providers (providers/).
   billing/      Pricing.
   account/      Session (the seam auth plugs into).
-  site/         Routes, header, footer, the JAC mark (flat and live 3D), the floor scene of jacks and a ball, the 404.
-  marketing/    Landing sections, one folder each: hero, quickstart, features (a folder per card), models, model-brands, pricing, cta, faq.
+  site/         The site's own frame and identity: the header, footer and 404; the logo and the JAC mark (flat and live 3D); the floor scene of jacks and a ball; the product's facts; routes.
   ui/           The design system and engines. Knows nothing about JAC.
     tokens/       StyleX tokens: color, space, radius, typography, layout, media, container, motion, shadow, layer.
-    primitives/   Stack, Text, Heading, Button, Link, Surface, Section, Badge, StatusDot, FigureSection, ...
-    styles/       Shared style maps: fillStyles (background and ink, paired), truncateStyles.
-    graphics/     Figure tooling: vector/ quaternion/ mat3/ random/ (the one maths kit), sdf/ (with surface-nets/), prints/, solid-stage/ (3D, grouped by concern).
-    annotate/     Labels laid over a figure: top layer, pinned, name tag, shimmer text.
+    primitives/   Box (every token-driven style as a prop) and, built on it, Stack, Text, Heading, Tile, TextLink, VisuallyHidden; Button, Link, Section, FigureSection, Badge, StatusDot, Eyebrow.
+    graphics/     Figure tooling: vector/ quaternion/ mat3/ random/ (the one maths kit), sdf/ (with surfaceNets/), prints/, SolidStage/ (3D, grouped by concern).
+    annotate/     Labels laid over a figure: top layer, pinned, name tag, ticker tag, shimmer text.
     mock/         Product mocks, in parts: window, app layout, toolbar, table head, status chip, sidebar, cursor.
     seo/          Structured data.
-    card-stack/ code/ tabs/ disclosure/ motion/ icons/ fonts/ global/
-scripts/        Offline tools, never shipped: a rigid-body solver (physics/) and the drop bake (floor-drop/).
-tests/          rules/ (architecture, read from the source) and e2e/ (the production build in Chrome).
+    CardStack/ code/ Tabs/ Disclosure/ motion/ icons/ fonts/ global/
+scripts/        Offline tools, never shipped: a rigid-body solver (physics/) and the drop bake (floorDrop/).
+tests/          rules/ (architecture, read from the source), e2e/ (the production build in Chrome) and visual/ (its parts against their screenshots).
 ```
 
-Imports point one way, `app → feature modules → ui`, and ESLint and the rules tests enforce it. A feature module may read another's model (marketing reads sdk's sample agents), never its components. Anything with meaning on the site lives in its feature module; `ui/` holds whole kits that know nothing of the site (see AGENTS.md, "Where code goes").
+Imports point one way, `app → feature modules → ui`, and ESLint and the rules tests enforce it. A feature module may read another's model (marketing reads billing's prices), never its components: only `ui/`'s components are shared. Anything with meaning on the site lives in its feature module; `ui/` holds whole kits that know nothing of the site (see AGENTS.md, "Where code goes").
 
 ### The pages
 
@@ -66,40 +65,40 @@ Every 3D figure (the hero, the 404, the live logo in the header and footer) runs
 
 | File | What it does |
 | --- | --- |
-| `sdf.ts` | The `Sdf` type: a solid as its signed distance function. |
+| `Sdf.ts` | The `Sdf` type: a solid as its signed distance function. |
 | `shapes/` | Distance functions, one per file: sphere, torus, round cone. |
 | `operations/` | One per file: translate, rotate (about y, about z, by a matrix), smooth union, smooth subtract, bounded. |
-| `mesh-sdf.ts` | Meshes a distance function into triangles (surface nets) with smooth normals. |
-| `rest-on-floor.ts` | Finds the turn and lift that set a solid down on three of its rounded ends, as a tossed jack lands. |
+| `meshSdf.ts` | Meshes a distance function into triangles (surface nets) with smooth normals. |
+| `restOnFloor.ts` | Finds the turn and lift that set a solid down on three of its rounded ends, as a tossed jack lands. |
 
-The JAC mark's jack is built this way in `site/mark/jack-mark-solid.ts` (six arms filleted into a hub), with `jack-mark-resting.ts` setting it down on three ends.
+The JAC mark's jack is built this way in `site/Logo/mark/jackMarkSolid.ts` (six arms filleted into a hub), with `jackMarkResting.ts` setting it down on three ends.
 
-### 2. The stage: `ui/graphics/solid-stage/`
+### 2. The stage: `ui/graphics/SolidStage/`
 
-`SolidStage` (`solid-stage.tsx`) is the React leaf. It takes **pieces** (a solid, a pose over time, a tone, an optional finish, shadow, drag mode, morph and screen anchors) and a **view** (camera position, target, field of view), and draws on a `StageCanvas`. A stage builds only once it comes within a screen of the viewport, so one far down the page costs nothing at load; three.js loads in its own chunk, and `mesh-pieces.ts` meshes one solid per task so the page keeps painting while it does. The render loop runs only while the canvas is on screen; with reduced motion it draws one still frame at `stillAt`. Each stage leaves `performance` marks (`solid-stage:shown`, `solid-stage:mesh`) that the e2e tests read.
+`SolidStage` (`SolidStage.tsx`) is the React leaf. It takes **pieces** (a solid, a pose over time, a tone, an optional finish, shadow, drag mode, morph and screen anchors) and a **view** (camera position, target, field of view), and draws on a `StageCanvas`. A stage builds only once it comes within a screen of the viewport, so one far down the page costs nothing at load; three.js loads in its own chunk, and `meshPieces.ts` meshes one solid per task so the page keeps painting while it does. The render loop runs only while the canvas is on screen; with reduced motion it draws one still frame at `stillAt`. Each stage leaves `performance` marks (`solid-stage:shown`, `solid-stage:mesh`) that the e2e tests read.
 
-`StageRunner` (`stage-runner.ts`) owns a stage's life on the page: it builds it on approach, runs the loop while on screen, fits it on resize and recolours it when the scheme changes. `SolidStage` only creates and disposes the runner, reading its callbacks through `useEffectEvent` so new ones never rebuild the stage. The `Stage` class (`stage.ts`) builds the scene from parts grouped by concern:
+`StageRunner` (`StageRunner.ts`) owns a stage's life on the page: it builds it on approach, runs the loop while on screen, fits it on resize and recolours it when the scheme changes. `SolidStage` only creates and disposes the runner, reading its callbacks through `useEffectEvent` so new ones never rebuild the stage. The `Stage` class (`Stage.ts`) builds the scene from parts grouped by concern:
 
 | Part | How |
 | --- | --- |
 | Renderer | `WebGLRenderer` with alpha (the page shows through), antialiasing, `NeutralToneMapping`, pixel ratio capped at 2. |
 | Reflections | A `RoomEnvironment` prefiltered with `PMREMGenerator`: soft studio light for glossy and metal finishes. |
-| Lights | `lighting/stage-lights.ts`: a key light from above, front and left, which casts shadows; a rim light from behind, coloured by the lead finish (JAC's sage for the black plastic); a hemisphere bounce from the floor on dark pages. |
-| Floor | `floor/floor-shadow.ts`: on a light page an unseen `ShadowMaterial` that only darkens where shadows fall; on a dark page a matte lit pool fading out at its edges. VSM shadow maps for soft shadows. The floor fades toward the canvas edges so it never meets a border in a line. |
-| Contact shadows | `floor/contact-shadows.ts`: a soft dark disc under each piece that rests on the floor, tracking it as it moves. |
-| Materials, geometry | `materials/finish-materials.ts` makes one material per finish in use and `materials/piece-paint.ts` dresses each piece in one; `piece-geometries.ts` makes one geometry per solid, and its own for a piece that changes shape. `pose-mesh.ts` sets a mesh to its piece's pose each frame. |
+| Lights | `lighting/StageLights.ts`: a key light from above, front and left, which casts shadows; a rim light from behind, coloured by the lead finish (JAC's sage for the black plastic); a hemisphere bounce from the floor on dark pages. |
+| Floor | `floor/FloorShadow.ts`: on a light page an unseen `ShadowMaterial` that only darkens where shadows fall; on a dark page a matte lit pool fading out at its edges. VSM shadow maps for soft shadows. The floor fades toward the canvas edges so it never meets a border in a line. |
+| Contact shadows | `floor/ContactShadows.ts`: a soft dark disc under each piece that rests on the floor, tracking it as it moves. |
+| Materials, geometry | `materials/FinishMaterials.ts` makes one material per finish in use and `materials/PiecePaint.ts` dresses each piece in one; `PieceGeometries.ts` makes one geometry per solid, and its own for a piece that changes shape. The stage sets each mesh to its piece's pose every frame. |
 | Resize | Fits the drawing buffer only when the canvas's size changes, and redraws the last frame in the same callback: resizing a WebGL buffer clears it, and a cleared canvas left for the browser to paint flickers. |
 | Bleed | Optionally the canvas reaches past its frame (`setViewOffset` plus a CSS mask), so things falling or rolling in fade in instead of crossing a border. |
-| Morph | A piece can carry a second shape as a morph target (the 404's ball going flat, from `site/floor-scene/deflate.ts`). |
-| Pointer | `pointer/stage-pointer.ts` puts the pointer parts together. `PieceDrag`: a mouse turns the piece under it, freely or only about the vertical for pieces resting on the floor, or hands the drag to a piece's own pull. |
-| Hover and tracking | `pointer/piece-picker.ts` and `pointer/piece-hover.ts` find the piece under the pointer (tap to pick on touch); `tracking/track-pieces.ts` reports where each piece and its anchors are on screen, through `onTrack`, so HTML labels can follow them. |
-| Floor pulses | `floor/floor-pulses.ts`: a pool of light that swells under a piece, as when an agent starts a step. |
+| Morph | A piece can carry a second shape as a morph target (the 404's ball going flat, from `site/floorScene/deflate.ts`). |
+| Pointer | `pointer/StagePointer.ts` puts the pointer parts together. `PieceDrag`: a mouse turns the piece under it, freely or only about the vertical for pieces resting on the floor, or hands the drag to a piece's own pull. |
+| Hover and tracking | `pointer/piecePicker.ts` and `pointer/PieceHover.ts` find the piece under the pointer (tap to pick on touch); `tracking/trackPieces.ts` reports where each piece and its anchors are on screen, through `onTrack`, so HTML labels can follow them. |
+| Floor pulses | `floor/FloorPulses.ts`: a pool of light that swells under a piece, as when an agent starts a step. |
 
-Pieces can also play a **baked track** (`motion/sample-track.ts`): motion recorded from a simulation, sampled by time.
+Pieces can also play a **baked track** (`motion/sampleTrack.ts`): motion recorded from a simulation, sampled by time.
 
-### 3. Finishes: `ui/graphics/solid-stage/materials/finishes.ts`
+### 3. Finishes: `ui/graphics/SolidStage/materials/finishes.ts`
 
-A finish is a `MeshPhysicalMaterial` setting, plus optionally a procedural surface painted in the solid's own space (`paint-surface.ts`, a shader patch with simplex noise: grain, rust, chipped paint, speckle) and its own rim-light colour.
+A finish is a `MeshPhysicalMaterial` setting, plus optionally a procedural surface painted in the solid's own space (`paintSurface.ts`, a shader patch with simplex noise: grain, rust, chipped paint, speckle) and its own rim-light colour.
 
 | Finish | Look | Used by |
 | --- | --- | --- |
@@ -113,32 +112,32 @@ A finish is a `MeshPhysicalMaterial` setting, plus optionally a procedural surfa
 
 Colours come from tokens, never from the figure code: `color.figure` (the jacks' body), `color.figureAccent` (the ball), `color.accentGlow` (the rim), `color.figureFloor` (the floor). The stage reads them live, so the scene follows the page's light or dark scheme.
 
-### 4. The floor scene: `site/floor-scene/`
+### 4. The floor scene: `site/floorScene/`
 
 The hero and the 404 share one scene: three jacks close together and a sage rubber ball in front.
 
-- `floor-scene-layout.ts` fixes where everything rests, the camera (a long lens from low and left), gravity, and the canvas bleed.
-- `jacks/` and `ball/` build the pieces: a jack resting or dropped, the ball rolling in or dropped. `BallFlight` works the drop through landing by landing. `floor-scene.ts` puts them together. The hero opens with the jacks dropped from above (the baked drop) as the ball rolls in from the right and settles with its seam low across its front. The 404 drops the ball instead, which bounces, rolls, and slowly goes flat.
+- `floorSceneLayout.ts` fixes where everything rests, the camera (a long lens from low and left), gravity, and the canvas bleed.
+- `jacks/` and `ball/` build the pieces: a jack resting or dropped, the ball rolling in or dropped. `BallFlight` works the drop through landing by landing. `floorScene.ts` puts them together. The hero opens with the jacks dropped from above (the baked drop) as the ball rolls in from the right and settles with its seam low across its front. The 404 drops the ball instead, which bounces, rolls, and slowly goes flat.
 
-### The models section: `marketing/models/`
+### The models section: `marketing/Models/`
 
-Each model provider's mark as a die-cut sticker (`scenes/stickers/`), tossed onto the hero's floor seen through the hero's camera (`scenes/desk/desk-camera.ts`). Pointing at a sticker names its model in the heading's lead (`NamedModelProvider`, read with `useNamedModel`); clicking one presses it down and keeps its tag up; a fingertip slides one about, nudging the others aside. `DeskStickers` (`scenes/desk/desk-stickers.ts`) owns the stickers and their `SceneClock`, which replaces a piece's move from a moment on: a press picks one up, a drag slides it, and the one let go becomes a `ShovedSticker` that anything slid into it pushes aside. The marks and their colours come from `model-brands/`.
+Each model provider's mark as a die-cut sticker (`ProviderStage/stickers/`), tossed onto the hero's floor seen through the hero's camera (`ProviderStage/desk/deskCamera.ts`). Pointing at a sticker names its model in the heading's lead (`NamedModelProvider`, read with `useNamedModel`); clicking one presses it down and keeps its tag up; a fingertip slides one about, nudging the others aside. `DeskStickers` (`ProviderStage/desk/DeskStickers.ts`) owns the stickers and their `SceneClock`, which replaces a piece's move from a moment on: a press picks one up, a drag slides it, and the one let go becomes a `ShovedSticker` that anything slid into it pushes aside. The marks and their colours come from `marketing/providers/`.
 
 ### 5. Baked physics: `scripts/`
 
-Offline, never shipped. `scripts/physics/` is a small sequential-impulse rigid-body solver over clusters of spheres: `SphereWorld.step` applies gravity, finds contacts, wakes bodies a hit disturbs, solves, integrates, separates and settles, each a named phase. `bake-floor-drop.ts` (`bun run bake:drop`) is two lines: `chooseDrops()` then `floorDropSource()`. The pipeline in `scripts/floor-drop/`:
+Offline, never shipped. `scripts/physics/` is a small sequential-impulse rigid-body solver over clusters of spheres: `SphereWorld.step` applies gravity, finds contacts, wakes bodies a hit disturbs, solves, integrates, separates and settles, each a named phase. `bakeFloorDrop.ts` (`bun run bake:drop`) is two lines: `chooseDrops()` then `floorDropSource()`. The pipeline in `scripts/floorDrop/`:
 
 | Step | Module |
 | --- | --- |
-| Settings | `bake-config.ts`: every tunable, named, with its unit. |
-| Simulate | `simulate-landing.ts`: one jack dropped alone from a seeded start, until it rests: a `Landing`. |
-| Check the landing | `landing-rules.ts`: settles in time, rests on three ends, stays near where it lands, rests as the scene's jacks do. |
-| Fit | `fit-to-scene.ts`: turns and slides the whole fall to rest on its place in the scene (`match-rest.ts` finds the turn by the jack's symmetry): a `Fall`. |
-| Check the fall | `fall-rules.ts`: starts out of sight, misses the waiting ball. |
-| Choose | `choose-drops.ts`: for each jack the first seed whose fall keeps clear of the others and of the ball rolling in. |
-| Write | `floor-drop-source.ts`: the falls as `site/floor-scene/floor-drop.ts`. |
+| Settings | `bakeConfig.ts`: every tunable, named, with its unit. |
+| Simulate | `simulateLanding.ts`: one jack dropped alone from a seeded start, until it rests: a `Landing`. |
+| Check the landing | `landingRules.ts`: settles in time, rests on three ends, stays near where it lands, rests as the scene's jacks do. |
+| Fit | `fitToScene.ts`: turns and slides the whole fall to rest on its place in the scene (`matchRest.ts` finds the turn by the jack's symmetry): a `Fall`. |
+| Check the fall | `fallRules.ts`: starts out of sight, misses the waiting ball. |
+| Choose | `chooseDrops.ts`: for each jack the first seed whose fall keeps clear of the others and of the ball rolling in. |
+| Write | `floorDropSource.ts`: the falls as `site/floorScene/floorDrop.ts`. |
 
-`tests/rules/baked-drop.test.ts` re-bakes and fails if the committed file is stale.
+`tests/rules/bakedDrop.test.ts` re-bakes and fails if the committed file is stale.
 
 ### 6. Labels over the 3D: `ui/annotate/` and the hero's agents
 
@@ -146,9 +145,10 @@ HTML, not WebGL, so text stays crisp and accessible.
 
 - `TopLayer` draws a figure's annotations in a layer above the page's content and under the sticky header, inside `<main>` so assistive tech finds them in a landmark.
 - `Pinned` places something at a point given as shares of the frame, which is what `onTrack` reports.
-- `NameTag` is the small mono tag; `ShimmerText` sweeps a band of light across a label at work.
+- `NameTag` is the small mono tag; `TickerTag` is a name tag whose line rolls up and out like a ticker when it changes, lit and shimmering while at work; `ShimmerText` sweeps a band of light across a label at work.
+- `pieceBounds` (`SolidStage/tracking/`) gives the box round a tracked piece, for hanging a tag from its corner.
 
-The hero (`marketing/hero/agents/`) uses these: each jack is an agent (research, design, coding, from `sdk/agents/sample-agents.ts`). Hovering a jack plays its job on its own name tag, one streamed step at a time in a vertical ticker, from its user's message to the outcome, while a pool of light swells under it.
+The hero (`marketing/Hero/AgentsFigure/`) uses these: each jack is an agent (research, design, coding, from `marketing/Hero/AgentsFigure/sampleAgents.ts`). Hovering a jack plays its job on its own tag (`AgentJobTag`, which turns each `JobBeat` into a `TickerTag` line), one streamed step at a time, from its user's message to the outcome, while a pool of light swells under it.
 
 ## 2D figures and feature mocks
 
@@ -174,24 +174,24 @@ The style rules the mocks follow:
 - **Sage means at work.** Running steps, active chips and lit tools are `color.accent` (or `accentSoft` behind it); everything else is ink and line tokens.
 - **Flat surfaces.** `color.canvas` and `color.surface` fills, `color.line` hairlines, `shadow.card` at most.
 
-### The features section: `marketing/features/`
+### The features section: `marketing/Features/`
 
 A 2×2 grid of `FeatureCard`s under a large centred heading. Each card's visual rises out of the card's top edge and sinks into a fade at its bottom (a fixed 380px stage).
 
 | Card | Visual | Lives in |
 | --- | --- | --- |
-| Every step, ready to render | Your app's chat: the agent's steps stream in, then a cursor opens a step's `RunEvent` | `features/events/research-chat-viz.tsx` |
-| Cloud agents, local execution | A cloud console's logs as the call goes out and back, beside an editor where the agent's caret makes the edit | `features/bridge/tool-bridge-viz.tsx` |
-| The tools every agent needs | JAC's console: a run's hosted tool calls, billed to one key, a cursor opening each one's result | `features/hosted-tools/tool-calls-console.tsx` |
-| Tokens and cost on every run | Your admin's usage page: spend by model, the run landing, a cursor opening its log | `features/usage/usage-admin-viz.tsx` |
+| Every step, ready to render | Your app's chat: the agent's steps stream in, then a cursor opens a step's `RunEvent` | `Features/events/ResearchChatViz.tsx` |
+| Cloud agents, local execution | A cloud console's logs as the call goes out and back, beside an editor where the agent's caret makes the edit | `Features/bridge/ToolBridgeViz.tsx` |
+| The tools every agent needs | JAC's console: a run's hosted tool calls, billed to one key, a cursor opening each one's result | `Features/hostedTools/ToolCallsConsole.tsx` |
+| Tokens and cost on every run | Your admin's usage page: spend by model, the run landing, a cursor opening its log | `Features/usage/UsageAdminViz.tsx` |
 
-Each card's folder holds what it shows, one file per part a visitor can point at (the console's sidebar, a log line, the run log drawer), with its sample data beside it; `agents/` and `sites/` hold what more than one card draws. The visuals play on a timer while on screen (`useTicker` in `ui/motion/`) and hold their finished state when motion is reduced. Code in them is highlighted on the server, as the quick start's is.
+Each card's folder holds what it shows, one file per part a visitor can point at (the console's sidebar, a log line, the run log drawer), with its sample data beside it; a part with parts of its own is a folder named for it (`bridge/CloudConsole/ServiceLogs/`); `agents/` and `sites/` hold what more than one card draws. The visuals play on a timer while on screen (`useTicker` in `ui/motion/`) and hold their finished state when motion is reduced. Code in them is highlighted on the server, as the quick start's is.
 
 ### Other figure tooling
 
 | Tool | What | Used by |
 | --- | --- | --- |
-| `ui/card-stack/` | A deck whose front card is readable and the rest peek out above it | The quick start |
+| `ui/CardStack/` | A deck whose front card is readable and the rest peek out above it | The quick start |
 
 ## Glossary
 
@@ -218,6 +218,8 @@ One name per idea, so a name says what something is. Use these; when touching co
 
 StyleX is the only styling channel: no Tailwind, CSS modules, inline styles or class strings. Tokens live in `ui/tokens/*.stylex.ts`; components never use a raw colour, size or duration where a token exists.
 
+The primitives own the styles. `Box` takes every token-driven style as a prop (spacing, `fill`, `border`, `ruled`, `radius`, `shadow`, position, sizes), and `Stack`, `Text`, `Heading`, `Tile` and `VisuallyHidden` are each a `Box` with props of their own, so a feature component is primitives and props, with no `stylex.create`. The little the primitives don't cover (a keyframe, a container-query display, a one-off measure) sits in the component's sibling `Name.styles.ts`.
+
 | Token file | Holds |
 | --- | --- |
 | `color` | Semantic roles: `ink`, `inkMuted`, `inkSubtle`, `canvas`, `surface`, `line`, `accent`, `accentSoft`, `accentInk`, `inverse`, `inverseInk`, and the figure roles above. Each has a dark-page value. |
@@ -235,7 +237,8 @@ Two deliberate exceptions, each confined to one file: `ShimmerText` animates a b
 
 | Suite | Runs | Checks |
 | --- | --- | --- |
-| `tests/rules/` | `bun run test:rules`, in a fraction of a second | The AGENTS.md rules, read from the source with the TypeScript compiler: one export per file, named for it; no barrels; kebab-case; files under 300 lines; no divider comments; JSDoc for module comments; dependency direction, `@/` imports only, no reaching into another module's components, nothing dead; bare elements nested at most 2 deep, at most 6 per component; no copy, `className`/`style` or raw colours in components; `"use client"` only at boundaries, never on routes or sections. |
+| `tests/rules/` | `bun run test:rules`, in a fraction of a second | The AGENTS.md rules, read from the source with the TypeScript compiler: one export and one component or class per file, named exactly for it (PascalCase or camelCase, and folders to match); no barrels; no styles in feature components but their sibling `Name.styles.ts`; files under 300 lines; no divider comments; JSDoc for module comments; dependency direction, `@/` imports only, no reaching into another module's components, nothing dead; bare elements nested at most 2 deep, at most 6 per component; no copy, `className`/`style` or raw colours in components; `"use client"` only at boundaries, never on routes or sections. |
 | `tests/e2e/` | `bun run test:e2e`: builds, serves the production build on :3100, drives the local Chrome | 3D first draw and meshing within budget, no long task over budget at load, a stage below the fold not built until approached; resizing never paints a stage blank; a steady frame rate (skipped on a software renderer); every section renders in order with no console errors or failed requests; the FAQ's structured data; the 404; axe in light and dark; Lighthouse scores for the home page. |
+| `tests/visual/` | `bun run test:visual`: builds, serves the production build, drives the local Chrome | Every part of the home page and the 404, in light and dark, at desktop and phone widths, with motion reduced, against its screenshot in `tests/visual/snapshots/` (one set per platform). After a deliberate change, rerun with `--update-snapshots` and look over the new screenshots before keeping them. |
 
 Budgets live in `tests/e2e/budgets.ts`. Lighthouse can't score a page served with a 404 status, so the 404's accessibility is left to axe.

@@ -1,5 +1,5 @@
 import { magnitude } from "@/ui/graphics/vector/magnitude";
-import type { Vec3 } from "@/ui/graphics/vector/vec3";
+import type { Vec3 } from "@/ui/graphics/vector/Vec3";
 
 /** `a` at length 1, each component divided by its length. */
 export function normalize(a: Vec3): Vec3 {

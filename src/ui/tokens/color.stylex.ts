@@ -1,12 +1,12 @@
 import * as stylex from "@stylexjs/stylex";
 
+const DARK = "@media (prefers-color-scheme: dark)";
+
 /**
  * Semantic roles, not a palette. Components read `color.ink`, never a raw value.
  * Light: white page, warm light-grey cards, black and grey type, a sage green
  * accent used sparingly (badges, highlights). Dark: the same roles in black and grey.
  */
-const DARK = "@media (prefers-color-scheme: dark)";
-
 export const color = stylex.defineVars({
   canvas: { default: "oklch(100% 0 0)", [DARK]: "oklch(14.5% 0.003 85)" },
   surface: { default: "oklch(97.4% 0.004 85)", [DARK]: "oklch(18.5% 0.004 85)" },

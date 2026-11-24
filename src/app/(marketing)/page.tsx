@@ -1,19 +1,19 @@
-import { Cta } from "@/marketing/cta/cta";
-import { Faq } from "@/marketing/faq/faq";
-import { Features } from "@/marketing/features/features";
-import { Hero } from "@/marketing/hero/hero";
-import { ModelsSection } from "@/marketing/models/models-section";
-import { PricingSection } from "@/marketing/pricing/pricing-section";
-import { Quickstart } from "@/marketing/quickstart/quickstart";
+import { Cta } from "@/marketing/Cta/Cta";
+import { Faq } from "@/marketing/Faq/Faq";
+import { Features } from "@/marketing/Features/Features";
+import { Hero } from "@/marketing/Hero/Hero";
+import { Models } from "@/marketing/Models/Models";
+import { Pricing } from "@/marketing/Pricing/Pricing";
+import { Quickstart } from "@/marketing/Quickstart/Quickstart";
 
 export default function HomePage() {
   return (
     <main>
       <Hero />
       <Quickstart />
-      <ModelsSection />
+      <Models />
       <Features />
-      <PricingSection />
+      <Pricing />
       <Cta />
       <Faq />
     </main>

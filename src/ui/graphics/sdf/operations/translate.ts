@@ -1,4 +1,4 @@
-import type { Sdf } from "@/ui/graphics/sdf/sdf";
+import type { Sdf } from "@/ui/graphics/sdf/Sdf";
 
 /** A solid moved by (tx, ty, tz), by moving the sample point the opposite way. */
 export function translate(sdf: Sdf, tx: number, ty: number, tz: number): Sdf {

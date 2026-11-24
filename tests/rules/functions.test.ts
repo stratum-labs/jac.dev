@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import ts from "typescript";
 
-import { sourceFiles } from "./source-files";
+import { sourceFiles } from "./sourceFiles";
 
 const MAX_LINES = 50;
 

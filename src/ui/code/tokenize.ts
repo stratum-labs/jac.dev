@@ -2,8 +2,8 @@ import "server-only";
 
 import { createHighlighter, createJavaScriptRegexEngine } from "shiki";
 
-import { codeThemeDark } from "@/ui/code/code-theme-dark";
-import { codeThemeLight } from "@/ui/code/code-theme-light";
+import { codeThemeDark } from "@/ui/code/codeThemeDark";
+import { codeThemeLight } from "@/ui/code/codeThemeLight";
 
 const codeLanguages = ["python", "typescript", "bash"] as const;
 export type CodeLanguage = (typeof codeLanguages)[number];

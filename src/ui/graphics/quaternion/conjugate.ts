@@ -1,4 +1,4 @@
-import type { Quat } from "@/ui/graphics/quaternion/quat";
+import type { Quat } from "@/ui/graphics/quaternion/Quat";
 
 /** The opposite turn: for a unit quaternion, its inverse. */
 export function conjugate([x, y, z, w]: Quat): Quat {

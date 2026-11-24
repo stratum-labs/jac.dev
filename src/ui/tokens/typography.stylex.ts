@@ -17,6 +17,7 @@ export const fontSize = stylex.defineVars({
   display: "clamp(2.5rem, 1.8rem + 3vw, 4rem)",
 });
 
+/** Font weights, regular to bold. */
 export const fontWeight = stylex.defineVars({
   regular: "400",
   medium: "500",
@@ -24,6 +25,7 @@ export const fontWeight = stylex.defineVars({
   bold: "700",
 });
 
+/** Line heights, from tight, for large headings, to relaxed, for long copy. */
 export const lineHeight = stylex.defineVars({
   tight: "1.05",
   snug: "1.25",
@@ -31,6 +33,7 @@ export const lineHeight = stylex.defineVars({
   relaxed: "1.7",
 });
 
+/** Tracking: tight for large headings, wide for small caps and mono labels. */
 export const letterSpacing = stylex.defineVars({
   tight: "-0.03em",
   snug: "-0.015em",

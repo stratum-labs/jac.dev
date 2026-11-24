@@ -4,15 +4,14 @@ import "@/ui/global/stylex.css";
 import type { Metadata } from "next";
 import * as stylex from "@stylexjs/stylex";
 
-import { sdk } from "@/sdk/sdk";
+import { styles } from "@/app/layout.styles";
+import { product } from "@/site/product";
 import { fonts } from "@/ui/fonts/fonts";
-import { MotionProvider } from "@/ui/motion/motion-provider";
-import { color } from "@/ui/tokens/color.stylex";
-import { fontFamily } from "@/ui/tokens/typography.stylex";
+import { MotionProvider } from "@/ui/motion/MotionProvider";
 
 export const metadata: Metadata = {
-  title: { default: `${sdk.name} — ${sdk.tagline}`, template: `%s · ${sdk.name}` },
-  description: sdk.description,
+  title: { default: `${product.name} — ${product.tagline}`, template: `%s · ${product.name}` },
+  description: product.description,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -24,11 +23,3 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     </html>
   );
 }
-
-const styles = stylex.create({
-  body: {
-    backgroundColor: color.canvas,
-    color: color.ink,
-    fontFamily: fontFamily.sans,
-  },
-});

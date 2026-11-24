@@ -2,6 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 
 const DARK = "@media (prefers-color-scheme: dark)";
 
+/** Drop shadows for a raised card and a floating panel: deeper on a dark page, where a card also takes a faint highlight along its top. */
 export const shadow = stylex.defineVars({
   card: {
     default: "0 1px 2px oklch(20% 0.01 85 / 0.04), 0 8px 24px oklch(20% 0.01 85 / 0.06)",

@@ -3,12 +3,17 @@ import { defineConfig } from "@playwright/test";
 const PORT = 3100;
 
 /**
- * Regression tests against the production build: performance, sections,
- * accessibility and Lighthouse. One worker, so measurements never compete
- * for the machine. Runs the locally installed Chrome; no browser download.
+ * Regression tests against the production build. `e2e`: performance,
+ * sections, accessibility and Lighthouse. `visual`: every part of the page
+ * against its screenshot, per platform, since fonts render differently on
+ * each. One worker, so measurements never compete for the machine. Runs the
+ * locally installed Chrome; no browser download.
  */
 export default defineConfig({
-  testDir: "tests/e2e",
+  projects: [
+    { name: "e2e", testDir: "tests/e2e" },
+    { name: "visual", testDir: "tests/visual", snapshotPathTemplate: "{testDir}/snapshots/{arg}-{platform}{ext}" },
+  ],
   fullyParallel: false,
   workers: 1,
   timeout: 90_000,

@@ -1,5 +1,5 @@
-import { SiteFooter } from "@/site/footer/site-footer";
-import { SiteHeader } from "@/site/header/site-header";
+import { Footer } from "@/site/Footer/Footer";
+import { Header } from "@/site/Header/Header";
 
 /**
  * Chrome for the single-page marketing site. Docs, API reference, and the
@@ -8,9 +8,9 @@ import { SiteHeader } from "@/site/header/site-header";
 export default function MarketingLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <SiteHeader />
+      <Header />
       {children}
-      <SiteFooter />
+      <Footer />
     </>
   );
 }

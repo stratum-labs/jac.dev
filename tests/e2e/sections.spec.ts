@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-import { ctaCopy } from "@/marketing/cta/cta-copy";
-import { faqCopy } from "@/marketing/faq/faq-copy";
-import { questions } from "@/marketing/faq/questions";
-import { featureCopy } from "@/marketing/features/feature-copy";
-import { modelsCopy } from "@/marketing/models/models-copy";
-import { pricingCopy } from "@/marketing/pricing/pricing-copy";
-import { quickstartCopy } from "@/marketing/quickstart/quickstart-copy";
+import { ctaCopy } from "@/marketing/Cta/ctaCopy";
+import { faqCopy } from "@/marketing/Faq/faqCopy";
+import { questions } from "@/marketing/Faq/questions";
+import { featureCopy } from "@/marketing/Features/featureCopy";
+import { modelsCopy } from "@/marketing/Models/modelsCopy";
+import { pricingCopy } from "@/marketing/Pricing/pricingCopy";
+import { quickstartCopy } from "@/marketing/Quickstart/quickstartCopy";
 
 /** The home page's section headings, top to bottom. */
 const headings = [

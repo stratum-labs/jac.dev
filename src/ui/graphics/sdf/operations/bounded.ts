@@ -1,4 +1,4 @@
-import type { Sdf } from "@/ui/graphics/sdf/sdf";
+import type { Sdf } from "@/ui/graphics/sdf/Sdf";
 
 /**
  * Skips a costly solid while the sample point is outside a ball that holds it

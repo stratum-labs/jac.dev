@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import ts from "typescript";
 
-import { sourceFiles } from "./source-files";
+import { sourceFiles } from "./sourceFiles";
 
 /** Names a module imports, so an export of one of them can be told apart from a thing defined here. */
 function importedNames(ast: ts.SourceFile): Set<string> {
@@ -22,7 +22,7 @@ function importedNames(ast: ts.SourceFile): Set<string> {
  * `import()` loads just those features, in their own chunk after hydration,
  * as Motion's lazy loading asks.
  */
-const SPLIT_POINTS = ["src/ui/motion/motion-features.ts"];
+const SPLIT_POINTS = ["src/ui/motion/motionFeatures.ts"];
 
 const line = (ast: ts.SourceFile, node: ts.Node) => ast.getLineAndCharacterOfPosition(node.getStart()).line + 1;
 

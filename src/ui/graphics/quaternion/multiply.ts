@@ -1,4 +1,4 @@
-import type { Quat } from "@/ui/graphics/quaternion/quat";
+import type { Quat } from "@/ui/graphics/quaternion/Quat";
 
 /** `a` after `b`: the turn that does `b` first, then `a`. */
 export function multiply([ax, ay, az, aw]: Quat, [bx, by, bz, bw]: Quat): Quat {
