@@ -3,6 +3,7 @@ import { styles } from "@/marketing/Models/Models.styles";
 import { NamedModelProvider } from "@/marketing/Models/NamedModelProvider";
 import { ProviderStage } from "@/marketing/Models/ProviderStage/ProviderStage";
 import { modelsCopy } from "@/marketing/Models/modelsCopy";
+import { anchors } from "@/marketing/anchors";
 import { Reveal } from "@/ui/motion/Reveal";
 import { Section } from "@/ui/primitives/Section/Section";
 import { SectionHeading } from "@/ui/primitives/Section/SectionHeading";
@@ -15,7 +16,7 @@ import { SectionHeading } from "@/ui/primitives/Section/SectionHeading";
 export function Models() {
   return (
     <NamedModelProvider>
-      <Section aria-labelledby="models-title" innerStyle={styles.grid}>
+      <Section id={anchors.models} aria-labelledby="models-title" innerStyle={styles.grid}>
         <Reveal>
           <SectionHeading title={<span id="models-title">{modelsCopy.title}</span>} lead={<LeadSwap swap={modelsCopy.leadSwap} />} />
         </Reveal>

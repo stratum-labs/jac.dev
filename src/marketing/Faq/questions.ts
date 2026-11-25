@@ -6,7 +6,7 @@ export const questions: ReadonlyArray<Question> = [
   {
     question: "What is JAC?",
     answer:
-      "JAC is a lightweight agent SDK for building AI agents and AI products in Python, with TypeScript in preview. Give your agents tools, run them on any OpenAI-compatible model provider, and stream every step (thinking, tool calls, and results) to your UI as typed events. Agents run in your own code, not on an agent platform, and hosted tools add web search, page fetching, and YouTube transcripts with one API key.",
+      "JAC is an agent SDK for building AI agents and AI products in Python, with TypeScript in preview. Give your agents tools, run them on any OpenAI-compatible model provider, and stream every step (thinking, tool calls, and results) to your UI as typed events. Agents run in your own code, not on an agent platform, and hosted tools add web search, page fetching, and YouTube transcripts with one API key.",
   },
   {
     question: "How is JAC different from agent platforms and other SDKs?",

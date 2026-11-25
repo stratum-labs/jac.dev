@@ -4,7 +4,7 @@ How the JAC marketing site is put together: what it is for, how the code is laid
 
 ## Purpose
 
-The site markets **JAC**, a lightweight agent SDK: a library developers import to give agents tools, run them on any model, and stream every step to their UI as events. It is not an agent product. The site's job is to say that in seconds and then show it: a hero where three toy jacks are agents at work, a quick start, the models it runs on, and the features, each with a live visual.
+The site markets **JAC**, an agent SDK for any provider: a library developers import to give agents tools, run them on any model, and stream every step to their UI as events. It is not an agent product. The site's job is to say that in seconds and then show it: a hero where three toy jacks are agents at work, a quick start, the models it runs on, and the features, each with a live visual.
 
 ## Stack
 
@@ -239,6 +239,6 @@ Two deliberate exceptions, each confined to one file: `ShimmerText` animates a b
 | --- | --- | --- |
 | `tests/rules/` | `bun run test:rules`, in a fraction of a second | The AGENTS.md rules, read from the source with the TypeScript compiler: one export and one component or class per file, named exactly for it (PascalCase or camelCase, and folders to match); no barrels; no styles in feature components but their sibling `Name.styles.ts`; files under 300 lines; no divider comments; JSDoc for module comments; dependency direction, `@/` imports only, no reaching into another module's components, nothing dead; bare elements nested at most 2 deep, at most 6 per component; no copy, `className`/`style` or raw colours in components; `"use client"` only at boundaries, never on routes or sections. |
 | `tests/e2e/` | `bun run test:e2e`: builds, serves the production build on :3100, drives the local Chrome | 3D first draw and meshing within budget, no long task over budget at load, a stage below the fold not built until approached; resizing never paints a stage blank; a steady frame rate (skipped on a software renderer); every section renders in order with no console errors or failed requests; the FAQ's structured data; the 404; axe in light and dark; Lighthouse scores for the home page. |
-| `tests/visual/` | `bun run test:visual`: builds, serves the production build, drives the local Chrome | Every part of the home page and the 404, in light and dark, at desktop and phone widths, with motion reduced, against its screenshot in `tests/visual/snapshots/` (one set per platform). After a deliberate change, rerun with `--update-snapshots` and look over the new screenshots before keeping them. |
+| `tests/visual/` | `bun run test:visual`: builds, serves the production build, drives the local Chrome | Every part of the home page and the 404, in light and dark, at desktop and phone widths, with motion reduced, against its screenshot in `tests/visual/snapshots/` (one set per platform). After a deliberate change, rerun with `--update-snapshots=all` and look over the new screenshots before keeping them: a plain `--update-snapshots` rewrites only those that fail, so a small change within the 0.2% tolerance would keep its old screenshot. |
 
 Budgets live in `tests/e2e/budgets.ts`. Lighthouse can't score a page served with a 404 status, so the 404's accessibility is left to axe.

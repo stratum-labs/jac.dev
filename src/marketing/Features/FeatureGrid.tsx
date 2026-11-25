@@ -14,7 +14,7 @@ export function FeatureGrid({ visuals }: { visuals: Record<FeatureId, ReactNode>
     <Box xstyle={styles.grid}>
       {featureCopy.cards.map((card, index) => (
         <Reveal key={card.id} delay={0.06 * (index % 2)} xstyle={styles.cell}>
-          <FeatureCard title={card.title} lead={card.lead}>
+          <FeatureCard id={card.anchor} title={card.title} lead={card.lead}>
             {visuals[card.id]}
           </FeatureCard>
         </Reveal>

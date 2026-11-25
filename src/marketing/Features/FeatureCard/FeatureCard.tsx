@@ -6,6 +6,8 @@ import { FeatureStage } from "@/marketing/Features/FeatureCard/FeatureStage";
 import { Stack } from "@/ui/primitives/Stack/Stack";
 
 type FeatureCardProps = {
+  /** Its anchor, for links straight to it. */
+  id: string;
   title: ReactNode;
   lead: ReactNode;
   /** The visual: an app window that rises out of the card's top edge and runs off the stage's foot into the copy. */
@@ -13,9 +15,9 @@ type FeatureCardProps = {
 };
 
 /** A warm panel with a live visual breaking out of its top and the copy at the bottom. */
-export function FeatureCard({ title, lead, children }: FeatureCardProps) {
+export function FeatureCard({ id, title, lead, children }: FeatureCardProps) {
   return (
-    <Stack as="article" gap="none" radius="xl" fill="surface" xstyle={styles.card}>
+    <Stack as="article" id={id} gap="none" radius="xl" fill="surface" xstyle={styles.card}>
       <FeatureStage xstyle={styles.stage}>{children}</FeatureStage>
       <FeatureCaption title={title} lead={lead} />
     </Stack>

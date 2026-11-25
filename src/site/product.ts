@@ -7,10 +7,10 @@ const name = "JAC";
 export const product = {
   name,
   packageName: "jac",
-  tagline: "The lightweight agent SDK.",
+  tagline: "The agent SDK for any provider.",
   /** Under the logo in the footer: the short version, the name already beside it. */
-  summary: "A lightweight agent SDK for agents and AI products. Build with any model provider, with sessions that stay yours.",
+  summary: "An agent SDK for any provider. Build agents and AI products, with sessions that stay yours.",
   /** For search results and link previews: the whole pitch, named, in under 160 characters. */
-  description: `${name} is a lightweight agent SDK with strong defaults. Build agents and AI products with any model provider, tools, UI-ready events, and sessions that stay yours.`,
+  description: `${name} is an agent SDK that plugs into the provider of your choice. Build agents and AI products with tools, UI-ready events, and sessions that stay yours.`,
   install: "uv add jac",
 } as const;

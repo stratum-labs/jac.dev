@@ -9,8 +9,8 @@ export const heroCopy = {
    * the brand's colour, and the words after.
    */
   headline: { before: "Build ", accent: "agents", after: " in minutes" },
-  /** The line under the headline: what the SDK is, what you build with it, and that your sessions stay yours. */
-  lead: `${product.name} is a lightweight agent SDK with strong defaults. Build agents and AI products with any model provider, UI-ready events, and sessions that stay yours.`,
+  /** The line under the headline: what the SDK is, then the claims the sections below it show. Plain text, so nothing in it competes with the actions. */
+  lead: `${product.name} is a lightweight agent SDK that lets you plug in any provider. Stream UI-ready steps, call hosted tools with one key, and see what every run cost.`,
   actions: { primary: "Get API key", secondary: "Read the docs" },
   /** Each jack's keyboard key, read out: focusing it plays that agent's job. */
   showAgent: (name: string) => `Show the ${name} agent at work`,

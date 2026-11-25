@@ -1,8 +1,8 @@
 # sdk-www
 
-Marketing site for [grit-sdk](../grit-sdk), a lightweight agent SDK that will grow into a managed agent library (same category as the OpenAI Agents SDK or Mastra). It is a library developers import, not an agent product.
+Marketing site for [grit-sdk](../grit-sdk), an agent SDK for any provider that will grow into a managed agent library (same category as the OpenAI Agents SDK or Mastra). It is a library developers import, not an agent product.
 
-Voice: call it a lightweight agent SDK. Don't call it a Python SDK or describe it as a loop.
+Voice: a lightweight agent SDK that lets you plug in any provider. Speak as the only option: say what JAC does, never compare it to other SDKs or claim they are locked in. Don't call it a Python SDK or describe it as a loop.
 
 Next.js 16 App Router on Turbopack, React 19, TypeScript, Bun, StyleX (Rust/SWC compiler, no Babel), Motion.
 
@@ -51,7 +51,7 @@ src/
     seo/               Structured data (JSON-LD)
     icons/ fonts/ global/
 scripts/               Offline tools, never shipped: physics/ is a small rigid-body solver; bakeFloorDrop.ts (`bun run bake:drop`) runs the floorDrop/ pipeline, which simulates the hero's jacks falling onto the floor, landing exactly where floorSceneLayout.ts lays them, into site/floorScene/floorDrop.ts. A rules test re-bakes and fails if that file is stale.
-tests/                 rules/ (bun test): the rules below, read from the source. e2e/ (Playwright against the production build, on the local Chrome): 3D first draw, meshing, long tasks, resize, frame rate; sections; axe in both schemes; Lighthouse. Budgets live in tests/e2e/budgets.ts. visual/: every part of the home page and the 404, in both schemes, at desktop and phone widths, against its screenshot in visual/snapshots/ (per platform; after a deliberate change, rerun with `--update-snapshots` and look at what changed).
+tests/                 rules/ (bun test): the rules below, read from the source. e2e/ (Playwright against the production build, on the local Chrome): 3D first draw, meshing, long tasks, resize, frame rate; sections; axe in both schemes; Lighthouse. Budgets live in tests/e2e/budgets.ts. visual/: every part of the home page and the 404, in both schemes, at desktop and phone widths, against its screenshot in visual/snapshots/ (per platform; after a deliberate change, rerun with `--update-snapshots=all`, since a plain `--update-snapshots` keeps any old screenshot within the 0.2% tolerance, and look at what changed).
 ```
 
 Data and copy live in plain `.ts` files beside the components that render them (`quickstartSteps.ts`, `questions.ts`, `pricing.ts`). Components never hardcode product facts.
