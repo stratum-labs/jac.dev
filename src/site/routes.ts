@@ -6,7 +6,7 @@ export const routes = {
   home: "/",
   docs: "/docs",
   quickstartDocs: "/docs/quickstart",
-  apiReference: "/api-reference",
+  apiReference: "/docs/api-reference",
   changelog: "/changelog",
   login: "/login",
   signup: "/signup",

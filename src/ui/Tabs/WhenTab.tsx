@@ -9,5 +9,5 @@ import { useTabs } from "@/ui/Tabs/useTabs";
  * For controls that follow a tab (a copy button) rather than panel content.
  */
 export function WhenTab({ value, children }: { value: string; children: ReactNode }) {
-  return useTabs().value === value ? children : null;
+  return useTabs() === value ? children : null;
 }

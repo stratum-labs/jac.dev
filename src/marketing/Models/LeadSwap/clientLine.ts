@@ -21,6 +21,9 @@ const clients: Record<
   gemini: {
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai/",
   },
+  grok: {
+    baseUrl: "https://api.x.ai/v1",
+  },
   mistral: {
     baseUrl: "https://api.mistral.ai/v1",
   },

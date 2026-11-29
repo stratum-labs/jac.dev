@@ -28,6 +28,9 @@ export const color = stylex.defineVars({
   /** A muted red for what's taken away: a removed line in a diff, a failed step. */
   negative: { default: "oklch(55% 0.13 25)", [DARK]: "oklch(72% 0.12 25)" },
   negativeSoft: { default: "oklch(95.5% 0.025 25)", [DARK]: "oklch(28% 0.045 25)" },
+  /** A warm ochre for what needs care: a warning's icon, on its wash, a cream barely warmer than the surface. */
+  caution: { default: "oklch(50% 0.08 78)", [DARK]: "oklch(80% 0.09 85)" },
+  cautionSoft: { default: "oklch(97.2% 0.012 88)", [DARK]: "oklch(21% 0.012 85)" },
 
   /** Supporting greys for graphics: a mid grey and a deep near-black. */
   accentCool: { default: "oklch(72% 0.004 85)", [DARK]: "oklch(46% 0.004 85)" },
@@ -58,6 +61,9 @@ export const color = stylex.defineVars({
   /** Solid fill that contrasts with the canvas: primary buttons. */
   inverse: { default: "oklch(21% 0.005 85)", [DARK]: "oklch(94% 0.004 85)" },
   inverseInk: { default: "oklch(100% 0 0)", [DARK]: "oklch(15% 0.003 85)" },
+
+  /** A panel over the page, as a command palette is: plain white on a light page; on a dark one, frosted, a little of what's behind showing through its blur. */
+  glass: { default: "oklch(100% 0 0)", [DARK]: "oklch(17% 0.004 85 / 0.78)" },
 
   focus: { default: "oklch(57% 0.061 150.8)", [DARK]: "oklch(72% 0.07 150.8)" },
 });

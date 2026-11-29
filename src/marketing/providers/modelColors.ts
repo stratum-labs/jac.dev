@@ -9,6 +9,7 @@ export const modelColors: Record<ModelProvider["id"], SrgbColor> = {
   openai: hex("#0D0D0D"),
   muse: hex("#0866FF"),
   gemini: hex("#8E75B2"),
+  grok: hex("#000000"),
   mistral: hex("#FA520F"),
   deepseek: hex("#4D6BFE"),
   qwen: hex("#615CED"),

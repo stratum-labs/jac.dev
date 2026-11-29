@@ -8,4 +8,6 @@ export const layer = stylex.defineConsts({
   annotation: "5",
   /** The sticky site header: what scrolls under it, annotations included, passes beneath it. */
   header: "10",
+  /** A dialog and the backdrop that catches clicks beside it: over everything, the header included. */
+  dialog: "20",
 });

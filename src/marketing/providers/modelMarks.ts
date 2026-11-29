@@ -4,6 +4,7 @@ import type { ModelProvider } from "@/marketing/providers/modelProviders";
 import { ClaudeMark } from "@/ui/icons/ClaudeMark";
 import { DeepseekMark } from "@/ui/icons/DeepseekMark";
 import { GeminiMark } from "@/ui/icons/GeminiMark";
+import { GrokMark } from "@/ui/icons/GrokMark";
 import { HuggingfaceMark } from "@/ui/icons/HuggingfaceMark";
 import { KimiMark } from "@/ui/icons/KimiMark";
 import { MetaMark } from "@/ui/icons/MetaMark";
@@ -22,6 +23,7 @@ export const modelMarks: Record<ModelProvider["id"], ComponentType<{ size?: numb
   openai: OpenaiMark,
   muse: MetaMark,
   gemini: GeminiMark,
+  grok: GrokMark,
   mistral: MistralMark,
   deepseek: DeepseekMark,
   qwen: QwenMark,

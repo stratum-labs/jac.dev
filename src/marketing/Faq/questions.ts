@@ -31,7 +31,7 @@ export const questions: ReadonlyArray<Question> = [
   {
     question: "What counts as a billable request?",
     answer:
-      "One hosted tool call: a search, a page fetch, or a video transcript. Model tokens are billed by your model provider, not by JAC. Every finished run reports its tokens and cost.",
+      "One hosted tool call: a search, a page fetch, or a video transcript. Model tokens are billed by your model provider, not by JAC. Every turn of a run reports the tokens and cost so far.",
   },
   {
     question: "Is there a TypeScript SDK?",

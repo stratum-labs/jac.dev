@@ -7,7 +7,7 @@ import { quickstartSteps } from "@/marketing/Quickstart/QuickstartCodeColumn/Ste
 import { StepCard } from "@/marketing/Quickstart/QuickstartCodeColumn/StepCard/StepCard";
 import { StepTitle } from "@/marketing/Quickstart/QuickstartCodeColumn/StepTitle";
 import { CardStack } from "@/ui/CardStack/CardStack";
-import { Tabs } from "@/ui/Tabs/Tabs";
+import { TabsGroup } from "@/ui/Tabs/TabsGroup";
 
 /** Install, each step, and the live output as one deck, sharing one language choice. */
 export function QuickstartCardDeck({ xstyle }: { xstyle?: stylex.StyleXStyles }) {
@@ -22,9 +22,9 @@ export function QuickstartCardDeck({ xstyle }: { xstyle?: stylex.StyleXStyles })
   ];
 
   return (
-    <Tabs defaultValue={languages[0].id}>
+    <TabsGroup defaultValue={languages[0].id}>
       <CardStack cards={cards} peek={36} xstyle={xstyle} />
-    </Tabs>
+    </TabsGroup>
   );
 }
 

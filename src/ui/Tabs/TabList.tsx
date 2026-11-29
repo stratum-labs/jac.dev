@@ -1,6 +1,7 @@
 "use client";
 
-import type { KeyboardEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
+import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import * as stylex from "@stylexjs/stylex";
 
 import { color } from "@/ui/tokens/color.stylex";
@@ -14,30 +15,12 @@ type TabListProps = {
   xstyle?: stylex.StyleXStyles;
 };
 
-const keyStep: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-
 /** Segmented control. Arrow keys move between tabs and select them. */
 export function TabList({ label, tone = "default", children, xstyle }: TabListProps) {
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const step = keyStep[event.key];
-    if (step === undefined) return;
-    const tabs = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-    const current = tabs.indexOf(document.activeElement as HTMLButtonElement);
-    const next = tabs[(current + step + tabs.length) % tabs.length];
-    event.preventDefault();
-    next?.focus();
-    next?.click();
-  };
-
   return (
-    <div
-      role="tablist"
-      aria-label={label}
-      onKeyDown={onKeyDown}
-      {...stylex.props(styles.root, toneStyles[tone], xstyle)}
-    >
+    <BaseTabs.List activateOnFocus aria-label={label} {...stylex.props(styles.root, toneStyles[tone], xstyle)}>
       {children}
-    </div>
+    </BaseTabs.List>
   );
 }
 

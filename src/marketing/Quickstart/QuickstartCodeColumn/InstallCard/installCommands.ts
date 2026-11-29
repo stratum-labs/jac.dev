@@ -1,24 +1,10 @@
 import type { Language } from "@/marketing/Quickstart/QuickstartCodeColumn/languages";
+import { product } from "@/site/product";
 
-/** One way to install JAC: the package manager, and the commands to run. */
-export type InstallOption = { id: string; label: string; code: string };
+const { distribution } = product.packages;
 
-/** How to install JAC and set its key, per language, a tab per package manager. */
-export const installCommands: Record<Language, ReadonlyArray<InstallOption>> = {
-  python: [
-    { id: "uv", label: "uv", code: 'uv add jac\nexport JAC_API_KEY="jac_..."' },
-    {
-      id: "pip",
-      label: "pip",
-      code: 'pip install jac\nexport JAC_API_KEY="jac_..."',
-    },
-  ],
-  typescript: [
-    { id: "bun", label: "bun", code: 'bun add jac\nexport JAC_API_KEY="jac_..."' },
-    {
-      id: "npm",
-      label: "npm",
-      code: 'npm install jac\nexport JAC_API_KEY="jac_..."',
-    },
-  ],
+/** How to install JAC and the `openai` client it calls providers with, one command per language. */
+export const installCommands: Record<Language, string> = {
+  python: `pip install ${distribution} openai`,
+  typescript: `bun add ${distribution} openai`,
 };

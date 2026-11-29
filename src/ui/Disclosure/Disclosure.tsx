@@ -1,6 +1,7 @@
 "use client";
 
-import { type ReactNode, useId, useState } from "react";
+import { type ReactNode, useState } from "react";
+import { Collapsible } from "@base-ui/react/collapsible";
 import * as stylex from "@stylexjs/stylex";
 
 import { DisclosurePanel } from "@/ui/Disclosure/DisclosurePanel";
@@ -13,20 +14,15 @@ type DisclosureProps = {
   defaultOpen?: boolean;
 };
 
-/** A question that expands to its answer. One row of an accordion list. */
+/** A question that expands to its answer, on Base UI's collapsible. One row of an accordion list. */
 export function Disclosure({ summary, children, defaultOpen = false }: DisclosureProps) {
   const [open, setOpen] = useState(defaultOpen);
-  const panel = useId();
 
   return (
-    <div {...stylex.props(styles.root)}>
-      <DisclosureTrigger open={open} controls={panel} onToggle={() => setOpen((value) => !value)}>
-        {summary}
-      </DisclosureTrigger>
-      <DisclosurePanel id={panel} open={open}>
-        {children}
-      </DisclosurePanel>
-    </div>
+    <Collapsible.Root open={open} onOpenChange={setOpen} {...stylex.props(styles.root)}>
+      <DisclosureTrigger open={open}>{summary}</DisclosureTrigger>
+      <DisclosurePanel>{children}</DisclosurePanel>
+    </Collapsible.Root>
   );
 }
 

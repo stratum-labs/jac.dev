@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Collapsible } from "@base-ui/react/collapsible";
 import * as stylex from "@stylexjs/stylex";
 import { Plus } from "lucide-react";
 
@@ -8,27 +9,19 @@ import { space } from "@/ui/tokens/space.stylex";
 import { fontFamily, fontSize, fontWeight } from "@/ui/tokens/typography.stylex";
 
 type DisclosureTriggerProps = {
+  /** Whether its panel is open, which turns the plus to a cross. */
   open: boolean;
-  /** The id of the panel it opens. */
-  controls: string;
-  onToggle: () => void;
   children: ReactNode;
 };
 
 /** A disclosure's heading: the question as a full-width button, a plus that turns to a cross when open. */
-export function DisclosureTrigger({ open, controls, onToggle, children }: DisclosureTriggerProps) {
+export function DisclosureTrigger({ open, children }: DisclosureTriggerProps) {
   return (
     <h3>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={controls}
-        onClick={onToggle}
-        {...stylex.props(styles.button)}
-      >
+      <Collapsible.Trigger {...stylex.props(styles.button)}>
         {children}
         <Plus size={16} aria-hidden {...stylex.props(styles.icon, open && styles.iconOpen)} />
-      </button>
+      </Collapsible.Trigger>
     </h3>
   );
 }

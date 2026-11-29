@@ -65,7 +65,8 @@ export class StageRunner {
         this.approach.disconnect();
         void this.build();
       },
-      { rootMargin: "100% 0px" },
+      // Half a screen of lead: enough to build before it scrolls in, near enough that a stage a screen below the fold waits.
+      { rootMargin: "50% 0px" },
     );
     this.approach.observe(canvas);
   }

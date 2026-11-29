@@ -34,6 +34,7 @@ src/
   app/          Routes only: the home page, the 404, the icon.
   marketing/    The landing page, a sub-module per section in page order: Hero/ Quickstart/ Models/ Features/ (a folder per card) Pricing/ Cta/ Faq/;
                 and the model they share: anchors, run events, model providers (providers/).
+  docs/         The docs: Markdown pages, parsed and drawn with primitives, also served as Markdown for LLMs.
   billing/      Pricing.
   account/      Session (the seam auth plugs into).
   site/         The site's own frame and identity: the header, footer and 404; the logo and the JAC mark (flat and live 3D); the floor scene of jacks and a ball; the product's facts; routes.
@@ -44,7 +45,7 @@ src/
     annotate/     Labels laid over a figure: top layer, pinned, name tag, ticker tag, shimmer text.
     mock/         Product mocks, in parts: window, app layout, toolbar, table head, status chip, sidebar, cursor.
     seo/          Structured data.
-    CardStack/ code/ Tabs/ Disclosure/ motion/ icons/ fonts/ global/
+    CardStack/ SequenceDiagram/ code/ Tabs/ Disclosure/ motion/ icons/ fonts/ global/
 scripts/        Offline tools, never shipped: a rigid-body solver (physics/) and the drop bake (floorDrop/).
 tests/          rules/ (architecture, read from the source), e2e/ (the production build in Chrome) and visual/ (its parts against their screenshots).
 ```
@@ -150,6 +151,23 @@ HTML, not WebGL, so text stays crisp and accessible.
 
 The hero (`marketing/Hero/AgentsFigure/`) uses these: each jack is an agent (research, design, coding, from `marketing/Hero/AgentsFigure/sampleAgents.ts`). Hovering a jack plays its job on its own tag (`AgentJobTag`, which turns each `JobBeat` into a `TickerTag` line), one streamed step at a time, from its user's message to the outcome, while a pool of light swells under it.
 
+## Docs
+
+Pages are plain Markdown in `src/docs/content/`, one file per page, laid out like docs.x.ai's: the page list on the left, a reading column, and the page's headings on the right. `docsNav.ts` lists them by group, in sidebar order; a slug names both the URL (`/docs/streaming-events`) and the file (`streamingEvents.md`).
+
+Writing a page:
+
+- It opens with its `# Title`, then one paragraph, its lead, which is also its search description and its line in `llms.txt`. Sections are `##`, sub-sections `###`; both appear under "On this page".
+- A code block's info string is its language (`python`, `typescript` or `bash`), then an optional tab label (```` ```bash .env ````), then `for=python` or `for=typescript` for a shell command that belongs to one SDK language, which then wears that language's tab and logo (```` ```bash Python for=python ````). Code blocks with nothing between them share one card, a tab each. Every card follows the reader's language: pick TypeScript in one and the rest switch, on this page and the next, since the choice is held in the docs layout (`CodeGroup/CodeLanguageProvider`).
+- Callouts use GitHub's alerts: `> [!NOTE]`, `> [!TIP]`, `> [!WARNING]`.
+- A placeholder on a line of its own pulls in shared code, so pages and the site never drift: `{{install}}` and `{{quickstart:define}}`, `{{quickstart:run}}` from the site's quick start (and `{{quickstart:file}}`, the two as one file to paste and run, on the Tools page), `{{first-request}}` (the agent with no tools, also the overview's hero), `{{hosted-tools}}`, `{{pricing}}` and one tool's `{{price:search}}` from billing, `{{providers}}` from the models section, `{{faq}}` from the site's FAQ, and `{{flow:your-tools}}` and `{{flow:client-tools}}`, how a call to each runs: a `flow` block the docs draw as a sequence diagram (`ToolCallFlow/`), written out as text in the Markdown. A `text` code block (```text Output) is a tool's output, shown as written.
+- A page's header can offer an action, set on its entry in `docsNav.ts` (`action: "apiKey"` is the Quickstart's "Get API key").
+- Anything the docs don't draw (raw HTML, a plain quote, a nested list, another language) throws, and fails the build.
+
+The overview (`/docs`) is the one designed page, after docs.x.ai's: a hero whose tabs switch its code between an agent (the first request, with no tools), its events and its tools, the hosted tools' cards, and every page by group (`DocsOverview/`). Its code rises out of warm panels and runs off their foot, as the site's quick start does (`RisingCodePanel/`). Its Markdown, `overview.md`, carries the same substance for "View as Markdown" and LLMs.
+
+Every page is served as Markdown at `/docs/<slug>.md` (a rewrite in `next.config.ts` to `/docs-markdown/<slug>`), copied by "Copy for LLM", and listed in `/llms.txt`, with every page at once in `/llms-full.txt`.
+
 ## 2D figures and feature mocks
 
 ### Mocks: `ui/mock/`
@@ -181,7 +199,7 @@ A 2×2 grid of `FeatureCard`s under a large centred heading. Each card's visual 
 | Card | Visual | Lives in |
 | --- | --- | --- |
 | Every step, ready to render | Your app's chat: the agent's steps stream in, then a cursor opens a step's `RunEvent` | `Features/events/ResearchChatViz.tsx` |
-| Cloud agents, local execution | A cloud console's logs as the call goes out and back, beside an editor where the agent's caret makes the edit | `Features/bridge/ToolBridgeViz.tsx` |
+| Hosted agents, local execution | A cloud console's logs as the call goes out and back, beside an editor where the agent's caret makes the edit | `Features/bridge/ToolBridgeViz.tsx` |
 | The tools every agent needs | JAC's console: a run's hosted tool calls, billed to one key, a cursor opening each one's result | `Features/hostedTools/ToolCallsConsole.tsx` |
 | Tokens and cost on every run | Your admin's usage page: spend by model, the run landing, a cursor opening its log | `Features/usage/UsageAdminViz.tsx` |
 
@@ -192,6 +210,7 @@ Each card's folder holds what it shows, one file per part a visitor can point at
 | Tool | What | Used by |
 | --- | --- | --- |
 | `ui/CardStack/` | A deck whose front card is readable and the rest peek out above it | The quick start |
+| `ui/SequenceDiagram/` | Who talks to whom: lanes with dashed lifelines, each message a card on a rung between two | The docs' tool call flows |
 
 ## Glossary
 

@@ -1,10 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import * as stylex from "@stylexjs/stylex";
 
-import { tabId } from "@/ui/Tabs/tabId";
 import { useTabs } from "@/ui/Tabs/useTabs";
+
 import { color } from "@/ui/tokens/color.stylex";
 import { media } from "@/ui/tokens/media.stylex";
 import { duration, easing } from "@/ui/tokens/motion.stylex";
@@ -15,32 +16,18 @@ import { fontFamily, fontSize, fontWeight } from "@/ui/tokens/typography.stylex"
 type TabProps = {
   value: string;
   tone?: keyof typeof toneStyles;
-  /**
-   * Several lists can drive one <Tabs> (one per card). Only the primary list's
-   * tabs carry the id that panels point at, so ids stay unique.
-   */
-  primary?: boolean;
+  /** Its accessible name, when its content alone doesn't say it (an icon with a hidden label). */
   label?: string;
   children: ReactNode;
 };
 
-/** One option in a <TabList>. Selected tab is the only one in the tab order. */
-export function Tab({ value, tone = "default", primary = true, label, children }: TabProps) {
-  const tabs = useTabs();
-  const selected = tabs.value === value;
+/** One option in a <TabList>. The selected tab is the only one in the tab order. */
+export function Tab({ value, tone = "default", label, children }: TabProps) {
+  const selected = useTabs() === value;
   return (
-    <button
-      type="button"
-      role="tab"
-      id={primary ? tabId(tabs.id, value) : undefined}
-      aria-label={label}
-      aria-selected={selected}
-      tabIndex={selected ? 0 : -1}
-      onClick={() => tabs.select(value)}
-      {...stylex.props(styles.root, toneStyles[tone], selected && selectedStyles[tone])}
-    >
+    <BaseTabs.Tab value={value} aria-label={label} {...stylex.props(styles.root, toneStyles[tone], selected && selectedStyles[tone])}>
       {children}
-    </button>
+    </BaseTabs.Tab>
   );
 }
 

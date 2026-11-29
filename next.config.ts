@@ -10,6 +10,15 @@ const nextConfig: NextConfig = {
   experimental: {
       optimizePackageImports: ["motion"],
   },
+  // Each docs page as Markdown beside it, as `/docs/quickstart.md`: a route segment can't end in `.md`, so the files live under /docs-markdown.
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/docs.md", destination: "/docs-markdown/overview" },
+        { source: "/docs/:slug.md", destination: "/docs-markdown/:slug" },
+      ],
+    };
+  },
 };
 
 // StyleX runs as an SWC-based (Rust) loader inside Turbopack. No Babel.

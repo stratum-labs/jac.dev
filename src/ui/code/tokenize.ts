@@ -5,8 +5,9 @@ import { createHighlighter, createJavaScriptRegexEngine } from "shiki";
 import { codeThemeDark } from "@/ui/code/codeThemeDark";
 import { codeThemeLight } from "@/ui/code/codeThemeLight";
 
-const codeLanguages = ["python", "typescript", "bash"] as const;
-export type CodeLanguage = (typeof codeLanguages)[number];
+const codeLanguages = ["python", "typescript", "bash", "json"] as const;
+/** A language code is highlighted as; `text` is shown as written, as a tool's output is. */
+export type CodeLanguage = (typeof codeLanguages)[number] | "text";
 
 /** One highlighted run of text, with its color in each scheme. */
 export type CodeToken = { content: string; offset: number; light: string; dark: string; italic: boolean };

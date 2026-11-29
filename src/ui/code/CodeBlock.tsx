@@ -4,7 +4,7 @@ import { CodeTokens } from "@/ui/code/CodeTokens";
 import { type CodeLanguage, tokenize } from "@/ui/code/tokenize";
 import { color } from "@/ui/tokens/color.stylex";
 import { space } from "@/ui/tokens/space.stylex";
-import { fontFamily, fontSize } from "@/ui/tokens/typography.stylex";
+import { fontFamily, fontSize, lineHeight } from "@/ui/tokens/typography.stylex";
 
 type CodeBlockProps = {
   code: string;
@@ -37,7 +37,7 @@ const styles = stylex.create({
     color: color.ink,
     fontFamily: fontFamily.mono,
     fontSize: fontSize.sm,
-    lineHeight: 1.75,
+    lineHeight: lineHeight.normal,
     tabSize: 2,
     scrollbarWidth: "thin",
   },

@@ -95,6 +95,7 @@ const toneStyles = stylex.create({
   subtle: { color: color.inkSubtle },
   accent: { color: color.accent },
   negative: { color: color.negative },
+  caution: { color: color.caution },
   inverse: { color: color.inverseInk },
 });
 

@@ -16,7 +16,7 @@ export const featureCopy = {
     {
       id: "bridge",
       anchor: anchors.clientTools,
-      title: "Cloud agents, local execution",
+      title: "Hosted agents, local execution",
       lead: "Run a durable agent on your own server and its tools in a local-first app, like a code editor. With the optional client tool bridge, the agent picks a tool, your app runs it, and the agent waits for the result before its next step, out of the box.",
     },
     {
@@ -28,8 +28,8 @@ export const featureCopy = {
     {
       id: "cost",
       anchor: anchors.runCost,
-      title: "Tokens and cost on every run",
-      lead: "Every run ends with a finished event: the tools it used, the tokens it spent, and what it cost. Show it, log it, or bill for it.",
+      title: "Tokens and cost on every turn",
+      lead: "Every turn ends with a finished event: the tokens the run has spent, what it has cost, and the conversation so far. Show it, log it, or bill for it.",
     },
   ],
 } as const;

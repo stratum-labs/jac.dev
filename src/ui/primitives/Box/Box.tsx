@@ -9,7 +9,7 @@ import { space } from "@/ui/tokens/space.stylex";
 import type { PrimitiveProps } from "@/ui/primitives/PrimitiveProps";
 
 /** Elements a box may render as. */
-export type BoxElement = "div" | "span" | "p" | "button" | "h1" | "h2" | "h3" | "h4" | "section" | "article" | "header" | "footer" | "nav" | "main" | "aside" | "ul" | "ol" | "li" | "dl" | "dt" | "dd" | "figure" | "blockquote" | "code" | "pre" | "strong" | "em" | "small" | "time" | "label";
+export type BoxElement = "div" | "span" | "p" | "button" | "h1" | "h2" | "h3" | "h4" | "section" | "article" | "header" | "footer" | "nav" | "main" | "aside" | "ul" | "ol" | "li" | "dl" | "dt" | "dd" | "figure" | "blockquote" | "code" | "pre" | "kbd" | "mark" | "strong" | "em" | "small" | "time" | "label" | "table" | "thead" | "tbody" | "tr" | "th" | "td";
 
 /** A length in pixels, a measure in characters (`"44ch"`), or `full` for the whole of its container. */
 type Length = number | "full" | `${number}ch`;
@@ -231,6 +231,7 @@ const fill = stylex.create({
   raised: { backgroundColor: color.surfaceRaised, color: color.ink },
   accentWash: { backgroundColor: color.accentSoft },
   negativeWash: { backgroundColor: color.negativeSoft },
+  cautionWash: { backgroundColor: color.cautionSoft, color: color.ink },
   inverse: { backgroundColor: color.inverse, color: color.inverseInk },
   accent: { backgroundColor: color.accent, color: color.accentInk },
   accentSoft: { backgroundColor: color.accentSoft, color: color.accent },

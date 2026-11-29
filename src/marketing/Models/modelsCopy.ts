@@ -21,6 +21,6 @@ export const modelsCopy = {
     before: "Use any OpenAI API compatible provider and the models they serve. Swap providers ",
     words: "without touching your agent",
     leadIn: "with one line, ",
-    after: ", and get tokens and cost back on every finished run.",
+    after: ", and get tokens and cost back on every turn.",
   } satisfies LeadSwapCopy,
 };
