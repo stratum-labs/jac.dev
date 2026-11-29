@@ -36,6 +36,38 @@ const art = modelProviders.map(({ id }) => {
 });
 
 /**
+ * The kit the stickers are made from, once their marks are drawn: hand
+ * `onReady` to `ArtPrints`, and `kit` turns up when the canvases do. The paper
+ * is the stickers' rim colour: paper you can hold stays white on a dark page too.
+ */
+function useStickerKit() {
+  const [kit, setKit] = useState<SceneKit>();
+  const onReady = useCallback((canvases: ReadonlyArray<HTMLCanvasElement>) => {
+    const paperColor = cssToRgb(resolveToken(document.documentElement, color.stickerRim));
+    setKit({ art: canvases, fields: canvases.map(distanceField), paper: rgbString(paperColor), paperColor });
+  }, []);
+  return { kit, onReady };
+}
+
+/**
+ * Which sticker tags show, and where: the one under the pointer, and the
+ * chosen one beside it unless the pointer is on that same sticker. Whichever
+ * model is labelled is named to the copy beside the stage, so its words follow.
+ */
+function useDeskLabels(scene: ProviderScene | undefined, track: StageTrack | undefined) {
+  const pointed = scene?.tag();
+  const pin = scene?.pinned?.();
+  const pinned = pin && pin.piece !== pointed?.piece ? pin : undefined;
+  const { name } = useNamedModel();
+  const named = pin?.model ?? pointed?.model;
+  useEffect(() => name(named), [name, named]);
+  return {
+    pointed: pointed && track?.pieces[pointed.piece] ? { tag: pointed, piece: track.pieces[pointed.piece] } : undefined,
+    pinned: pinned && track?.pieces[pinned.piece] ? { tag: pinned, piece: track.pieces[pinned.piece] } : undefined,
+  };
+}
+
+/**
  * The providers' stickers on a desk, drawn once the marks are: the marks
  * drawn and cut to shape, then the desk built from them, told what the
  * pointer is over, and labelled as it says.
@@ -82,36 +114,4 @@ export function ProviderStage() {
       )}
     </>
   );
-}
-
-/**
- * The kit the stickers are made from, once their marks are drawn: hand
- * `onReady` to `ArtPrints`, and `kit` turns up when the canvases do. The paper
- * is the stickers' rim colour: paper you can hold stays white on a dark page too.
- */
-function useStickerKit() {
-  const [kit, setKit] = useState<SceneKit>();
-  const onReady = useCallback((canvases: ReadonlyArray<HTMLCanvasElement>) => {
-    const paperColor = cssToRgb(resolveToken(document.documentElement, color.stickerRim));
-    setKit({ art: canvases, fields: canvases.map(distanceField), paper: rgbString(paperColor), paperColor });
-  }, []);
-  return { kit, onReady };
-}
-
-/**
- * Which sticker tags show, and where: the one under the pointer, and the
- * chosen one beside it unless the pointer is on that same sticker. Whichever
- * model is labelled is named to the copy beside the stage, so its words follow.
- */
-function useDeskLabels(scene: ProviderScene | undefined, track: StageTrack | undefined) {
-  const pointed = scene?.tag();
-  const pin = scene?.pinned?.();
-  const pinned = pin && pin.piece !== pointed?.piece ? pin : undefined;
-  const { name } = useNamedModel();
-  const named = pin?.model ?? pointed?.model;
-  useEffect(() => name(named), [name, named]);
-  return {
-    pointed: pointed && track?.pieces[pointed.piece] ? { tag: pointed, piece: track.pieces[pointed.piece] } : undefined,
-    pinned: pinned && track?.pieces[pinned.piece] ? { tag: pinned, piece: track.pieces[pinned.piece] } : undefined,
-  };
 }

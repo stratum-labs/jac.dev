@@ -3,7 +3,7 @@ import { DiffLine } from "@/marketing/Features/bridge/EditorWindow/EditedFile/Di
 import { EditedLine } from "@/marketing/Features/bridge/EditorWindow/EditedFile/EditedLine";
 import { editorFile } from "@/marketing/Features/bridge/EditorWindow/editorFile";
 import type { EditState } from "@/marketing/Features/bridge/bridgeRun";
-import type { CodeToken } from "@/ui/code/tokenize";
+import type { CodeToken } from "@/ui/code/highlight/tokenize";
 import { Stack } from "@/ui/primitives/Stack/Stack";
 
 /** The line the client tool replaces. */

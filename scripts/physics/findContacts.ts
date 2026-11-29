@@ -25,32 +25,6 @@ export type Contact = {
   tangentImpulse: [number, number];
 };
 
-/** Two directions square to `n` and to each other, for friction to act along. */
-function basis(n: Vec3): [Vec3, Vec3] {
-  const helper: Vec3 = Math.abs(n[0]) < 0.6 ? [1, 0, 0] : [0, 0, 1];
-  const t1 = cross(n, helper);
-  const l = magnitude(t1);
-  const u = scale(t1, 1 / l);
-  return [u, cross(n, u)];
-}
-
-function contact(a: SphereBody, b: SphereBody | undefined, normal: Vec3, ra: Vec3, rb: Vec3, depth: number, sa: Surface, sb: Surface): Contact {
-  return {
-    a,
-    b,
-    normal,
-    ra,
-    rb,
-    depth,
-    restitution: b ? Math.min(sa.restitution, sb.restitution) : sa.restitution,
-    friction: b ? Math.sqrt(sa.friction * sb.friction) : sa.friction,
-    tangents: basis(normal),
-    target: 0,
-    normalImpulse: 0,
-    tangentImpulse: [0, 0],
-  };
-}
-
 /** Every place a sphere is sunk into the floor or into another body's sphere, skipping pairs too far apart to touch. */
 export function findContacts(world: World): Contact[] {
   const contacts: Contact[] = [];
@@ -79,4 +53,30 @@ export function findContacts(world: World): Contact[] {
     }
   });
   return contacts;
+}
+
+function contact(a: SphereBody, b: SphereBody | undefined, normal: Vec3, ra: Vec3, rb: Vec3, depth: number, sa: Surface, sb: Surface): Contact {
+  return {
+    a,
+    b,
+    normal,
+    ra,
+    rb,
+    depth,
+    restitution: b ? Math.min(sa.restitution, sb.restitution) : sa.restitution,
+    friction: b ? Math.sqrt(sa.friction * sb.friction) : sa.friction,
+    tangents: basis(normal),
+    target: 0,
+    normalImpulse: 0,
+    tangentImpulse: [0, 0],
+  };
+}
+
+/** Two directions square to `n` and to each other, for friction to act along. */
+function basis(n: Vec3): [Vec3, Vec3] {
+  const helper: Vec3 = Math.abs(n[0]) < 0.6 ? [1, 0, 0] : [0, 0, 1];
+  const t1 = cross(n, helper);
+  const l = magnitude(t1);
+  const u = scale(t1, 1 / l);
+  return [u, cross(n, u)];
 }

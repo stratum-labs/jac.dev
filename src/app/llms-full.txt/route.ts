@@ -1,10 +1,7 @@
-import { docsIndex } from "@/docs/docsIndex";
-import { readDocsPage } from "@/docs/markdown/readDocsPage";
+import { docsCatalog } from "@/docs/catalog/docsCatalog";
+import { textResponse } from "@/docs/catalog/textResponse";
 
-/** Every docs page as Markdown, in sidebar order, in one file: for an LLM to read the docs whole. */
+/** Every docs page as Markdown, in one file. */
 export function GET() {
-  const text = docsIndex()
-    .map((page) => readDocsPage(page.slug)?.published ?? "")
-    .join("\n\n---\n\n");
-  return new Response(`${text}\n`, { headers: { "content-type": "text/plain; charset=utf-8" } });
+  return textResponse(docsCatalog.llmsFullTxt(), "text/plain");
 }

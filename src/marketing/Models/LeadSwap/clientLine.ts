@@ -64,12 +64,12 @@ const OPENAI_BASE_URL = "https://api.openai.com/v1";
 const baseUrlOf = (provider: ModelProvider["id"]) =>
   clients[provider].baseUrl ?? OPENAI_BASE_URL;
 
-/** The client made in one call, for code in a sentence: `OpenAI(base_url="…")`. */
-function clientCall(provider: ModelProvider["id"]): string {
-  return `OpenAI(base_url="${baseUrlOf(provider)}")`;
-}
-
 /** The client line in one line, for code in a sentence: `client = OpenAI(base_url="…")`. */
 export function clientLine(provider: ModelProvider["id"]): string {
   return `client = ${clientCall(provider)}`;
+}
+
+/** The client made in one call, for code in a sentence: `OpenAI(base_url="…")`. */
+function clientCall(provider: ModelProvider["id"]): string {
+  return `OpenAI(base_url="${baseUrlOf(provider)}")`;
 }

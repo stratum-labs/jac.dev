@@ -47,16 +47,8 @@ export const color = stylex.defineVars({
    */
   figureFloor: { default: "oklch(100% 0 0)", [DARK]: "oklch(54% 0.005 85)" },
 
-  /**
-   * Printed stickers. Light: white paper and dark print. Dark: dark paper with
-   * light print and a thin light rim at the cut, so the edge reads as a cut-out,
-   * not a glow.
-   */
-  stickerPaper: { default: "oklch(100% 0 0)", [DARK]: "oklch(21% 0.004 85)" },
+  /** A printed sticker's paper at its cut: white on a light page; on a dark one, a thin light rim, so the edge reads as a cut-out, not a glow. */
   stickerRim: { default: "oklch(100% 0 0)", [DARK]: "oklch(90% 0.004 85)" },
-  stickerInk: { default: "oklch(19% 0.005 85)", [DARK]: "oklch(95% 0.004 85)" },
-  stickerInkMuted: { default: "oklch(52% 0.005 85)", [DARK]: "oklch(70% 0.004 85)" },
-  stickerShadow: { default: "oklch(19% 0.005 85 / 0.22)", [DARK]: "oklch(0% 0 0 / 0.55)" },
 
   /** Solid fill that contrasts with the canvas: primary buttons. */
   inverse: { default: "oklch(21% 0.005 85)", [DARK]: "oklch(94% 0.004 85)" },

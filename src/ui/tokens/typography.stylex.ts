@@ -37,6 +37,5 @@ export const lineHeight = stylex.defineVars({
 export const letterSpacing = stylex.defineVars({
   tight: "-0.03em",
   snug: "-0.015em",
-  normal: "0",
   wide: "0.06em",
 });

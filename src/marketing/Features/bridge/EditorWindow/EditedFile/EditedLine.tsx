@@ -3,7 +3,7 @@ import { AgentCaret } from "@/marketing/Features/bridge/EditorWindow/EditedFile/
 import type { EditState } from "@/marketing/Features/bridge/bridgeRun";
 import { DiffLine } from "@/marketing/Features/bridge/EditorWindow/EditedFile/DiffLine";
 import { EditSignature } from "@/marketing/Features/bridge/EditorWindow/EditedFile/EditSignature";
-import type { CodeToken } from "@/ui/code/tokenize";
+import type { CodeToken } from "@/ui/code/highlight/tokenize";
 
 type EditedLineProps = {
   number: number;

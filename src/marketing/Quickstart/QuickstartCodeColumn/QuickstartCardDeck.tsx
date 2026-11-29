@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 
 import { InstallCard } from "@/marketing/Quickstart/QuickstartCodeColumn/InstallCard/InstallCard";
 import { RunOutput } from "@/marketing/Quickstart/QuickstartCodeColumn/RunOutput/RunOutput";
-import { languages } from "@/marketing/Quickstart/QuickstartCodeColumn/languages";
+import { sdkLanguages } from "@/site/sdkLanguages";
 import { quickstartSteps } from "@/marketing/Quickstart/QuickstartCodeColumn/StepCard/quickstartSteps";
 import { StepCard } from "@/marketing/Quickstart/QuickstartCodeColumn/StepCard/StepCard";
 import { StepTitle } from "@/marketing/Quickstart/QuickstartCodeColumn/StepTitle";
@@ -22,7 +22,7 @@ export function QuickstartCardDeck({ xstyle }: { xstyle?: stylex.StyleXStyles })
   ];
 
   return (
-    <TabsGroup defaultValue={languages[0].id}>
+    <TabsGroup defaultValue={sdkLanguages[0].id}>
       <CardStack cards={cards} peek={36} xstyle={xstyle} />
     </TabsGroup>
   );

@@ -34,7 +34,7 @@ src/
   app/          Routes only: the home page, the 404, the icon.
   marketing/    The landing page, a sub-module per section in page order: Hero/ Quickstart/ Models/ Features/ (a folder per card) Pricing/ Cta/ Faq/;
                 and the model they share: anchors, run events, model providers (providers/).
-  docs/         The docs: Markdown pages, parsed and drawn with primitives, also served as Markdown for LLMs.
+  docs/         The docs, a folder per sidebar group and page: each page's Markdown and component, drawn with md/primitives/, also served as Markdown for LLMs.
   billing/      Pricing.
   account/      Session (the seam auth plugs into).
   site/         The site's own frame and identity: the header, footer and 404; the logo and the JAC mark (flat and live 3D); the floor scene of jacks and a ball; the product's facts; routes.
@@ -47,7 +47,7 @@ src/
     seo/          Structured data.
     CardStack/ SequenceDiagram/ code/ Tabs/ Disclosure/ motion/ icons/ fonts/ global/
 scripts/        Offline tools, never shipped: a rigid-body solver (physics/) and the drop bake (floorDrop/).
-tests/          rules/ (architecture, read from the source), e2e/ (the production build in Chrome) and visual/ (its parts against their screenshots).
+tests/          rules/ (architecture, read from the source, a folder per AGENTS.md rule), e2e/ (the production build in Chrome, a folder per surface or concern: stage/ marketing/ site/ docs/ audits/) and visual/ (its parts against their screenshots).
 ```
 
 Imports point one way, `app → feature modules → ui`, and ESLint and the rules tests enforce it. A feature module may read another's model (marketing reads billing's prices), never its components: only `ui/`'s components are shared. Anything with meaning on the site lives in its feature module; `ui/` holds whole kits that know nothing of the site (see AGENTS.md, "Where code goes").
@@ -138,7 +138,7 @@ Offline, never shipped. `scripts/physics/` is a small sequential-impulse rigid-b
 | Choose | `chooseDrops.ts`: for each jack the first seed whose fall keeps clear of the others and of the ball rolling in. |
 | Write | `floorDropSource.ts`: the falls as `site/floorScene/floorDrop.ts`. |
 
-`tests/rules/bakedDrop.test.ts` re-bakes and fails if the committed file is stale.
+`tests/rules/structure/bakedDrop.test.ts` re-bakes and fails if the committed file is stale.
 
 ### 6. Labels over the 3D: `ui/annotate/` and the hero's agents
 
@@ -153,18 +153,18 @@ The hero (`marketing/Hero/AgentsFigure/`) uses these: each jack is an agent (res
 
 ## Docs
 
-Pages are plain Markdown in `src/docs/content/`, one file per page, laid out like docs.x.ai's: the page list on the left, a reading column, and the page's headings on the right. `docsNav.ts` lists them by group, in sidebar order; a slug names both the URL (`/docs/streaming-events`) and the file (`streamingEvents.md`).
+Each page is plain Markdown in its own folder, under its group's, as the sidebar lists it: Your tools is `src/docs/Tools/YourTools/yourTools.md`, beside `YourTools.tsx`, which draws it with `MarkdownPage`, and anything only that page uses. Pages are laid out like docs.x.ai's: the page list on the left, a reading column, and the page's headings on the right. `catalog/docsNav.ts` lists them by group, in sidebar order; a slug names the URL (`/docs/streaming-events`), and with its group, the folder and file (`Agents/StreamingEvents/streamingEvents.md`). A rules test fails if a listed page is missing its folder, its Markdown or its component.
 
 Writing a page:
 
 - It opens with its `# Title`, then one paragraph, its lead, which is also its search description and its line in `llms.txt`. Sections are `##`, sub-sections `###`; both appear under "On this page".
-- A code block's info string is its language (`python`, `typescript` or `bash`), then an optional tab label (```` ```bash .env ````), then `for=python` or `for=typescript` for a shell command that belongs to one SDK language, which then wears that language's tab and logo (```` ```bash Python for=python ````). Code blocks with nothing between them share one card, a tab each. Every card follows the reader's language: pick TypeScript in one and the rest switch, on this page and the next, since the choice is held in the docs layout (`CodeGroup/CodeLanguageProvider`).
+- A code block's info string is its language (`python`, `typescript`, `bash`, `json` or `text`; see `md/codeSample.ts`), then an optional tab label (```` ```bash .env ````), then `for=python` or `for=typescript` for a shell command that belongs to one SDK language, which then wears that language's tab and logo (```` ```bash Python for=python ````). Code blocks with nothing between them share one card, a tab each. Every card follows the reader's language: pick TypeScript in one and the rest switch, on this page and the next, since the choice is held in the docs layout (`md/primitives/CodeGroup/codeLanguage/CodeLanguageProvider`).
 - Callouts use GitHub's alerts: `> [!NOTE]`, `> [!TIP]`, `> [!WARNING]`.
-- A placeholder on a line of its own pulls in shared code, so pages and the site never drift: `{{install}}` and `{{quickstart:define}}`, `{{quickstart:run}}` from the site's quick start (and `{{quickstart:file}}`, the two as one file to paste and run, on the Tools page), `{{first-request}}` (the agent with no tools, also the overview's hero), `{{hosted-tools}}`, `{{pricing}}` and one tool's `{{price:search}}` from billing, `{{providers}}` from the models section, `{{faq}}` from the site's FAQ, and `{{flow:your-tools}}` and `{{flow:client-tools}}`, how a call to each runs: a `flow` block the docs draw as a sequence diagram (`ToolCallFlow/`), written out as text in the Markdown. A `text` code block (```text Output) is a tool's output, shown as written.
-- A page's header can offer an action, set on its entry in `docsNav.ts` (`action: "apiKey"` is the Quickstart's "Get API key").
+- A placeholder on a line of its own pulls in shared code, so pages and the site never drift: `{{install}}` and `{{quickstart:define}}`, `{{quickstart:run}}` from the site's quick start (and `{{quickstart:file}}`, the two as one file to paste and run, on the Tools page), `{{first-request}}` (the agent with no tools, also the overview's hero), `{{hosted-tools}}`, `{{pricing}}` and one tool's `{{price:search}}` from billing, `{{providers}}` from the models section, `{{faq}}` from the site's FAQ, and `{{flow:your-tools}}` and `{{flow:client-tools}}`, how a call to each runs: a `flow` block the docs draw as a sequence diagram (`md/primitives/ToolCallFlow/`), its flow kept in the page's folder (`Tools/YourTools/yourToolsFlow.ts`) and named in `catalog/toolCallFlows.ts`, written out as text in the Markdown. Each snippet lives with the page that owns it (`GetStarted/Pricing/pricingTable.ts`), or in `md/snippets/` when several pages share it. A `text` code block (```text Output) is a tool's output, shown as written.
+- A page's header can offer an action, set on its entry in `catalog/docsNav.ts` (`action: "apiKey"` is the Quickstart's "Get API key").
 - Anything the docs don't draw (raw HTML, a plain quote, a nested list, another language) throws, and fails the build.
 
-The overview (`/docs`) is the one designed page, after docs.x.ai's: a hero whose tabs switch its code between an agent (the first request, with no tools), its events and its tools, the hosted tools' cards, and every page by group (`DocsOverview/`). Its code rises out of warm panels and runs off their foot, as the site's quick start does (`RisingCodePanel/`). Its Markdown, `overview.md`, carries the same substance for "View as Markdown" and LLMs.
+The overview (`/docs`) is the one designed page, after docs.x.ai's: a hero whose tabs switch its code between an agent (the first request, with no tools), its events and its tools, the hosted tools' cards, and every page by group (`GetStarted/Overview/`: `Hero/`, `HostedTools/`, `Explore/`). Its code rises out of warm panels and runs off their foot, as the site's quick start does (`Hero/RisingCodePanel/`). Its Markdown, `overview.md`, carries the same substance for "View as Markdown" and LLMs.
 
 Every page is served as Markdown at `/docs/<slug>.md` (a rewrite in `next.config.ts` to `/docs-markdown/<slug>`), copied by "Copy for LLM", and listed in `/llms.txt`, with every page at once in `/llms-full.txt`.
 

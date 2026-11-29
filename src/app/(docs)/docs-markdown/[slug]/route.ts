@@ -1,13 +1,12 @@
-import { docsIndex } from "@/docs/docsIndex";
-import { readDocsPage } from "@/docs/markdown/readDocsPage";
+import { docsMarkdown } from "@/docs/catalog/docsMarkdown";
+import { docsCatalog } from "@/docs/catalog/docsCatalog";
 
+/** Every page's Markdown is built ahead, the overview's included. */
 export function generateStaticParams() {
-  return docsIndex().map((page) => ({ slug: page.slug }));
+  return docsCatalog.slugs("markdown");
 }
 
-/** A docs page as Markdown, served at `/docs/<slug>.md` by the rewrite in next.config.ts. */
+/** A docs page as Markdown, at `/docs/<slug>.md`. */
 export async function GET(_request: Request, { params }: RouteContext<"/docs-markdown/[slug]">) {
-  const source = readDocsPage((await params).slug);
-  if (!source) return new Response("No docs page here.", { status: 404 });
-  return new Response(source.published, { headers: { "content-type": "text/markdown; charset=utf-8" } });
+  return docsMarkdown((await params).slug);
 }

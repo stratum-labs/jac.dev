@@ -5,7 +5,6 @@ import * as stylex from "@stylexjs/stylex";
  * src/ui/motion/transitions.ts, because Motion cannot read CSS variables.
  */
 export const duration = stylex.defineVars({
-  instant: "80ms",
   fast: "160ms",
   base: "240ms",
   slow: "400ms",

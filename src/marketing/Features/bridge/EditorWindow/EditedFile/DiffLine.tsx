@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { CodeTokens } from "@/ui/code/CodeTokens";
-import type { CodeToken } from "@/ui/code/tokenize";
+import type { CodeToken } from "@/ui/code/highlight/tokenize";
 import { Box } from "@/ui/primitives/Box/Box";
 import { Stack } from "@/ui/primitives/Stack/Stack";
 import { Text } from "@/ui/primitives/Text/Text";

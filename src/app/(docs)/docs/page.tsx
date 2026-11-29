@@ -1,8 +1,10 @@
-import { DocsOverview } from "@/docs/DocsOverview/DocsOverview";
-import { docsMetadata } from "@/docs/docsMetadata";
+import { Overview } from "@/docs/GetStarted/Overview/Overview";
+import { docsCatalog } from "@/docs/catalog/docsCatalog";
 
-export const metadata = docsMetadata("overview");
+/** The overview's title and description, from its Markdown. */
+export const metadata = docsCatalog.metadata("overview");
 
+/** The docs' home, at /docs. */
 export default function DocsHomePage() {
-  return <DocsOverview />;
+  return <Overview />;
 }

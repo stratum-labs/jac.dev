@@ -42,12 +42,6 @@ const smoothstep = (from: number, to: number, x: number) => {
 const lumpiness = (d: Vec3) =>
   Math.sin(3.1 * d[0] + 1.3) * Math.sin(2.7 * d[2] + 0.4) + 0.6 * Math.sin(3.7 * d[1] + 2.1 * d[0] + 0.8) + 0.45 * Math.sin(6.3 * d[0] - 4.1 * d[2] + 2.2) * Math.sin(5.7 * d[1] + 3.3 * d[2]);
 
-/** How deep the creases run in direction `d`: three narrow folds across the skin, at arbitrary angles. */
-function creaseDepth(d: Vec3): number {
-  const fold = (a: number, b: number, c: number, phase: number) => (1 - Math.abs(Math.sin(a * d[0] + b * d[1] + c * d[2] + phase))) ** FOLD_SHARPNESS;
-  return fold(4.2, 1.1, 2.3, 0.6) + fold(-2.4, 1.6, 4.6, 1.9) + 0.7 * fold(3.1, -2.2, -3.4, 0.2);
-}
-
 /**
  * Where each point of a ball's skin ends up once the ball has gone flat: a
  * ball of `radius` centred on the origin, the floor under it at -`radius`
@@ -89,4 +83,10 @@ export function deflate(radius: number, dent: Vec3 = DENT_TOWARD): (point: Vec3)
     ny += d[1] * (LUMP_LIFT * lump + off);
     return [nx, Math.max(ny, -radius), nz];
   };
+}
+
+/** How deep the creases run in direction `d`: three narrow folds across the skin, at arbitrary angles. */
+function creaseDepth(d: Vec3): number {
+  const fold = (a: number, b: number, c: number, phase: number) => (1 - Math.abs(Math.sin(a * d[0] + b * d[1] + c * d[2] + phase))) ** FOLD_SHARPNESS;
+  return fold(4.2, 1.1, 2.3, 0.6) + fold(-2.4, 1.6, 4.6, 1.9) + 0.7 * fold(3.1, -2.2, -3.4, 0.2);
 }

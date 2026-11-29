@@ -32,6 +32,11 @@ type CommandPaletteProps<Item> = {
   children: ReactNode;
 };
 
+/** Whether Base UI is fading a part in or out, so it's drawn at its hidden end. */
+function isMoving(status: string | undefined): boolean {
+  return status === "starting" || status === "ending";
+}
+
 /**
  * A search over a list, in a dialog over the page, on Base UI's dialog and
  * autocomplete: focus held inside, Esc or a click beside it to close, focus back on
@@ -64,11 +69,6 @@ export function CommandPalette<Item>({ open, onOpenChange, label, trigger, items
       </Dialog.Portal>
     </Dialog.Root>
   );
-}
-
-/** Whether Base UI is fading a part in or out, so it's drawn at its hidden end. */
-function isMoving(status: string | undefined): boolean {
-  return status === "starting" || status === "ending";
 }
 
 const styles = stylex.create({

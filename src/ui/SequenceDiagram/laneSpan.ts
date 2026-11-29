@@ -20,11 +20,6 @@ export function laneSpan(from: number, to: number, count: LaneCount): { place: s
   return { place: columns(from, from + 2), side: "center" };
 }
 
-/** The grid lines a span runs between. */
-function columns(first: number, last: number): stylex.StyleXStyles {
-  return [start[first as keyof typeof start], end[last as keyof typeof end]];
-}
-
 const start = stylex.create({
   1: { gridColumnStart: "1" },
   2: { gridColumnStart: "2" },
@@ -36,3 +31,8 @@ const end = stylex.create({
   3: { gridColumnEnd: "3" },
   4: { gridColumnEnd: "4" },
 });
+
+/** The grid lines a span runs between. */
+function columns(first: number, last: number): stylex.StyleXStyles {
+  return [start[first as keyof typeof start], end[last as keyof typeof end]];
+}

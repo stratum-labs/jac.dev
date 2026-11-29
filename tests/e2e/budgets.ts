@@ -14,6 +14,10 @@ export const budgets = {
   /** Steady frame interval while a stage animates: median, and the slowest 5%. */
   frameMedian: 20,
   frameP95: 34,
+  /** The docs' ⌘K search: from the click to every page listed, the first time (the index already loaded while the page was idle); from a keystroke to its results; from a hover or an arrow key to that result's preview. */
+  cmdK: { firstOpen: 50, results: 50, preview: 50 },
+  /** How far a page may shift as it loads and scrolls, as the browser scores layout shift (CLS): the sum of every shift the reader didn't cause. None: every page measures 0 today. */
+  layoutShift: 0,
   /** Lighthouse category scores, 0 to 1. */
   lighthouse: { performance: 0.9, accessibility: 1, "best-practices": 1, seo: 1 },
 } as const;

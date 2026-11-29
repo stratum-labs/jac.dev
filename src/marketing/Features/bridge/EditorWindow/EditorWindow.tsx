@@ -5,7 +5,7 @@ import type { BridgeStatus, EditState } from "@/marketing/Features/bridge/bridge
 import { EditedFile } from "@/marketing/Features/bridge/EditorWindow/EditedFile/EditedFile";
 import { EditorTabs } from "@/marketing/Features/bridge/EditorWindow/EditorTabs/EditorTabs";
 import { FileTree } from "@/marketing/Features/bridge/EditorWindow/FileTree/FileTree";
-import type { CodeToken } from "@/ui/code/tokenize";
+import type { CodeToken } from "@/ui/code/highlight/tokenize";
 import { MockApp } from "@/ui/mock/MockApp";
 import { MockWindow } from "@/ui/mock/MockWindow";
 

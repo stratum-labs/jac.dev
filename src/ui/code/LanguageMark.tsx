@@ -2,7 +2,7 @@ import "server-only";
 
 import { siPython, siTypescript } from "simple-icons";
 
-import type { CodeLanguage } from "@/ui/code/tokenize";
+import type { CodeLanguage } from "@/ui/code/highlight/tokenize";
 
 /** Each language's logo as an SVG path on a 24-unit square; a shell has none. */
 const marks: Partial<Record<CodeLanguage, string>> = { python: siPython.path, typescript: siTypescript.path };

@@ -6,7 +6,7 @@ import { styles } from "@/marketing/Features/bridge/ToolBridgeViz.styles";
 import { CloudConsole } from "@/marketing/Features/bridge/CloudConsole/CloudConsole";
 import { EditorWindow } from "@/marketing/Features/bridge/EditorWindow/EditorWindow";
 import { bridgeRun } from "@/marketing/Features/bridge/bridgeRun";
-import type { CodeToken } from "@/ui/code/tokenize";
+import type { CodeToken } from "@/ui/code/highlight/tokenize";
 import { useTicker } from "@/ui/motion/useTicker";
 import { Box } from "@/ui/primitives/Box/Box";
 

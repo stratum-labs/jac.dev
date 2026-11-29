@@ -6,6 +6,7 @@ import { Models } from "@/marketing/Models/Models";
 import { Pricing } from "@/marketing/Pricing/Pricing";
 import { Quickstart } from "@/marketing/Quickstart/Quickstart";
 
+/** The home page, its sections top to bottom. */
 export default function HomePage() {
   return (
     <main>

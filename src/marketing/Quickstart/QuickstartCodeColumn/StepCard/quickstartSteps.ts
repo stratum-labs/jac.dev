@@ -1,4 +1,4 @@
-import type { Language } from "@/marketing/Quickstart/QuickstartCodeColumn/languages";
+import type { SdkLanguage } from "@/site/sdkLanguages";
 import { product } from "@/site/product";
 
 const { typescriptImport } = product.packages;
@@ -7,7 +7,7 @@ const { typescriptImport } = product.packages;
 export type QuickstartStep = {
   id: string;
   title: string;
-  code: Record<Language, string>;
+  code: Record<SdkLanguage, string>;
 };
 
 /**

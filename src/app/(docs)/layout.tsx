@@ -1,5 +1,5 @@
-import { CodeLanguageProvider } from "@/docs/CodeGroup/CodeLanguageProvider";
-import { DocsSearch } from "@/docs/DocsSearch/DocsSearch";
+import { CodeLanguageProvider } from "@/docs/md/primitives/CodeGroup/codeLanguage/CodeLanguageProvider";
+import { CmdK } from "@/docs/CmdK/CmdK";
 import { Header } from "@/site/Header/Header";
 import { JackMark } from "@/site/Logo/mark/JackMark";
 
@@ -7,7 +7,7 @@ import { JackMark } from "@/site/Logo/mark/JackMark";
 export default function DocsLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <Header search={<DocsSearch brand={<JackMark height={18} />} />} />
+      <Header search={<CmdK brand={<JackMark height={18} />} />} />
       <CodeLanguageProvider>{children}</CodeLanguageProvider>
     </>
   );

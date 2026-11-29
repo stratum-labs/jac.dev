@@ -9,6 +9,4 @@ export const media = stylex.defineConsts({
   md: "@media (min-width: 900px)",
   lg: "@media (min-width: 1200px)",
   dark: "@media (prefers-color-scheme: dark)",
-  reducedMotion: "@media (prefers-reduced-motion: reduce)",
-  hover: "@media (hover: hover) and (pointer: fine)",
 });

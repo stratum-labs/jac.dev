@@ -3,7 +3,7 @@ import "server-only";
 import * as stylex from "@stylexjs/stylex";
 
 import { styles } from "@/marketing/Quickstart/QuickstartCodeColumn/LanguageCells.styles";
-import { languages } from "@/marketing/Quickstart/QuickstartCodeColumn/languages";
+import { sdkLanguages } from "@/site/sdkLanguages";
 import { LanguageMark } from "@/ui/code/LanguageMark";
 import { Tab } from "@/ui/Tabs/Tab";
 import { TabList } from "@/ui/Tabs/TabList";
@@ -12,7 +12,7 @@ import { TabList } from "@/ui/Tabs/TabList";
 export function LanguageCells() {
   return (
     <TabList label="Language" tone="cells">
-      {languages.map((language) => (
+      {sdkLanguages.map((language) => (
         <Tab key={language.id} value={language.id} tone="cells" label={language.label}>
           <LanguageMark lang={language.lang} />
           <span {...stylex.props(styles.label)}>{language.label}</span>

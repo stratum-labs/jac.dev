@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 
-import type { CodeToken } from "@/ui/code/tokenize";
+import type { CodeToken } from "@/ui/code/highlight/tokenize";
 import { media } from "@/ui/tokens/media.stylex";
 
 /** One highlighted line's runs of text, each in its colour for the page's scheme. */

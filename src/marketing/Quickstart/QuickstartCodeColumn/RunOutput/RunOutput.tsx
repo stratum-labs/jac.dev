@@ -7,7 +7,7 @@ import { styles } from "@/marketing/Quickstart/QuickstartCodeColumn/RunOutput/Ru
 import { StreamedEvents } from "@/marketing/Quickstart/QuickstartCodeColumn/RunOutput/StreamedEvents";
 import { TypedReply } from "@/marketing/Quickstart/QuickstartCodeColumn/RunOutput/TypedReply";
 import { sampleRun } from "@/marketing/Quickstart/QuickstartCodeColumn/RunOutput/sampleRun";
-import { CodeCard } from "@/ui/code/CodeCard";
+import { CodeCard } from "@/ui/code/CodeCard/CodeCard";
 import { useTicker } from "@/ui/motion/useTicker";
 import { Box } from "@/ui/primitives/Box/Box";
 import { Stack } from "@/ui/primitives/Stack/Stack";

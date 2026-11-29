@@ -22,17 +22,6 @@ const FLAT_SPREAD = 1.17;
 const RESTING_TURN: Quat = [-0.5524, 0.3374, -0.2777, 0.7099];
 const flight = new BallFlight();
 
-/**
- * How far the ball still has to go `time` seconds in: it sets off as the
- * scene opens and slows at a steady rate under rolling resistance to stop at
- * rest, `floorSceneBallRoll.duration` seconds later.
- */
-function rollLeft(time: number): number {
-  const { from, duration } = floorSceneBallRoll;
-  const t = 1 - Math.min(Math.max(time, 0), duration) / duration;
-  return (from - REST_X) * t * t;
-}
-
 /** The ball rolling in from the right as the jacks fall, to rest where the dropped ball would. */
 export function rollingBall(deflating: boolean): StagePiece {
   // At rest it looks as the dropped ball does, and goes flat as it would, from when it stops.
@@ -53,4 +42,15 @@ export function rollingBall(deflating: boolean): StagePiece {
       opacity: 0.36,
     }),
   };
+}
+
+/**
+ * How far the ball still has to go `time` seconds in: it sets off as the
+ * scene opens and slows at a steady rate under rolling resistance to stop at
+ * rest, `floorSceneBallRoll.duration` seconds later.
+ */
+function rollLeft(time: number): number {
+  const { from, duration } = floorSceneBallRoll;
+  const t = 1 - Math.min(Math.max(time, 0), duration) / duration;
+  return (from - REST_X) * t * t;
 }

@@ -6,7 +6,7 @@ import { clientLine } from "@/marketing/Models/LeadSwap/clientLine";
 import type { LeadSwapCopy } from "@/marketing/Models/modelsCopy";
 import { modelProviders } from "@/marketing/providers/modelProviders";
 import { CodeTokens } from "@/ui/code/CodeTokens";
-import { tokenize } from "@/ui/code/tokenize";
+import { tokenize } from "@/ui/code/highlight/tokenize";
 
 /**
  * The lead with some of its words given over to the chosen model's client

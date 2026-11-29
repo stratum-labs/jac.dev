@@ -1,0 +1,46 @@
+import { expect, test } from "@playwright/test";
+
+import { ctaCopy } from "@/marketing/Cta/ctaCopy";
+import { faqCopy } from "@/marketing/Faq/faqCopy";
+import { questions } from "@/marketing/Faq/questions";
+import { featureCopy } from "@/marketing/Features/featureCopy";
+import { modelsCopy } from "@/marketing/Models/modelsCopy";
+import { pricingCopy } from "@/marketing/Pricing/pricingCopy";
+import { quickstartCopy } from "@/marketing/Quickstart/quickstartCopy";
+
+/** The home page's section headings, top to bottom. */
+const headings = [
+  /Build AI agents\s*in minutes/,
+  quickstartCopy.title,
+  modelsCopy.title,
+  featureCopy.title,
+  pricingCopy.title,
+  ctaCopy.title,
+  faqCopy.title,
+];
+
+test("every section of the home page renders, in order, with no errors", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("response", (response) => response.status() >= 400 && errors.push(`${response.status()} ${response.url()}`));
+
+  await page.goto("/");
+  const tops: number[] = [];
+  for (const name of headings) {
+    const heading = page.getByRole("heading", { name, exact: typeof name === "string" }).first();
+    await heading.scrollIntoViewIfNeeded();
+    await expect(heading).toBeVisible();
+    tops.push(await heading.evaluate((element) => element.getBoundingClientRect().top + window.scrollY));
+  }
+  expect([...tops].sort((a, b) => a - b)).toEqual(tops);
+  for (const card of featureCopy.cards) await expect(page.getByRole("heading", { name: card.title })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("the FAQ is published as FAQPage structured data", async ({ page }) => {
+  await page.goto("/");
+  const schemas = await page.locator('script[type="application/ld+json"]').allTextContents();
+  const faq = schemas.map((text) => JSON.parse(text)).find((schema) => schema["@type"] === "FAQPage");
+  expect(faq?.mainEntity.map((entry: { name: string }) => entry.name)).toEqual(questions.map((item) => item.question));
+});

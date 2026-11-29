@@ -2,16 +2,6 @@ import { bakeConfig } from "./bakeConfig";
 import type { Fall } from "./Fall";
 import { usableFall } from "./usableFall";
 
-/** The first seed whose fall for `jack` keeps clear of every fall already `chosen`. */
-function firstClearFall(jack: number, chosen: ReadonlyArray<Fall>, banned: ReadonlySet<string>): Fall | undefined {
-  for (let seed = 1; seed <= bakeConfig.seeds; seed++) {
-    if (banned.has(`${jack}:${seed}`)) continue;
-    const fall = usableFall(jack, seed);
-    if (fall && !chosen.some((other) => fall.touches(other))) return fall;
-  }
-  return undefined;
-}
-
 /**
  * A fall for every jack, in `floorSceneLayout.jacks` order, that never comes
  * near another, the waiting ball, or the ball rolling in. Jacks are given
@@ -33,4 +23,14 @@ export function chooseDrops(): Fall[] {
     if (!hit) return chosen.sort((a, b) => a.jack - b.jack);
     banned.add(`${hit.jack}:${hit.seed}`);
   }
+}
+
+/** The first seed whose fall for `jack` keeps clear of every fall already `chosen`. */
+function firstClearFall(jack: number, chosen: ReadonlyArray<Fall>, banned: ReadonlySet<string>): Fall | undefined {
+  for (let seed = 1; seed <= bakeConfig.seeds; seed++) {
+    if (banned.has(`${jack}:${seed}`)) continue;
+    const fall = usableFall(jack, seed);
+    if (fall && !chosen.some((other) => fall.touches(other))) return fall;
+  }
+  return undefined;
 }

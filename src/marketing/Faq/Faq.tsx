@@ -8,6 +8,19 @@ import { Section } from "@/ui/primitives/Section/Section";
 import { SectionHeading } from "@/ui/primitives/Section/SectionHeading";
 import { JsonLd } from "@/ui/seo/JsonLd";
 
+/** The questions as a schema.org FAQPage, so search engines can show them as rich results. */
+function faqPageSchema(questions: ReadonlyArray<Question>) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: questions.map(({ question, answer }) => ({
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: { "@type": "Answer", text: answer },
+    })),
+  };
+}
+
 /** Title left, expandable questions right, and the questions as structured data for search. */
 export function Faq() {
   return (
@@ -23,17 +36,4 @@ export function Faq() {
       </Reveal>
     </Section>
   );
-}
-
-/** The questions as a schema.org FAQPage, so search engines can show them as rich results. */
-function faqPageSchema(questions: ReadonlyArray<Question>) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: questions.map(({ question, answer }) => ({
-      "@type": "Question",
-      name: question,
-      acceptedAnswer: { "@type": "Answer", text: answer },
-    })),
-  };
 }

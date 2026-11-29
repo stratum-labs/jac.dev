@@ -1,24 +1,24 @@
 import { Suspense } from "react";
 
-import { docsIndex } from "@/docs/docsIndex";
-import { DocsPage } from "@/docs/DocsPage/DocsPage";
-import { DocsPageFallback } from "@/docs/DocsPage/DocsPageFallback";
-import { docsMetadata } from "@/docs/docsMetadata";
+import { PageBySlug } from "@/docs/catalog/PageBySlug";
+import { MarkdownPageFallback } from "@/docs/md/primitives/MarkdownPage/MarkdownPageFallback";
+import { docsCatalog } from "@/docs/catalog/docsCatalog";
 
+/** Every page but the overview, which is /docs itself, is built ahead. */
 export function generateStaticParams() {
-  return docsIndex()
-    .filter((page) => page.slug !== "overview")
-    .map((page) => ({ slug: page.slug }));
+  return docsCatalog.slugs("page");
 }
 
+/** The page's title and description, from its Markdown. */
 export async function generateMetadata({ params }: PageProps<"/docs/[slug]">) {
-  return docsMetadata((await params).slug);
+  return docsCatalog.metadata((await params).slug);
 }
 
+/** A docs page by its slug, the page list showing while the URL resolves. */
 export default function DocsSlugPage({ params }: PageProps<"/docs/[slug]">) {
   return (
-    <Suspense fallback={<DocsPageFallback />}>
-      <DocsPage params={params} />
+    <Suspense fallback={<MarkdownPageFallback />}>
+      <PageBySlug params={params} />
     </Suspense>
   );
 }

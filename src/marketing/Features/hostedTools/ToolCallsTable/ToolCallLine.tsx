@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { toolPrice } from "@/billing/toolPrice";
 import * as stylex from "@stylexjs/stylex";
 import { ChevronRight, FileText, Globe, PlayCircle } from "lucide-react";
 
@@ -51,7 +52,7 @@ export function ToolCallLine({
         {done ? call.took : ""}
       </Text>
       <Text as="span" align="end" width={48} fixed>
-        {done ? `$${(product.perThousand / 1000).toFixed(3)}` : <Spinner />}
+        {done ? toolPrice(product).perCall : <Spinner />}
       </Text>
     </Stack>
   );

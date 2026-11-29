@@ -81,16 +81,6 @@ function boxStyle(style: BoxStyle): stylex.StyleXStyles {
 /** A box's props: its element, its style variants, and that element's own props. */
 export type BoxProps<E extends BoxElement> = PrimitiveProps<E, BoxStyle>;
 
-/** The base of every primitive: any element, spaced, filled, edged, sized and placed by variant props. */
-export function Box<E extends BoxElement = "div">({ as, xstyle, ...props }: BoxProps<E>) {
-  const { style, rest } = splitBoxStyle(props);
-  // Public props are typed for `E`. JSX cannot check a union tag, so the body treats it as a div.
-  const Element = (as ?? "div") as "div";
-  return <Element {...(rest as ComponentProps<"div">)} {...stylex.props(boxStyle(style), xstyle)} />;
-}
-
-const STYLE_KEYS = ["padding", "paddingInline", "paddingBlock", "paddingStart", "paddingEnd", "paddingTop", "paddingBottom", "marginTop", "marginBottom", "push", "radius", "fill", "border", "ruled", "position", "overflow", "shadow", "pointer", "grow", "fixed", "width", "height", "minHeight", "maxWidth"] as const;
-
 /** Splits a primitive's props into its box style and everything it passes to the element. */
 function splitBoxStyle<P extends BoxStyle>(props: P): { style: BoxStyle; rest: Omit<P, keyof BoxStyle> } {
   const style: Record<string, unknown> = {};
@@ -101,6 +91,16 @@ function splitBoxStyle<P extends BoxStyle>(props: P): { style: BoxStyle; rest: O
   }
   return { style: style as BoxStyle, rest: rest as Omit<P, keyof BoxStyle> };
 }
+
+/** The base of every primitive: any element, spaced, filled, edged, sized and placed by variant props. */
+export function Box<E extends BoxElement = "div">({ as, xstyle, ...props }: BoxProps<E>) {
+  const { style, rest } = splitBoxStyle(props);
+  // Public props are typed for `E`. JSX cannot check a union tag, so the body treats it as a div.
+  const Element = (as ?? "div") as "div";
+  return <Element {...(rest as ComponentProps<"div">)} {...stylex.props(boxStyle(style), xstyle)} />;
+}
+
+const STYLE_KEYS = ["padding", "paddingInline", "paddingBlock", "paddingStart", "paddingEnd", "paddingTop", "paddingBottom", "marginTop", "marginBottom", "push", "radius", "fill", "border", "ruled", "position", "overflow", "shadow", "pointer", "grow", "fixed", "width", "height", "minHeight", "maxWidth"] as const;
 
 const padding = stylex.create({
   none: { padding: space.none },
