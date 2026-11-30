@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { Check } from "lucide-react";
 
-import { styles } from "@/marketing/Features/usage/UsageBoard/RunLogDrawer/RunStep.styles";
+import { styles } from "@/marketing/Features/usage/UsageBoard/RunLogDrawer/RunTurns/RunStep/RunStep.styles";
 import { Stack } from "@/ui/primitives/Stack/Stack";
 import { Text } from "@/ui/primitives/Text/Text";
 

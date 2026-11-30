@@ -1,6 +1,6 @@
 import type { AdminRun } from "@/marketing/Features/usage/AdminRun";
-import { RunAgentCell } from "@/marketing/Features/usage/UsageBoard/RunsList/RunAgentCell";
-import { styles } from "@/marketing/Features/usage/UsageBoard/RunsList/AdminRunRow.styles";
+import { RunAgentCell } from "@/marketing/Features/usage/UsageBoard/RunsList/AdminRunRow/RunAgentCell/RunAgentCell";
+import { styles } from "@/marketing/Features/usage/UsageBoard/RunsList/AdminRunRow/AdminRunRow.styles";
 import { Stack } from "@/ui/primitives/Stack/Stack";
 import { Text } from "@/ui/primitives/Text/Text";
 

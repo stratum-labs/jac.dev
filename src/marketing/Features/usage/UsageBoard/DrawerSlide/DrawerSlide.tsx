@@ -5,7 +5,7 @@ import * as stylex from "@stylexjs/stylex";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 
-import { styles } from "@/marketing/Features/usage/UsageBoard/DrawerSlide.styles";
+import { styles } from "@/marketing/Features/usage/UsageBoard/DrawerSlide/DrawerSlide.styles";
 import { transition } from "@/ui/motion/transition";
 
 /** A drawer sliding in over the right of the page while `open`, and out again. */

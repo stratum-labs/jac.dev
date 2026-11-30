@@ -2,12 +2,12 @@
 
 import * as m from "motion/react-m";
 
-import { AdminRunRow } from "@/marketing/Features/usage/UsageBoard/RunsList/AdminRunRow";
+import { AdminRunRow } from "@/marketing/Features/usage/UsageBoard/RunsList/AdminRunRow/AdminRunRow";
 import type { AdminRun } from "@/marketing/Features/usage/AdminRun";
 import { transition } from "@/ui/motion/transition";
 
-/** The usage page's runs, newest first, a new one dropping in at the top and the rest moving down; `fresh` lit as it lands. */
-export function RunsList({ runs, fresh }: { runs: ReadonlyArray<AdminRun>; fresh?: AdminRun }) {
+/** The usage page's runs, newest first, a new one dropping in at the top and the rest moving down; the run whose id is `fresh` lit as a turn of it logs. */
+export function RunsList({ runs, fresh }: { runs: ReadonlyArray<AdminRun>; fresh?: string }) {
   return runs.map((run) => (
     <m.div
       key={run.id}
@@ -16,7 +16,7 @@ export function RunsList({ runs, fresh }: { runs: ReadonlyArray<AdminRun>; fresh
       animate={{ opacity: 1, y: 0 }}
       transition={transition.spring}
     >
-      <AdminRunRow run={run} fresh={run === fresh} />
+      <AdminRunRow run={run} fresh={run.id === fresh} />
     </m.div>
   ));
 }

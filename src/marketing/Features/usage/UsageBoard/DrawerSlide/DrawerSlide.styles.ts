@@ -9,7 +9,7 @@ export const styles = stylex.create({
     top: 0,
     bottom: 0,
     insetInlineEnd: 0,
-    width: { default: "78%", [container.md]: "56%" },
+    width: { default: "78%", [container.md]: "62%" },
     zIndex: 2,
   },
 });

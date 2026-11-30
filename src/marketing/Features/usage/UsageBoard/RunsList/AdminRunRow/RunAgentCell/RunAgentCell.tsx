@@ -1,6 +1,6 @@
 import { AgentAvatar } from "@/marketing/Features/agents/AgentAvatar";
 import type { AdminRun } from "@/marketing/Features/usage/AdminRun";
-import { styles } from "@/marketing/Features/usage/UsageBoard/RunsList/RunAgentCell.styles";
+import { styles } from "@/marketing/Features/usage/UsageBoard/RunsList/AdminRunRow/RunAgentCell/RunAgentCell.styles";
 import { Stack } from "@/ui/primitives/Stack/Stack";
 import { Text } from "@/ui/primitives/Text/Text";
 
