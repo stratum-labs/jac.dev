@@ -24,12 +24,12 @@ function spheres(size: number): BodySphere[] {
   const spheres: BodySphere[] = [{ at: [0, 0, 0], radius: hub * size }];
   jackMarkSolid.ends.forEach(({ centre, radius }, end) => {
     const reach = Math.hypot(...centre);
-    const dir: Vec3 = [centre[0] / reach, centre[1] / reach, centre[2] / reach];
+    const direction: Vec3 = [centre[0] / reach, centre[1] / reach, centre[2] / reach];
     const pointArm = end >= FIRST_POINT;
     for (const share of pointArm ? ALONG.point : ALONG.ball) {
       const out = share * reach;
       const armRadius = pointArm ? root + (tip - root) * (out / tipAt) : out <= neckAt ? root + (neck - root) * (out / neckAt) : neck * NECK_FILL;
-      spheres.push({ at: [dir[0] * out * size, dir[1] * out * size, dir[2] * out * size], radius: armRadius * size });
+      spheres.push({ at: [direction[0] * out * size, direction[1] * out * size, direction[2] * out * size], radius: armRadius * size });
     }
     spheres.push({ at: scale(centre, size), radius: radius * size });
   });

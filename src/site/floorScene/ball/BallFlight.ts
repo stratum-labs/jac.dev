@@ -69,11 +69,11 @@ export class BallFlight {
 
   /** How high its underside is off the floor `time` seconds in, and how squashed it is: only while on the floor, harder the harder it landed. */
   bounce(time: number): { height: number; squash: number } {
-    const t = time - HOLD;
-    if (t < 0) return { height: DROP, squash: 0 };
-    const phase = this.phases.find(({ end }) => t < end);
+    const sinceDrop = time - HOLD;
+    if (sinceDrop < 0) return { height: DROP, squash: 0 };
+    const phase = this.phases.find(({ end }) => sinceDrop < end);
     if (!phase) return { height: 0, squash: 0 };
-    const into = t - phase.start;
+    const into = sinceDrop - phase.start;
     if (phase.kind === "fall") return { height: DROP - 0.5 * GRAVITY * into * into, squash: 0 };
     if (phase.kind === "flight") return { height: phase.speed * into - 0.5 * GRAVITY * into * into, squash: 0 };
     return { height: 0, squash: SQUASH * (phase.speed / this.phases[1].speed) * Math.sin((Math.PI * into) / CONTACT) };
@@ -82,16 +82,16 @@ export class BallFlight {
   /** How far it has moved along the floor `time` seconds in: steadily while it bounces, then slowing to a stop. */
   travel(time: number): number {
     const { rollSpeed, rollDrag } = BallFlight;
-    const t = time - HOLD;
-    if (t <= 0) return 0;
-    if (t < this.bouncing) return rollSpeed * t;
-    const rolled = Math.min(t - this.bouncing, this.rollStop);
+    const sinceDrop = time - HOLD;
+    if (sinceDrop <= 0) return 0;
+    if (sinceDrop < this.bouncing) return rollSpeed * sinceDrop;
+    const rolled = Math.min(sinceDrop - this.bouncing, this.rollStop);
     return rollSpeed * this.bouncing + rollSpeed * rolled - 0.5 * rollDrag * rolled * rolled;
   }
 
   /** How far a leaking ball has gone flat `time` seconds in, from 0 (round) to 1 (as flat as it goes). */
   leaked(time: number): number {
-    const t = time - this.stillFrom - LEAK_AFTER;
-    return t <= 0 ? 0 : 1 - Math.exp(-t / LEAK_TIME);
+    const sinceLeak = time - this.stillFrom - LEAK_AFTER;
+    return sinceLeak <= 0 ? 0 : 1 - Math.exp(-sinceLeak / LEAK_TIME);
   }
 }

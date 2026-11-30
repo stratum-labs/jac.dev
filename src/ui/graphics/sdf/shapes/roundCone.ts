@@ -1,38 +1,38 @@
 import type { Sdf } from "@/ui/graphics/sdf/Sdf";
 
-/** A cone from a (radius r1) to b (radius r2) with both ends rounded: a tapered rod. */
+/** A cone from its start, of radius `startRadius`, to its end, of radius `endRadius`, with both ends rounded: a tapered rod. */
 export function roundCone(
-  ax: number,
-  ay: number,
-  az: number,
-  bx: number,
-  by: number,
-  bz: number,
-  r1: number,
-  r2: number,
+  startX: number,
+  startY: number,
+  startZ: number,
+  endX: number,
+  endY: number,
+  endZ: number,
+  startRadius: number,
+  endRadius: number,
 ): Sdf {
-  const bax = bx - ax;
-  const bay = by - ay;
-  const baz = bz - az;
-  const l2 = bax * bax + bay * bay + baz * baz;
-  const rr = r1 - r2;
-  const a2 = l2 - rr * rr;
-  const il2 = 1 / l2;
+  const axisX = endX - startX;
+  const axisY = endY - startY;
+  const axisZ = endZ - startZ;
+  const axisLengthSquared = axisX * axisX + axisY * axisY + axisZ * axisZ;
+  const radiusDrop = startRadius - endRadius;
+  const slantSquared = axisLengthSquared - radiusDrop * radiusDrop;
+  const inverseAxisLengthSquared = 1 / axisLengthSquared;
   return (x, y, z) => {
-    const pax = x - ax;
-    const pay = y - ay;
-    const paz = z - az;
-    const along = pax * bax + pay * bay + paz * baz;
-    const past = along - l2;
-    const qx = pax * l2 - bax * along;
-    const qy = pay * l2 - bay * along;
-    const qz = paz * l2 - baz * along;
-    const x2 = qx * qx + qy * qy + qz * qz;
-    const y2 = along * along * l2;
-    const z2 = past * past * l2;
-    const k = Math.sign(rr) * rr * rr * x2;
-    if (Math.sign(past) * a2 * z2 > k) return Math.sqrt(x2 + z2) * il2 - r2;
-    if (Math.sign(along) * a2 * y2 < k) return Math.sqrt(x2 + y2) * il2 - r1;
-    return (Math.sqrt(x2 * a2 * il2) + along * rr) * il2 - r1;
+    const fromStartX = x - startX;
+    const fromStartY = y - startY;
+    const fromStartZ = z - startZ;
+    const along = fromStartX * axisX + fromStartY * axisY + fromStartZ * axisZ;
+    const past = along - axisLengthSquared;
+    const acrossX = fromStartX * axisLengthSquared - axisX * along;
+    const acrossY = fromStartY * axisLengthSquared - axisY * along;
+    const acrossZ = fromStartZ * axisLengthSquared - axisZ * along;
+    const acrossSquared = acrossX * acrossX + acrossY * acrossY + acrossZ * acrossZ;
+    const alongSquared = along * along * axisLengthSquared;
+    const pastSquared = past * past * axisLengthSquared;
+    const capThreshold = Math.sign(radiusDrop) * radiusDrop * radiusDrop * acrossSquared;
+    if (Math.sign(past) * slantSquared * pastSquared > capThreshold) return Math.sqrt(acrossSquared + pastSquared) * inverseAxisLengthSquared - endRadius;
+    if (Math.sign(along) * slantSquared * alongSquared < capThreshold) return Math.sqrt(acrossSquared + alongSquared) * inverseAxisLengthSquared - startRadius;
+    return (Math.sqrt(acrossSquared * slantSquared * inverseAxisLengthSquared) + along * radiusDrop) * inverseAxisLengthSquared - startRadius;
   };
 }

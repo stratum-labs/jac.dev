@@ -9,18 +9,18 @@ import type { SphereBody, Surface } from "./SphereBody";
 /** The bodies the solver works on: a world of them over a floor at `floor`. */
 type World = { bodies: SphereBody[]; floor: number };
 
-/** Where two bodies (or a body and the floor, with no `b`) touch, and the impulses the solver builds up there. */
+/** Where two bodies (or a body and the floor, with no `other`) touch, each one's arm from its centre to the point, and the impulses the solver builds up there. */
 export type Contact = {
-  a: SphereBody;
-  b?: SphereBody;
+  body: SphereBody;
+  other?: SphereBody;
   normal: Vec3;
-  ra: Vec3;
-  rb: Vec3;
+  bodyArm: Vec3;
+  otherArm: Vec3;
   depth: number;
   restitution: number;
   friction: number;
   tangents: [Vec3, Vec3];
-  target: number;
+  targetSpeed: number;
   normalImpulse: number;
   tangentImpulse: [number, number];
 };
@@ -29,54 +29,54 @@ export type Contact = {
 export function findContacts(world: World): Contact[] {
   const contacts: Contact[] = [];
   const placed = world.bodies.map((body) => body.placed());
-  world.bodies.forEach((a, i) => {
-    placed[i].forEach(({ centre, radius }) => {
+  world.bodies.forEach((body, bodyIndex) => {
+    placed[bodyIndex].forEach(({ centre, radius }) => {
       const depth = world.floor + radius - centre[1];
-      if (depth <= 0 || a.asleep) return;
+      if (depth <= 0 || body.asleep) return;
       const point: Vec3 = [centre[0], world.floor, centre[2]];
-      contacts.push(contact(a, undefined, [0, 1, 0], subtract(point, a.position), [0, 0, 0], depth, a.surface, a.surface));
+      contacts.push(contact(body, undefined, [0, 1, 0], subtract(point, body.position), [0, 0, 0], depth, body.surface, body.surface));
     });
-    for (let j = i + 1; j < world.bodies.length; j++) {
-      const b = world.bodies[j];
-      if (a.asleep && b.asleep) continue;
-      if (magnitude(subtract(a.position, b.position)) > a.reach + b.reach) continue;
-      for (const sa of placed[i])
-        for (const sb of placed[j]) {
-          const delta = subtract(sa.centre, sb.centre);
+    for (let otherIndex = bodyIndex + 1; otherIndex < world.bodies.length; otherIndex++) {
+      const other = world.bodies[otherIndex];
+      if (body.asleep && other.asleep) continue;
+      if (magnitude(subtract(body.position, other.position)) > body.reach + other.reach) continue;
+      for (const bodySphere of placed[bodyIndex])
+        for (const otherSphere of placed[otherIndex]) {
+          const delta = subtract(bodySphere.centre, otherSphere.centre);
           const distance = magnitude(delta);
-          const depth = sa.radius + sb.radius - distance;
+          const depth = bodySphere.radius + otherSphere.radius - distance;
           if (depth <= 0 || distance < 1e-9) continue;
           const normal = scale(delta, 1 / distance);
-          const point = add(sb.centre, scale(normal, sb.radius - depth / 2));
-          contacts.push(contact(a, b, normal, subtract(point, a.position), subtract(point, b.position), depth, a.surface, b.surface));
+          const point = add(otherSphere.centre, scale(normal, otherSphere.radius - depth / 2));
+          contacts.push(contact(body, other, normal, subtract(point, body.position), subtract(point, other.position), depth, body.surface, other.surface));
         }
     }
   });
   return contacts;
 }
 
-function contact(a: SphereBody, b: SphereBody | undefined, normal: Vec3, ra: Vec3, rb: Vec3, depth: number, sa: Surface, sb: Surface): Contact {
+function contact(body: SphereBody, other: SphereBody | undefined, normal: Vec3, bodyArm: Vec3, otherArm: Vec3, depth: number, bodySurface: Surface, otherSurface: Surface): Contact {
   return {
-    a,
-    b,
+    body,
+    other,
     normal,
-    ra,
-    rb,
+    bodyArm,
+    otherArm,
     depth,
-    restitution: b ? Math.min(sa.restitution, sb.restitution) : sa.restitution,
-    friction: b ? Math.sqrt(sa.friction * sb.friction) : sa.friction,
+    restitution: other ? Math.min(bodySurface.restitution, otherSurface.restitution) : bodySurface.restitution,
+    friction: other ? Math.sqrt(bodySurface.friction * otherSurface.friction) : bodySurface.friction,
     tangents: basis(normal),
-    target: 0,
+    targetSpeed: 0,
     normalImpulse: 0,
     tangentImpulse: [0, 0],
   };
 }
 
-/** Two directions square to `n` and to each other, for friction to act along. */
-function basis(n: Vec3): [Vec3, Vec3] {
-  const helper: Vec3 = Math.abs(n[0]) < 0.6 ? [1, 0, 0] : [0, 0, 1];
-  const t1 = cross(n, helper);
-  const l = magnitude(t1);
-  const u = scale(t1, 1 / l);
-  return [u, cross(n, u)];
+/** Two directions square to `normal` and to each other, for friction to act along. */
+function basis(normal: Vec3): [Vec3, Vec3] {
+  const helper: Vec3 = Math.abs(normal[0]) < 0.6 ? [1, 0, 0] : [0, 0, 1];
+  const tangent = cross(normal, helper);
+  const length = magnitude(tangent);
+  const unitTangent = scale(tangent, 1 / length);
+  return [unitTangent, cross(normal, unitTangent)];
 }

@@ -130,9 +130,9 @@ export class DeskStickers {
     const { reach, view, aspect, bleed } = this.options;
     const spill = bleed ?? { left: 0, right: 0, top: 0, bottom: 0 };
     const edges: Point[] = [[x - reach, z], [x + reach, z], [x, z - reach], [x, z + reach]];
-    return edges.every(([px, pz]) => {
-      const [fx, fy] = toFrame(view, aspect, [px, 0, pz]);
-      return fx > -1 - spill.left && fx < 1 + spill.right && fy > -1 - spill.bottom && fy < 1 + spill.top;
+    return edges.every(([edgeX, edgeZ]) => {
+      const [frameX, frameY] = toFrame(view, aspect, [edgeX, 0, edgeZ]);
+      return frameX > -1 - spill.left && frameX < 1 + spill.right && frameY > -1 - spill.bottom && frameY < 1 + spill.top;
     });
   }
 }

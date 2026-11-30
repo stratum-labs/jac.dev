@@ -31,16 +31,16 @@ const FOLD_SHARPNESS = 6;
 const LUMP_LIFT = 0.6;
 
 const smoothstep = (from: number, to: number, x: number) => {
-  const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
-  return t * t * (3 - 2 * t);
+  const share = Math.min(1, Math.max(0, (x - from) / (to - from)));
+  return share * share * (3 - 2 * share);
 };
 
 /**
- * How lumpy the slack skin is in direction `d`: broad waves and finer ones.
+ * How lumpy the slack skin is in `direction`: broad waves and finer ones.
  * The frequencies and phases are arbitrary, chosen only so no pattern repeats.
  */
-const lumpiness = (d: Vec3) =>
-  Math.sin(3.1 * d[0] + 1.3) * Math.sin(2.7 * d[2] + 0.4) + 0.6 * Math.sin(3.7 * d[1] + 2.1 * d[0] + 0.8) + 0.45 * Math.sin(6.3 * d[0] - 4.1 * d[2] + 2.2) * Math.sin(5.7 * d[1] + 3.3 * d[2]);
+const lumpiness = (direction: Vec3) =>
+  Math.sin(3.1 * direction[0] + 1.3) * Math.sin(2.7 * direction[2] + 0.4) + 0.6 * Math.sin(3.7 * direction[1] + 2.1 * direction[0] + 0.8) + 0.45 * Math.sin(6.3 * direction[0] - 4.1 * direction[2] + 2.2) * Math.sin(5.7 * direction[1] + 3.3 * direction[2]);
 
 /**
  * Where each point of a ball's skin ends up once the ball has gone flat: a
@@ -51,42 +51,42 @@ const lumpiness = (d: Vec3) =>
  */
 export function deflate(radius: number, dent: Vec3 = DENT_TOWARD): (point: Vec3) => Vec3 {
   const dentLength = Math.hypot(...dent);
-  const toward = dent.map((c) => c / dentLength);
+  const toward = dent.map((component) => component / dentLength);
   return ([x, y, z]) => {
-    const r = Math.hypot(x, y, z) || 1e-9;
-    const d: Vec3 = [x / r, y / r, z / r];
+    const distance = Math.hypot(x, y, z) || 1e-9;
+    const direction: Vec3 = [x / distance, y / distance, z / distance];
     // How far up the round ball the point was, from 0 at its foot to 1 at its top.
-    const up = (d[1] + 1) / 2;
+    const up = (direction[1] + 1) / 2;
     const above = Math.max(0, (up - PATCH) / (1 - PATCH));
     const spread = 1 + BULGE * Math.sin(Math.PI * Math.min(1, up * BULGE_LOW)) ** BULGE_FLAT;
 
-    let nx = d[0] * radius * spread;
-    let nz = d[2] * radius * spread;
-    let ny = -radius + 2 * radius * HEIGHT * above;
+    let slumpedX = direction[0] * radius * spread;
+    let slumpedZ = direction[2] * radius * spread;
+    let slumpedY = -radius + 2 * radius * HEIGHT * above;
 
     // The cave-in: strongest at its centre, gone at its edge.
-    const angle = Math.acos(Math.min(1, d[0] * toward[0] + d[1] * toward[1] + d[2] * toward[2]));
+    const angle = Math.acos(Math.min(1, direction[0] * toward[0] + direction[1] * toward[1] + direction[2] * toward[2]));
     const caved = angle < DENT_REACH ? (1 - angle / DENT_REACH) ** 2 * (3 - 2 * (1 - angle / DENT_REACH)) : 0;
-    ny -= DENT * radius * caved;
-    nx *= 1 - DENT_DRAWS_IN * caved;
-    nz *= 1 - DENT_DRAWS_IN * caved;
+    slumpedY -= DENT * radius * caved;
+    slumpedX *= 1 - DENT_DRAWS_IN * caved;
+    slumpedZ *= 1 - DENT_DRAWS_IN * caved;
 
     // Lumps, broad and finer, and creases: narrow folds where the slack skin
     // buckled, deepest across the upper half. None on the flat underside.
     const skin = smoothstep(...LUMPS_FROM, up);
-    const creases = creaseDepth(d) * smoothstep(...CREASES_FROM, up);
-    const lump = radius * skin * (LUMP * lumpiness(d) - CREASE * creases);
+    const creases = creaseDepth(direction) * smoothstep(...CREASES_FROM, up);
+    const lump = radius * skin * (LUMP * lumpiness(direction) - CREASE * creases);
     // The groove or bump the point had off the skin, carried with it.
-    const off = r - radius;
-    nx += d[0] * (lump + off);
-    nz += d[2] * (lump + off);
-    ny += d[1] * (LUMP_LIFT * lump + off);
-    return [nx, Math.max(ny, -radius), nz];
+    const off = distance - radius;
+    slumpedX += direction[0] * (lump + off);
+    slumpedZ += direction[2] * (lump + off);
+    slumpedY += direction[1] * (LUMP_LIFT * lump + off);
+    return [slumpedX, Math.max(slumpedY, -radius), slumpedZ];
   };
 }
 
-/** How deep the creases run in direction `d`: three narrow folds across the skin, at arbitrary angles. */
-function creaseDepth(d: Vec3): number {
-  const fold = (a: number, b: number, c: number, phase: number) => (1 - Math.abs(Math.sin(a * d[0] + b * d[1] + c * d[2] + phase))) ** FOLD_SHARPNESS;
+/** How deep the creases run in `direction`: three narrow folds across the skin, at arbitrary angles. */
+function creaseDepth(direction: Vec3): number {
+  const fold = (alongX: number, alongY: number, alongZ: number, phase: number) => (1 - Math.abs(Math.sin(alongX * direction[0] + alongY * direction[1] + alongZ * direction[2] + phase))) ** FOLD_SHARPNESS;
   return fold(4.2, 1.1, 2.3, 0.6) + fold(-2.4, 1.6, 4.6, 1.9) + 0.7 * fold(3.1, -2.2, -3.4, 0.2);
 }

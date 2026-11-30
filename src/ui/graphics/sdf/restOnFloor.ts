@@ -33,12 +33,12 @@ export function restOnFloor(feet: readonly [Foot, Foot, Foot]): { rotation: Mat3
   const cos = up[1];
   if (sin < 1e-9) return { rotation: [1, 0, 0, 0, cos, 0, 0, 0, cos], lift };
   const [x, y, z] = [axis[0] / sin, axis[1] / sin, axis[2] / sin];
-  const t = 1 - cos;
+  const oneMinusCos = 1 - cos;
   return {
     rotation: [
-      t * x * x + cos, t * x * y - sin * z, t * x * z + sin * y,
-      t * x * y + sin * z, t * y * y + cos, t * y * z - sin * x,
-      t * x * z - sin * y, t * y * z + sin * x, t * z * z + cos,
+      oneMinusCos * x * x + cos, oneMinusCos * x * y - sin * z, oneMinusCos * x * z + sin * y,
+      oneMinusCos * x * y + sin * z, oneMinusCos * y * y + cos, oneMinusCos * y * z - sin * x,
+      oneMinusCos * x * z - sin * y, oneMinusCos * y * z + sin * x, oneMinusCos * z * z + cos,
     ],
     lift,
   };

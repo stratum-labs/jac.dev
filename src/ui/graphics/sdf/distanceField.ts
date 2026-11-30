@@ -20,41 +20,41 @@ export function distanceField(canvas: HTMLCanvasElement): DistanceField {
 function distanceTo(marked: (i: number) => boolean, width: number, height: number): Float64Array {
   const grid = new Float64Array(width * height);
   for (let i = 0; i < grid.length; i++) grid[i] = marked(i) ? 0 : FAR;
-  const n = Math.max(width, height);
-  const [f, out, v, z] = [new Float64Array(n), new Float64Array(n), new Int32Array(n), new Float64Array(n + 1)];
+  const longest = Math.max(width, height);
+  const [costs, out, parabolas, boundaries] = [new Float64Array(longest), new Float64Array(longest), new Int32Array(longest), new Float64Array(longest + 1)];
   for (let x = 0; x < width; x++) {
-    for (let y = 0; y < height; y++) f[y] = grid[y * width + x];
-    squaredLine(f, height, out, v, z);
+    for (let y = 0; y < height; y++) costs[y] = grid[y * width + x];
+    squaredLine(costs, height, out, parabolas, boundaries);
     for (let y = 0; y < height; y++) grid[y * width + x] = out[y];
   }
   for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) f[x] = grid[y * width + x];
-    squaredLine(f, width, out, v, z);
+    for (let x = 0; x < width; x++) costs[x] = grid[y * width + x];
+    squaredLine(costs, width, out, parabolas, boundaries);
     for (let x = 0; x < width; x++) grid[y * width + x] = Math.sqrt(out[x]);
   }
   return grid;
 }
 
 /** Squared distances along one row or column to the nearest marked cell (Felzenszwalb and Huttenlocher). */
-function squaredLine(f: Float64Array, n: number, out: Float64Array, v: Int32Array, z: Float64Array) {
-  let k = 0;
-  v[0] = 0;
-  z[0] = -Infinity;
-  z[1] = Infinity;
-  for (let q = 1; q < n; q++) {
-    let s = (f[q] + q * q - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
-    while (s <= z[k]) {
-      k--;
-      s = (f[q] + q * q - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+function squaredLine(costs: Float64Array, length: number, out: Float64Array, parabolas: Int32Array, boundaries: Float64Array) {
+  let rightmost = 0;
+  parabolas[0] = 0;
+  boundaries[0] = -Infinity;
+  boundaries[1] = Infinity;
+  for (let position = 1; position < length; position++) {
+    let crossing = (costs[position] + position * position - (costs[parabolas[rightmost]] + parabolas[rightmost] * parabolas[rightmost])) / (2 * position - 2 * parabolas[rightmost]);
+    while (crossing <= boundaries[rightmost]) {
+      rightmost--;
+      crossing = (costs[position] + position * position - (costs[parabolas[rightmost]] + parabolas[rightmost] * parabolas[rightmost])) / (2 * position - 2 * parabolas[rightmost]);
     }
-    k++;
-    v[k] = q;
-    z[k] = s;
-    z[k + 1] = Infinity;
+    rightmost++;
+    parabolas[rightmost] = position;
+    boundaries[rightmost] = crossing;
+    boundaries[rightmost + 1] = Infinity;
   }
-  k = 0;
-  for (let q = 0; q < n; q++) {
-    while (z[k + 1] < q) k++;
-    out[q] = (q - v[k]) * (q - v[k]) + f[v[k]];
+  rightmost = 0;
+  for (let position = 0; position < length; position++) {
+    while (boundaries[rightmost + 1] < position) rightmost++;
+    out[position] = (position - parabolas[rightmost]) * (position - parabolas[rightmost]) + costs[parabolas[rightmost]];
   }
 }

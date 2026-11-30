@@ -7,12 +7,12 @@ import type { StageTrack } from "@/ui/graphics/SolidStage/stageTypes";
 /** Movement smaller than this share of the frame is not worth a re-render. */
 const STILL = 0.0005;
 
-const barelyMoved = (a: number, b: number) => Math.abs(a - b) < STILL;
+const barelyMoved = (before: number, after: number) => Math.abs(before - after) < STILL;
 
-function sameTrack(a: StageTrack, b: StageTrack): boolean {
-  if (a.hovered !== b.hovered || a.held !== b.held || a.pieces.length !== b.pieces.length) return false;
-  return a.pieces.every((piece, i) => {
-    const other = b.pieces[i];
+function sameTrack(before: StageTrack, after: StageTrack): boolean {
+  if (before.hovered !== after.hovered || before.held !== after.held || before.pieces.length !== after.pieces.length) return false;
+  return before.pieces.every((piece, i) => {
+    const other = after.pieces[i];
     return (
       barelyMoved(piece.centre.x, other.centre.x) &&
       barelyMoved(piece.centre.y, other.centre.y) &&

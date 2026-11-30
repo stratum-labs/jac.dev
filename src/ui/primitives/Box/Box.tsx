@@ -49,7 +49,7 @@ export type BoxStyle = {
 
 /** A box's styles, in a fixed order, so the caller's `xstyle` after them still wins. */
 function boxStyle(style: BoxStyle): stylex.StyleXStyles {
-  const px = (length: Length) => (length === "full" ? "100%" : typeof length === "number" ? `${length}px` : length);
+  const cssLength = (length: Length) => (length === "full" ? "100%" : typeof length === "number" ? `${length}px` : length);
   return [
     style.padding && padding[style.padding],
     style.paddingInline && paddingInline[style.paddingInline],
@@ -71,10 +71,10 @@ function boxStyle(style: BoxStyle): stylex.StyleXStyles {
     style.pointer && pointer[style.pointer],
     style.grow && flex.grow,
     style.fixed && flex.fixed,
-    style.width !== undefined && size.width(px(style.width)),
-    style.height !== undefined && size.height(px(style.height)),
-    style.minHeight !== undefined && size.minHeight(px(style.minHeight)),
-    style.maxWidth !== undefined && size.maxWidth(px(style.maxWidth)),
+    style.width !== undefined && size.width(cssLength(style.width)),
+    style.height !== undefined && size.height(cssLength(style.height)),
+    style.minHeight !== undefined && size.minHeight(cssLength(style.minHeight)),
+    style.maxWidth !== undefined && size.maxWidth(cssLength(style.maxWidth)),
   ];
 }
 

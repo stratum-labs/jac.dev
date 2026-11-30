@@ -24,16 +24,16 @@ const TILT = -0.1;
 /** A size given as a fraction of one arm, in the solid's units. */
 const arms = (fraction: number) => fraction * ARM;
 
-function ballArm(dx: number, dy: number): Sdf {
+function ballArm(towardX: number, towardY: number): Sdf {
   return smoothUnion(
     arms(SWELL),
-    roundCone(0, 0, 0, dx * arms(NECK_AT), dy * arms(NECK_AT), 0, arms(ROOT), arms(NECK)),
-    translate(sphere(arms(BALL)), dx * arms(BALL_AT), dy * arms(BALL_AT), 0),
+    roundCone(0, 0, 0, towardX * arms(NECK_AT), towardY * arms(NECK_AT), 0, arms(ROOT), arms(NECK)),
+    translate(sphere(arms(BALL)), towardX * arms(BALL_AT), towardY * arms(BALL_AT), 0),
   );
 }
 
-function pointArm(dz: number): Sdf {
-  return roundCone(0, 0, 0, 0, 0, dz * arms(TIP_AT), arms(ROOT), arms(TIP));
+function pointArm(towardZ: number): Sdf {
+  return roundCone(0, 0, 0, 0, 0, towardZ * arms(TIP_AT), arms(ROOT), arms(TIP));
 }
 
 const jack = smoothUnion(
@@ -54,13 +54,13 @@ const EXTENT = ARM * 1;
  * along +x, -x, +y and -y, then the two points along +z and -z.
  */
 const ends = (() => {
-  const c = Math.cos(TILT);
-  const n = Math.sin(TILT);
-  const ball = (dx: number, dy: number) => ({
-    centre: [(dx * c - dy * n) * arms(BALL_AT), (dx * n + dy * c) * arms(BALL_AT), 0] as const,
+  const cosTilt = Math.cos(TILT);
+  const sinTilt = Math.sin(TILT);
+  const ball = (towardX: number, towardY: number) => ({
+    centre: [(towardX * cosTilt - towardY * sinTilt) * arms(BALL_AT), (towardX * sinTilt + towardY * cosTilt) * arms(BALL_AT), 0] as const,
     radius: arms(BALL),
   });
-  const point = (dz: number) => ({ centre: [0, 0, dz * arms(TIP_AT)] as const, radius: arms(TIP) });
+  const point = (towardZ: number) => ({ centre: [0, 0, towardZ * arms(TIP_AT)] as const, radius: arms(TIP) });
   return [ball(1, 0), ball(-1, 0), ball(0, 1), ball(0, -1), point(1), point(-1)] as const;
 })();
 

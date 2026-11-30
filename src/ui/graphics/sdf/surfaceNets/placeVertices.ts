@@ -30,42 +30,42 @@ class Cell {
 
   private averageCrossing(x: number, y: number, z: number) {
     const corner = this.corner;
-    let [px, py, pz, crossings] = [0, 0, 0, 0];
+    let [crossingSumX, crossingSumY, crossingSumZ, crossings] = [0, 0, 0, 0];
     for (let i = 0; i < 24; i += 2) {
-      const a = EDGES[i];
-      const b = EDGES[i + 1];
-      if (corner[a] < 0 === corner[b] < 0) continue;
-      const t = corner[a] / (corner[a] - corner[b]);
-      px += (a & 1) + t * ((b & 1) - (a & 1));
-      py += ((a >> 1) & 1) + t * (((b >> 1) & 1) - ((a >> 1) & 1));
-      pz += ((a >> 2) & 1) + t * (((b >> 2) & 1) - ((a >> 2) & 1));
+      const startCorner = EDGES[i];
+      const endCorner = EDGES[i + 1];
+      if (corner[startCorner] < 0 === corner[endCorner] < 0) continue;
+      const share = corner[startCorner] / (corner[startCorner] - corner[endCorner]);
+      crossingSumX += (startCorner & 1) + share * ((endCorner & 1) - (startCorner & 1));
+      crossingSumY += ((startCorner >> 1) & 1) + share * (((endCorner >> 1) & 1) - ((startCorner >> 1) & 1));
+      crossingSumZ += ((startCorner >> 2) & 1) + share * (((endCorner >> 2) & 1) - ((startCorner >> 2) & 1));
       crossings++;
     }
     const { grid } = this;
-    this.vertex[0] = grid.at(x) + (px / crossings) * grid.step;
-    this.vertex[1] = grid.at(y) + (py / crossings) * grid.step;
-    this.vertex[2] = grid.at(z) + (pz / crossings) * grid.step;
+    this.vertex[0] = grid.at(x) + (crossingSumX / crossings) * grid.step;
+    this.vertex[1] = grid.at(y) + (crossingSumY / crossings) * grid.step;
+    this.vertex[2] = grid.at(z) + (crossingSumZ / crossings) * grid.step;
   }
 
   /** One Newton step onto the surface, then the gradient there, by central differences, is the normal. */
   private settle() {
     const { sdf } = this;
-    const e = this.grid.step * 0.25;
-    let [vx, vy, vz] = this.vertex;
-    let gx = sdf(vx + e, vy, vz) - sdf(vx - e, vy, vz);
-    let gy = sdf(vx, vy + e, vz) - sdf(vx, vy - e, vz);
-    let gz = sdf(vx, vy, vz + e) - sdf(vx, vy, vz - e);
-    let length = Math.hypot(gx, gy, gz) || 1;
-    const d = sdf(vx, vy, vz);
-    vx -= (d * gx) / length;
-    vy -= (d * gy) / length;
-    vz -= (d * gz) / length;
-    gx = sdf(vx + e, vy, vz) - sdf(vx - e, vy, vz);
-    gy = sdf(vx, vy + e, vz) - sdf(vx, vy - e, vz);
-    gz = sdf(vx, vy, vz + e) - sdf(vx, vy, vz - e);
-    length = Math.hypot(gx, gy, gz) || 1;
-    this.vertex.set([vx, vy, vz]);
-    this.normal.set([gx / length, gy / length, gz / length]);
+    const nudge = this.grid.step * 0.25;
+    let [vertexX, vertexY, vertexZ] = this.vertex;
+    let gradientX = sdf(vertexX + nudge, vertexY, vertexZ) - sdf(vertexX - nudge, vertexY, vertexZ);
+    let gradientY = sdf(vertexX, vertexY + nudge, vertexZ) - sdf(vertexX, vertexY - nudge, vertexZ);
+    let gradientZ = sdf(vertexX, vertexY, vertexZ + nudge) - sdf(vertexX, vertexY, vertexZ - nudge);
+    let length = Math.hypot(gradientX, gradientY, gradientZ) || 1;
+    const distance = sdf(vertexX, vertexY, vertexZ);
+    vertexX -= (distance * gradientX) / length;
+    vertexY -= (distance * gradientY) / length;
+    vertexZ -= (distance * gradientZ) / length;
+    gradientX = sdf(vertexX + nudge, vertexY, vertexZ) - sdf(vertexX - nudge, vertexY, vertexZ);
+    gradientY = sdf(vertexX, vertexY + nudge, vertexZ) - sdf(vertexX, vertexY - nudge, vertexZ);
+    gradientZ = sdf(vertexX, vertexY, vertexZ + nudge) - sdf(vertexX, vertexY, vertexZ - nudge);
+    length = Math.hypot(gradientX, gradientY, gradientZ) || 1;
+    this.vertex.set([vertexX, vertexY, vertexZ]);
+    this.normal.set([gradientX / length, gradientY / length, gradientZ / length]);
   }
 }
 
@@ -76,23 +76,23 @@ class Cell {
  * resolution. `cellVertex` holds each cell's vertex index, or -1 for none.
  */
 export function placeVertices(sdf: Sdf, grid: SurfaceGrid, field: Float32Array) {
-  const { cells: n, points: s } = grid;
-  const cellVertex = new Int32Array(n * n * n).fill(-1);
+  const { cells, points } = grid;
+  const cellVertex = new Int32Array(cells * cells * cells).fill(-1);
   const positions: number[] = [];
   const normals: number[] = [];
   const cell = new Cell(sdf, grid);
   const corner = cell.corner;
-  for (let z = 0; z < n; z++)
-    for (let y = 0; y < n; y++)
-      for (let x = 0; x < n; x++) {
+  for (let z = 0; z < cells; z++)
+    for (let y = 0; y < cells; y++)
+      for (let x = 0; x < cells; x++) {
         let inside = 0;
-        for (let c = 0; c < 8; c++) {
-          corner[c] = field[x + (c & 1) + s * (y + ((c >> 1) & 1) + s * (z + ((c >> 2) & 1)))];
-          if (corner[c] < 0) inside++;
+        for (let cornerNumber = 0; cornerNumber < 8; cornerNumber++) {
+          corner[cornerNumber] = field[x + (cornerNumber & 1) + points * (y + ((cornerNumber >> 1) & 1) + points * (z + ((cornerNumber >> 2) & 1)))];
+          if (corner[cornerNumber] < 0) inside++;
         }
         if (inside === 0 || inside === 8) continue;
         cell.place(x, y, z);
-        cellVertex[x + n * (y + n * z)] = positions.length / 3;
+        cellVertex[x + cells * (y + cells * z)] = positions.length / 3;
         positions.push(cell.vertex[0], cell.vertex[1], cell.vertex[2]);
         normals.push(cell.normal[0], cell.normal[1], cell.normal[2]);
       }

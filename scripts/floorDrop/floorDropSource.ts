@@ -2,7 +2,7 @@ import { bakeConfig } from "./bakeConfig";
 import type { Fall } from "./Fall";
 
 /** Four decimal places: finer than a pixel, short enough to keep the file small. */
-const toFourPlaces = (n: number) => Math.round(n * 1e4) / 1e4;
+const toFourPlaces = (value: number) => Math.round(value * 1e4) / 1e4;
 
 /** A fall as one baked track: seven numbers a frame, its position then its orientation. */
 const trackSource = (fall: Fall) =>

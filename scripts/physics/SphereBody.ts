@@ -54,17 +54,17 @@ export class SphereBody {
    */
   constructor(spheres: BodySphere[], density: number, surface: Surface, position: Vec3, orientation: Quat) {
     const masses = spheres.map(({ radius }) => density * (4 / 3) * Math.PI * radius ** 3);
-    const mass = masses.reduce((sum, m) => sum + m, 0);
-    const centre = spheres.reduce<Vec3>((sum, ball, i) => add(sum, scale(ball.at, masses[i] / mass)), [0, 0, 0]);
-    const centred = spheres.map((ball) => ({ at: subtract(ball.at, centre), radius: ball.radius }));
+    const mass = masses.reduce((sum, sphereMass) => sum + sphereMass, 0);
+    const centre = spheres.reduce<Vec3>((sum, sphere, i) => add(sum, scale(sphere.at, masses[i] / mass)), [0, 0, 0]);
+    const centred = spheres.map((sphere) => ({ at: subtract(sphere.at, centre), radius: sphere.radius }));
     const inertia: Mat3 = [0, 0, 0, 0, 0, 0, 0, 0, 0];
-    centred.forEach(({ at, radius }, k) => {
-      const m = masses[k];
-      const own = 0.4 * m * radius * radius;
-      const r2 = dot(at, at);
+    centred.forEach(({ at, radius }, index) => {
+      const sphereMass = masses[index];
+      const own = 0.4 * sphereMass * radius * radius;
+      const distanceSquared = dot(at, at);
       for (let row = 0; row < 3; row++)
         for (let col = 0; col < 3; col++)
-          inertia[row * 3 + col] += (row === col ? own + m * r2 : 0) - m * at[row] * at[col];
+          inertia[row * 3 + col] += (row === col ? own + sphereMass * distanceSquared : 0) - sphereMass * at[row] * at[col];
     });
       this.spheres = centred;
       this.surface = surface;
@@ -81,7 +81,7 @@ export class SphereBody {
 
   /** Where each of its spheres is now. */
   placed(): { centre: Vec3; radius: number }[] {
-    const m = toMat3(this.orientation);
-    return this.spheres.map(({ at, radius }) => ({ centre: add(this.position, applyMat3(m, at)), radius }));
+    const rotation = toMat3(this.orientation);
+    return this.spheres.map(({ at, radius }) => ({ centre: add(this.position, applyMat3(rotation, at)), radius }));
   }
 }

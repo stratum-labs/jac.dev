@@ -10,9 +10,9 @@ const MARGIN = { x: 0.03, y: 0.04 };
 export function pieceBounds({ centre, anchors }: TrackedPiece): PieceBox {
   const points = anchors.length ? anchors : [centre];
   return {
-    left: Math.min(...points.map((p) => p.x)) - MARGIN.x,
-    right: Math.max(...points.map((p) => p.x)) + MARGIN.x,
-    top: Math.min(...points.map((p) => p.y)) - MARGIN.y,
-    bottom: Math.max(...points.map((p) => p.y)) + MARGIN.y,
+    left: Math.min(...points.map((point) => point.x)) - MARGIN.x,
+    right: Math.max(...points.map((point) => point.x)) + MARGIN.x,
+    top: Math.min(...points.map((point) => point.y)) - MARGIN.y,
+    bottom: Math.max(...points.map((point) => point.y)) + MARGIN.y,
   };
 }

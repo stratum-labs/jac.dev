@@ -68,20 +68,20 @@ export class ShovedSticker {
   }
 
   /** Pushes it out past the nearest edge of `footprint`, if it lies inside it. */
-  private shoveOutOf({ x: cx, z: cz, yaw, half }: Footprint, time: number) {
+  private shoveOutOf({ x: pusherX, z: pusherZ, yaw, half }: Footprint, time: number) {
     // Into the pusher's own frame, where its footprint is a plain box.
-    const [c, s] = [Math.cos(yaw), Math.sin(yaw)];
-    const [wx, wz] = [this.x - cx, this.z - cz];
-    let [lx, lz] = [c * wx - s * wz, s * wx + c * wz];
-    const [hx, hz] = [half[0] + this.reach, half[1] + this.reach];
-    if (Math.abs(lx) >= hx || Math.abs(lz) >= hz) return;
-    if (hx - Math.abs(lx) < hz - Math.abs(lz)) lx = Math.sign(lx || 1) * hx;
-    else lz = Math.sign(lz || 1) * hz;
-    const [nx, nz] = [cx + c * lx + s * lz, cz - s * lx + c * lz];
-    const moved = Math.hypot(nx - this.x, nz - this.z);
-    this.push = [(nx - this.x) / (moved || 1), (nz - this.z) / (moved || 1)];
+    const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
+    const [offsetX, offsetZ] = [this.x - pusherX, this.z - pusherZ];
+    let [localX, localZ] = [cos * offsetX - sin * offsetZ, sin * offsetX + cos * offsetZ];
+    const [clearX, clearZ] = [half[0] + this.reach, half[1] + this.reach];
+    if (Math.abs(localX) >= clearX || Math.abs(localZ) >= clearZ) return;
+    if (clearX - Math.abs(localX) < clearZ - Math.abs(localZ)) localX = Math.sign(localX || 1) * clearX;
+    else localZ = Math.sign(localZ || 1) * clearZ;
+    const [shovedX, shovedZ] = [pusherX + cos * localX + sin * localZ, pusherZ - sin * localX + cos * localZ];
+    const moved = Math.hypot(shovedX - this.x, shovedZ - this.z);
+    this.push = [(shovedX - this.x) / (moved || 1), (shovedZ - this.z) / (moved || 1)];
     this.turn += moved * SPIN * (this.push[0] * this.push[1] >= 0 ? 1 : -1);
-    [this.x, this.z] = [nx, nz];
+    [this.x, this.z] = [shovedX, shovedZ];
     this.shovedAt = time;
   }
 

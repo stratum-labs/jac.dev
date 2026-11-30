@@ -10,23 +10,23 @@ export type ExtrudeOptions = { width: number; half: number; edge: number; grow?:
  * its middle, its edges rounded by `edge`, its outline grown by `grow`. The
  * image's top is toward -z, as a print laid on it shows it.
  */
-export function extrudeField({ width: w, height: h, distance }: DistanceField, { width, half, edge, grow = 0 }: ExtrudeOptions): Sdf {
-  const perPixel = width / w;
-  const sample = (px: number, py: number) => {
-    const x = Math.min(Math.max(px, 0), w - 1.001);
-    const y = Math.min(Math.max(py, 0), h - 1.001);
-    const [x0, y0] = [Math.floor(x), Math.floor(y)];
-    const [fx, fy] = [x - x0, y - y0];
-    const i = y0 * w + x0;
-    const top = distance[i] + (distance[i + 1] - distance[i]) * fx;
-    const bottom = distance[i + w] + (distance[i + w + 1] - distance[i + w]) * fx;
+export function extrudeField({ width: columns, height: rows, distance }: DistanceField, { width, half, edge, grow = 0 }: ExtrudeOptions): Sdf {
+  const perPixel = width / columns;
+  const sample = (column: number, row: number) => {
+    const x = Math.min(Math.max(column, 0), columns - 1.001);
+    const y = Math.min(Math.max(row, 0), rows - 1.001);
+    const [leftColumn, topRow] = [Math.floor(x), Math.floor(y)];
+    const [betweenColumns, betweenRows] = [x - leftColumn, y - topRow];
+    const i = topRow * columns + leftColumn;
+    const top = distance[i] + (distance[i + 1] - distance[i]) * betweenColumns;
+    const bottom = distance[i + columns] + (distance[i + columns + 1] - distance[i + columns]) * betweenColumns;
     // Past the image's edge, the distance carries on growing.
-    return top + (bottom - top) * fy + Math.hypot(px - x, py - y);
+    return top + (bottom - top) * betweenRows + Math.hypot(column - x, row - y);
   };
   return (x, y, z) => {
-    const flat = sample((x / width + 0.5) * w - 0.5, (z / width + 0.5) * h - 0.5) * perPixel - grow;
-    const dx = flat + edge;
-    const dy = Math.abs(y) - half + edge;
-    return Math.min(Math.max(dx, dy), 0) + Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) - edge;
+    const flat = sample((x / width + 0.5) * columns - 0.5, (z / width + 0.5) * rows - 0.5) * perPixel - grow;
+    const inPlane = flat + edge;
+    const inThickness = Math.abs(y) - half + edge;
+    return Math.min(Math.max(inPlane, inThickness), 0) + Math.hypot(Math.max(inPlane, 0), Math.max(inThickness, 0)) - edge;
   };
 }

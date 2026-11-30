@@ -23,8 +23,8 @@ export type RestMatch = {
  * rest on three ends is one pose turned by one of these.
  */
 const armAxis: Vec3 = [Math.cos(jackMarkSolid.arms.tilt), Math.sin(jackMarkSolid.arms.tilt), 0];
-const symmetries: Quat[] = [0, 1, 2, 3].flatMap((k) => {
-  const quarter = axisAngle([0, 0, 1], (k * Math.PI) / 2);
+const symmetries: Quat[] = [0, 1, 2, 3].flatMap((quarters) => {
+  const quarter = axisAngle([0, 0, 1], (quarters * Math.PI) / 2);
   return [quarter, multiply(quarter, axisAngle(armAxis, Math.PI))];
 });
 const restingTurn = fromMat3(jackMarkResting.rotation);

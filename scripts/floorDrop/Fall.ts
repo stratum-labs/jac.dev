@@ -47,7 +47,7 @@ export class Fall {
     for (let time = 0; time <= until; time += 1 / bakeConfig.rate) {
       const ours = jackSpheres(this.poseAt(time));
       const theirs = jackSpheres(other.poseAt(time));
-      if (ours.some((a) => theirs.some((b) => spheresTouch(a, b)))) return true;
+      if (ours.some((ourSphere) => theirs.some((theirSphere) => spheresTouch(ourSphere, theirSphere)))) return true;
     }
     return false;
   }
@@ -58,8 +58,8 @@ export class Fall {
     const { ball, floor } = floorSceneLayout;
     const distance = from - ball.x;
     for (let time = opens; time <= this.restsAt; time += 1 / bakeConfig.rate) {
-      const t = Math.min(time - opens, duration);
-      const x = from - (2 * distance * t) / duration + (distance * t * t) / (duration * duration);
+      const rolledFor = Math.min(time - opens, duration);
+      const x = from - (2 * distance * rolledFor) / duration + (distance * rolledFor * rolledFor) / (duration * duration);
       const rolling = { centre: [x, floor + ball.radius, ball.z] as const, radius: ball.radius };
       if (jackSpheres(this.poseAt(time)).some((sphere) => spheresTouch(sphere, rolling))) return true;
     }

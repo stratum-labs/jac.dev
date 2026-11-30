@@ -48,10 +48,10 @@ export function tossStickers(count: number, view: StageView, { centre, spread, a
   const placed: Array<[number, number]> = [];
   for (let tries = 0; placed.length < count && tries < MAX_TRIES; tries++) {
     const [x, z] = [centre[0] + normal() * spread[0], centre[1] + normal() * spread[1]];
-    const [fx, fy] = toFrame(view, aspect, [x, 0, z]);
-    const seen = Math.abs(fx) < IN_FRAME.across && fy > IN_FRAME.below && fy < IN_FRAME.above;
+    const [frameX, frameY] = toFrame(view, aspect, [x, 0, z]);
+    const seen = Math.abs(frameX) < IN_FRAME.across && frameY > IN_FRAME.below && frameY < IN_FRAME.above;
     const near = spacing * CROWD.closer ** Math.floor(tries / CROWD.every);
-    if (seen && placed.every(([px, pz]) => Math.hypot(px - x, pz - z) > near)) placed.push([x, z]);
+    if (seen && placed.every(([placedX, placedZ]) => Math.hypot(placedX - x, placedZ - z) > near)) placed.push([x, z]);
   }
 
   // How far apart two middles can be and the stickers still touch, and how thick one is.
@@ -60,7 +60,7 @@ export function tossStickers(count: number, view: StageView, { centre, spread, a
   const layers: number[] = [];
   return placed.map(([x, z], i): ScenePose => {
     // Tossed in order: it lies on whichever earlier ones it lands over.
-    const under = placed.slice(0, i).map(([px, pz], j) => (Math.hypot(px - x, pz - z) < touching ? layers[j] + 1 : 0));
+    const under = placed.slice(0, i).map(([placedX, placedZ], j) => (Math.hypot(placedX - x, placedZ - z) < touching ? layers[j] + 1 : 0));
     layers.push(Math.max(0, ...under));
     const yaw = Math.atan2(view.position[0] - x, view.position[2] - z) + (random() - 0.5) * ASKEW;
     const position: Vec3 = [x, thickness / 2 + layers[i] * thickness + LAYER_GAP * i, z];

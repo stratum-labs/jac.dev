@@ -54,54 +54,54 @@ export class SphereWorld {
     return body;
   }
 
-  /** Advances the world by `dt` seconds. */
-  step(dt: number) {
-    this.applyGravity(dt);
+  /** Advances the world by `seconds`. */
+  step(seconds: number) {
+    this.applyGravity(seconds);
     const contacts = findContacts(this);
     this.wakeOnImpact(contacts);
     this.solve(contacts);
-    this.integrate(contacts, dt);
+    this.integrate(contacts, seconds);
     this.separate(contacts);
-    this.settle(dt);
+    this.settle(seconds);
   }
 
-  private applyGravity(dt: number) {
-    for (const body of this.bodies) if (!body.asleep) body.velocity = [body.velocity[0], body.velocity[1] - this.gravity * dt, body.velocity[2]];
+  private applyGravity(seconds: number) {
+    for (const body of this.bodies) if (!body.asleep) body.velocity = [body.velocity[0], body.velocity[1] - this.gravity * seconds, body.velocity[2]];
   }
 
   /** A fast enough hit wakes a sleeping body, which then takes part from the next step. */
   private wakeOnImpact(contacts: ReadonlyArray<Contact>) {
-    for (const c of contacts)
-      if (c.b?.asleep || c.a.asleep) {
-        const approach = dot(subtract(SphereWorld.velocityAt(c.a, c.ra), SphereWorld.velocityAt(c.b, c.rb)), c.normal);
-        if (approach < -0.3) [c.a, c.b].forEach((body) => body && ((body.asleep = false), (body.stillFor = 0)));
+    for (const contact of contacts)
+      if (contact.other?.asleep || contact.body.asleep) {
+        const approach = dot(subtract(SphereWorld.velocityAt(contact.body, contact.bodyArm), SphereWorld.velocityAt(contact.other, contact.otherArm)), contact.normal);
+        if (approach < -0.3) [contact.body, contact.other].forEach((body) => body && ((body.asleep = false), (body.stillFor = 0)));
       }
   }
 
   /** Sequential impulses: each contact pushed apart along its normal, then held by friction along its tangents, over and over. */
   private solve(contacts: ReadonlyArray<Contact>) {
     const matrices = new Map(this.bodies.map((body) => [body, toMat3(body.orientation)]));
-    for (const c of contacts) {
-      const approach = dot(subtract(SphereWorld.velocityAt(c.a, c.ra), SphereWorld.velocityAt(c.b, c.rb)), c.normal);
-      c.target = approach < -BOUNCE_ABOVE ? -c.restitution * approach : 0;
+    for (const contact of contacts) {
+      const approach = dot(subtract(SphereWorld.velocityAt(contact.body, contact.bodyArm), SphereWorld.velocityAt(contact.other, contact.otherArm)), contact.normal);
+      contact.targetSpeed = approach < -BOUNCE_ABOVE ? -contact.restitution * approach : 0;
     }
     for (let iteration = 0; iteration < ITERATIONS; iteration++)
-      for (const c of contacts) {
-        const ma = matrices.get(c.a)!;
-        const mb = c.b && matrices.get(c.b);
-        SphereWorld.solveNormal(c, ma, mb);
-        SphereWorld.solveFriction(c, ma, mb);
+      for (const contact of contacts) {
+        const bodyRotation = matrices.get(contact.body)!;
+        const otherRotation = contact.other && matrices.get(contact.other);
+        SphereWorld.solveNormal(contact, bodyRotation, otherRotation);
+        SphereWorld.solveFriction(contact, bodyRotation, otherRotation);
       }
   }
 
   /** Moves and turns every awake body by its velocity and spin, semi-implicitly; one on the floor loses spin to rolling resistance. */
-  private integrate(contacts: ReadonlyArray<Contact>, dt: number) {
-    const touching = new Set(contacts.flatMap((c) => (c.b ? [] : [c.a])));
+  private integrate(contacts: ReadonlyArray<Contact>, seconds: number) {
+    const touching = new Set(contacts.flatMap((contact) => (contact.other ? [] : [contact.body])));
     for (const body of this.bodies) {
       if (body.asleep) continue;
-      if (touching.has(body)) body.spin = scale(body.spin, 1 / (1 + body.surface.rollingDrag * dt));
-      body.position = add(body.position, scale(body.velocity, dt));
-      body.orientation = SphereWorld.turnedBy(body.orientation, body.spin, dt);
+      if (touching.has(body)) body.spin = scale(body.spin, 1 / (1 + body.surface.rollingDrag * seconds));
+      body.position = add(body.position, scale(body.velocity, seconds));
+      body.orientation = SphereWorld.turnedBy(body.orientation, body.spin, seconds);
     }
   }
 
@@ -113,23 +113,23 @@ export class SphereWorld {
       const sunk = this.floor - lowest;
       if (sunk > SLOP) body.position = [body.position[0], body.position[1] + (sunk - SLOP) * PROJECT, body.position[2]];
     }
-    for (const c of contacts) {
-      if (!c.b || c.depth <= SLOP) continue;
-      const wa = SphereWorld.invMassOf(c.a);
-      const wb = SphereWorld.invMassOf(c.b);
-      if (wa + wb === 0) continue;
-      const push = ((c.depth - SLOP) * PROJECT) / (wa + wb);
-      c.a.position = add(c.a.position, scale(c.normal, push * wa));
-      c.b.position = subtract(c.b.position, scale(c.normal, push * wb));
+    for (const contact of contacts) {
+      if (!contact.other || contact.depth <= SLOP) continue;
+      const bodyInverseMass = SphereWorld.invMassOf(contact.body);
+      const otherInverseMass = SphereWorld.invMassOf(contact.other);
+      if (bodyInverseMass + otherInverseMass === 0) continue;
+      const push = ((contact.depth - SLOP) * PROJECT) / (bodyInverseMass + otherInverseMass);
+      contact.body.position = add(contact.body.position, scale(contact.normal, push * bodyInverseMass));
+      contact.other.position = subtract(contact.other.position, scale(contact.normal, push * otherInverseMass));
     }
   }
 
   /** Puts to sleep any body that has stayed slow for long enough. */
-  private settle(dt: number) {
+  private settle(seconds: number) {
     for (const body of this.bodies) {
       if (body.asleep) continue;
       const still = magnitude(body.velocity) < this.sleep.speed && magnitude(body.spin) < this.sleep.spin;
-      body.stillFor = still ? body.stillFor + dt : 0;
+      body.stillFor = still ? body.stillFor + seconds : 0;
       if (body.stillFor > this.sleep.after) {
         body.asleep = true;
         body.velocity = [0, 0, 0];
@@ -139,10 +139,10 @@ export class SphereWorld {
   }
 
   /**
-   * How `v`, a torque or angular impulse in world axes, changes `body`'s spin: its inverse inertia turned into the world by `m`. Nothing for a body asleep.
+   * How `twist`, a torque or angular impulse in world axes, changes `body`'s spin: its inverse inertia turned into the world by `rotation`. Nothing for a body asleep.
    */
-  private static inverseInertiaWorld(body: SphereBody, m: Mat3, v: Vec3): Vec3 {
-    return body.asleep ? [0, 0, 0] : applyMat3(m, applyMat3(body.invInertia, applyMat3Transposed(m, v)));
+  private static inverseInertiaWorld(body: SphereBody, rotation: Mat3, twist: Vec3): Vec3 {
+    return body.asleep ? [0, 0, 0] : applyMat3(rotation, applyMat3(body.invInertia, applyMat3Transposed(rotation, twist)));
   }
 
   /** One over `body`'s mass, or 0 while it sleeps, so a sleeping body does not move. */
@@ -151,66 +151,66 @@ export class SphereWorld {
   }
 
   /**
-   * How fast the point `r` from `body`'s centre is moving: its centre's velocity plus its spin. Still for the floor (no body).
+   * How fast the point at `arm` from `body`'s centre is moving: its centre's velocity plus its spin. Still for the floor (no body).
    */
-  private static velocityAt(body: SphereBody | undefined, r: Vec3): Vec3 {
+  private static velocityAt(body: SphereBody | undefined, arm: Vec3): Vec3 {
     if (!body) return [0, 0, 0];
-    return add(body.velocity, cross(body.spin, r));
+    return add(body.velocity, cross(body.spin, arm));
   }
 
   /**
-   * Gives `body` an `impulse` at the point `r` from its centre: a push to its velocity and a twist to its spin.
+   * Gives `body` an `impulse` at the point at `arm` from its centre: a push to its velocity and a twist to its spin.
    */
-  private static applyImpulse(body: SphereBody | undefined, m: Mat3 | undefined, r: Vec3, impulse: Vec3) {
-    if (!body || body.asleep || !m) return;
+  private static applyImpulse(body: SphereBody | undefined, rotation: Mat3 | undefined, arm: Vec3, impulse: Vec3) {
+    if (!body || body.asleep || !rotation) return;
     body.velocity = add(body.velocity, scale(impulse, body.invMass));
-    body.spin = add(body.spin, SphereWorld.inverseInertiaWorld(body, m, cross(r, impulse)));
+    body.spin = add(body.spin, SphereWorld.inverseInertiaWorld(body, rotation, cross(arm, impulse)));
   }
 
   /**
-   * How hard contact `c` resists an impulse along `direction`: both bodies' inverse masses plus what their turning adds.
+   * How hard `contact` resists an impulse along `direction`: both bodies' inverse masses plus what their turning adds.
    */
-  private static effectiveMass(c: Contact, ma: Mat3, mb: Mat3 | undefined, direction: Vec3): number {
-    let k = SphereWorld.invMassOf(c.a) + (c.b ? SphereWorld.invMassOf(c.b) : 0);
-    k += dot(direction, cross(SphereWorld.inverseInertiaWorld(c.a, ma, cross(c.ra, direction)), c.ra));
-    if (c.b && mb) k += dot(direction, cross(SphereWorld.inverseInertiaWorld(c.b, mb, cross(c.rb, direction)), c.rb));
-    return k;
+  private static inverseEffectiveMass(contact: Contact, bodyRotation: Mat3, otherRotation: Mat3 | undefined, direction: Vec3): number {
+    let inverseMass = SphereWorld.invMassOf(contact.body) + (contact.other ? SphereWorld.invMassOf(contact.other) : 0);
+    inverseMass += dot(direction, cross(SphereWorld.inverseInertiaWorld(contact.body, bodyRotation, cross(contact.bodyArm, direction)), contact.bodyArm));
+    if (contact.other && otherRotation) inverseMass += dot(direction, cross(SphereWorld.inverseInertiaWorld(contact.other, otherRotation, cross(contact.otherArm, direction)), contact.otherArm));
+    return inverseMass;
   }
 
   /** One pass of the impulse along a contact's normal: enough to stop it closing, or to bounce it back toward its target speed. Never pulls. */
-  private static solveNormal(c: Contact, ma: Mat3, mb: Mat3 | undefined) {
-    const relative = subtract(SphereWorld.velocityAt(c.a, c.ra), SphereWorld.velocityAt(c.b, c.rb));
-    const kn = SphereWorld.effectiveMass(c, ma, mb, c.normal);
-    const total = Math.max(c.normalImpulse + (c.target - dot(relative, c.normal)) / kn, 0);
-    const change = total - c.normalImpulse;
-    c.normalImpulse = total;
-    SphereWorld.applyImpulse(c.a, ma, c.ra, scale(c.normal, change));
-    SphereWorld.applyImpulse(c.b, mb, c.rb, scale(c.normal, -change));
+  private static solveNormal(contact: Contact, bodyRotation: Mat3, otherRotation: Mat3 | undefined) {
+    const relative = subtract(SphereWorld.velocityAt(contact.body, contact.bodyArm), SphereWorld.velocityAt(contact.other, contact.otherArm));
+    const normalInverseMass = SphereWorld.inverseEffectiveMass(contact, bodyRotation, otherRotation, contact.normal);
+    const total = Math.max(contact.normalImpulse + (contact.targetSpeed - dot(relative, contact.normal)) / normalInverseMass, 0);
+    const change = total - contact.normalImpulse;
+    contact.normalImpulse = total;
+    SphereWorld.applyImpulse(contact.body, bodyRotation, contact.bodyArm, scale(contact.normal, change));
+    SphereWorld.applyImpulse(contact.other, otherRotation, contact.otherArm, scale(contact.normal, -change));
   }
 
   /** One pass of friction along each of a contact's tangents, up to the friction cone of its normal impulse (Coulomb). */
-  private static solveFriction(c: Contact, ma: Mat3, mb: Mat3 | undefined) {
-    const limit = c.friction * c.normalImpulse;
-    c.tangents.forEach((tangent, k) => {
-      const slide = dot(subtract(SphereWorld.velocityAt(c.a, c.ra), SphereWorld.velocityAt(c.b, c.rb)), tangent);
-      const kt = SphereWorld.effectiveMass(c, ma, mb, tangent);
-      const next = Math.min(Math.max(c.tangentImpulse[k] - slide / kt, -limit), limit);
-      const delta = next - c.tangentImpulse[k];
-      c.tangentImpulse[k] = next;
-      SphereWorld.applyImpulse(c.a, ma, c.ra, scale(tangent, delta));
-      SphereWorld.applyImpulse(c.b, mb, c.rb, scale(tangent, -delta));
+  private static solveFriction(contact: Contact, bodyRotation: Mat3, otherRotation: Mat3 | undefined) {
+    const limit = contact.friction * contact.normalImpulse;
+    contact.tangents.forEach((tangent, axis) => {
+      const slide = dot(subtract(SphereWorld.velocityAt(contact.body, contact.bodyArm), SphereWorld.velocityAt(contact.other, contact.otherArm)), tangent);
+      const tangentInverseMass = SphereWorld.inverseEffectiveMass(contact, bodyRotation, otherRotation, tangent);
+      const next = Math.min(Math.max(contact.tangentImpulse[axis] - slide / tangentInverseMass, -limit), limit);
+      const delta = next - contact.tangentImpulse[axis];
+      contact.tangentImpulse[axis] = next;
+      SphereWorld.applyImpulse(contact.body, bodyRotation, contact.bodyArm, scale(tangent, delta));
+      SphereWorld.applyImpulse(contact.other, otherRotation, contact.otherArm, scale(tangent, -delta));
     });
   }
 
-  /** `orientation` turned by `spin` (radians a second about each axis) for `dt` seconds, kept a unit quaternion. */
-  private static turnedBy([x, y, z, w]: Quat, [sx, sy, sz]: Vec3, dt: number): Quat {
+  /** `orientation` turned by `spin` (radians a second about each axis) for `seconds`, kept a unit quaternion. */
+  private static turnedBy([x, y, z, w]: Quat, [spinX, spinY, spinZ]: Vec3, seconds: number): Quat {
     const turned: Quat = [
-      x + 0.5 * dt * (sx * w + sy * z - sz * y),
-      y + 0.5 * dt * (sy * w + sz * x - sx * z),
-      z + 0.5 * dt * (sz * w + sx * y - sy * x),
-      w + 0.5 * dt * (-sx * x - sy * y - sz * z),
+      x + 0.5 * seconds * (spinX * w + spinY * z - spinZ * y),
+      y + 0.5 * seconds * (spinY * w + spinZ * x - spinX * z),
+      z + 0.5 * seconds * (spinZ * w + spinX * y - spinY * x),
+      w + 0.5 * seconds * (-spinX * x - spinY * y - spinZ * z),
     ];
-    const l = Math.hypot(...turned);
-    return [turned[0] / l, turned[1] / l, turned[2] / l, turned[3] / l];
+    const length = Math.hypot(...turned);
+    return [turned[0] / length, turned[1] / length, turned[2] / length, turned[3] / length];
   }
 }

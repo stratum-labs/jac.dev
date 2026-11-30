@@ -15,19 +15,19 @@ const stride = size * 4 + 1;
 const pixels = Buffer.alloc(size * stride);
 for (let y = 0; y < size; y++)
   for (let x = 0; x < size; x++) {
-    const o = y * stride + 1 + x * 4;
-    pixels.set([...ink, Math.round(255 * Math.min(1, Math.max(0, 0.5 - field.distance[y * size + x])))], o);
+    const offset = y * stride + 1 + x * 4;
+    pixels.set([...ink, Math.round(255 * Math.min(1, Math.max(0, 0.5 - field.distance[y * size + x])))], offset);
   }
 
-const table = Array.from({ length: 256 }, (_, n) => {
-  let c = n;
-  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-  return c >>> 0;
+const table = Array.from({ length: 256 }, (_, byte) => {
+  let value = byte;
+  for (let bit = 0; bit < 8; bit++) value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
+  return value >>> 0;
 });
 const crc = (bytes: Buffer) => {
-  let c = 0xffffffff;
-  for (const b of bytes) c = table[(c ^ b) & 0xff] ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
+  let checksum = 0xffffffff;
+  for (const byte of bytes) checksum = table[(checksum ^ byte) & 0xff] ^ (checksum >>> 8);
+  return (checksum ^ 0xffffffff) >>> 0;
 };
 const chunk = (type: string, data: Buffer) => {
   const body = Buffer.concat([Buffer.from(type), data]);

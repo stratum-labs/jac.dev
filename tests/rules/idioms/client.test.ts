@@ -60,8 +60,8 @@ test('"use client" marks a boundary: a module that needs nothing of the client, 
   const offenders = src
     .filter(({ client, ast }) => client && !needsClient(ast))
     .filter(({ path }) => {
-      const by = importers(path);
-      return by.length > 0 && by.every((file) => clientGraph.has(file.path));
+      const importedBy = importers(path);
+      return importedBy.length > 0 && importedBy.every((file) => clientGraph.has(file.path));
     })
     .map(({ path }) => path);
   expect(offenders).toEqual([]);

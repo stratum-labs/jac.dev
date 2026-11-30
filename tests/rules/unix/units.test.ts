@@ -24,7 +24,7 @@ test("every module exports one thing: a component, hook, function, class or data
 });
 
 /** A constant's camelCase name, for its file: `HERO_BALL_INDEX` lives in `heroBallIndex`. */
-const camelOf = (constant: string) => constant.toLowerCase().replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase());
+const camelOf = (constant: string) => constant.toLowerCase().replace(/_([a-z0-9])/g, (_, letter: string) => letter.toUpperCase());
 
 test("a module is named exactly as its export: PascalCase for a component or class, camelCase otherwise (a factory `createX` lives in `x`, a constant in its camelCase name, a lone type under its own name)", () => {
   const offenders = sourceFiles
@@ -34,7 +34,7 @@ test("a module is named exactly as its export: PascalCase for a component or cla
       const [name] = exportedValues(ast);
       if (name === "default") return /^[a-z][a-zA-Z0-9]*$/.test(file) ? [] : [`${path}: default export in a file not named in camelCase`];
       if (!name) {
-        const types = ast.statements.filter((s) => (ts.isTypeAliasDeclaration(s) || ts.isInterfaceDeclaration(s)) && ts.getModifiers(s)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword));
+        const types = ast.statements.filter((statement) => (ts.isTypeAliasDeclaration(statement) || ts.isInterfaceDeclaration(statement)) && ts.getModifiers(statement)?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword));
         const named = types.length === 1 ? (types[0] as ts.TypeAliasDeclaration).name.text : undefined;
         return (named ? file === named : /^[a-z][a-zA-Z0-9]*$/.test(file)) ? [] : [`${path}: types-only module misnamed`];
       }
@@ -86,7 +86,7 @@ test("a module defines one unit: at most one component or class, exported or not
     ts.isClassDeclaration(statement) ||
     (ts.isFunctionDeclaration(statement) && Boolean(statement.name && /^[A-Z]/.test(statement.name.text))) ||
     (ts.isVariableStatement(statement) &&
-      statement.declarationList.declarations.some((d) => ts.isIdentifier(d.name) && /^[A-Z][a-z]/.test(d.name.text) && d.initializer !== undefined && (ts.isArrowFunction(d.initializer) || ts.isFunctionExpression(d.initializer))));
+      statement.declarationList.declarations.some((declaration) => ts.isIdentifier(declaration.name) && /^[A-Z][a-z]/.test(declaration.name.text) && declaration.initializer !== undefined && (ts.isArrowFunction(declaration.initializer) || ts.isFunctionExpression(declaration.initializer))));
   const offenders = sourceFiles
     .filter(({ path }) => !isTest(path))
     .map(({ path, ast }) => ({ path, units: ast.statements.filter(isComponentOrClass).length }))

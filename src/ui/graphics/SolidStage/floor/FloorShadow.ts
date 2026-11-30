@@ -138,9 +138,9 @@ export class FloorShadow {
     const data = new Uint8Array(size * size * 4);
     for (let y = 0; y < size; y++)
       for (let x = 0; x < size; x++) {
-        const r = Math.min(1, Math.hypot(x - size / 2 + 0.5, y - size / 2 + 0.5) / (size / 2));
-        const t = Math.min(1, Math.max(0, (r - POOL_FULL) / (1 - POOL_FULL)));
-        const fade = 1 - t * t * (3 - 2 * t);
+        const fromCentre = Math.min(1, Math.hypot(x - size / 2 + 0.5, y - size / 2 + 0.5) / (size / 2));
+        const share = Math.min(1, Math.max(0, (fromCentre - POOL_FULL) / (1 - POOL_FULL)));
+        const fade = 1 - share * share * (3 - 2 * share);
         data.fill(Math.round(255 * fade), (y * size + x) * 4, (y * size + x) * 4 + 4);
       }
     const texture = new DataTexture(data, size, size);

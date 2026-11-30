@@ -51,6 +51,6 @@ export function rollingBall(deflating: boolean): StagePiece {
  */
 function rollLeft(time: number): number {
   const { from, duration } = floorSceneBallRoll;
-  const t = 1 - Math.min(Math.max(time, 0), duration) / duration;
-  return (from - REST_X) * t * t;
+  const remaining = 1 - Math.min(Math.max(time, 0), duration) / duration;
+  return (from - REST_X) * remaining * remaining;
 }

@@ -18,13 +18,13 @@ export function silhouette(sdf: Sdf, extent: number, size: number): DistanceFiel
       const x = -extent + (col + 0.5) * perPixel;
       let nearest = Infinity;
       for (let z = extent; z > -extent; ) {
-        const d = sdf(x, y, z);
-        if (d < nearest) nearest = d;
-        if (d < 0) {
+        const distance = sdf(x, y, z);
+        if (distance < nearest) nearest = distance;
+        if (distance < 0) {
           nearest = -perPixel;
           break;
         }
-        z -= Math.max(d, least);
+        z -= Math.max(distance, least);
       }
       distance[row * size + col] = nearest / perPixel;
     }
