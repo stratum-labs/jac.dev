@@ -56,6 +56,8 @@ Imports point one way, `app → feature modules → ui`, and ESLint and the rule
 
 **Home** (`app/(marketing)/page.tsx`), top to bottom: Hero, Quickstart, Models, Features, Pricing, CTA, FAQ. The FAQ is also published as a schema.org `FAQPage` for search.
 
+**Docs** (`app/(docs)/`): `/docs`, the overview, and `/docs/<slug>` for every other page, each drawn from its Markdown (see [Docs](#docs)).
+
 **404** (`app/not-found.tsx`): "We dropped the ball", beside the jacks and a ball that drops in, bounces, and goes flat.
 
 ## 3D figures
@@ -153,20 +155,66 @@ The hero (`marketing/Hero/AgentsFigure/`) uses these: each jack is an agent (res
 
 ## Docs
 
-Each page is plain Markdown in its own folder, under its group's, as the sidebar lists it: Your tools is `src/docs/Tools/YourTools/yourTools.md`, beside `YourTools.tsx`, which draws it with `MarkdownPage`, and anything only that page uses. Pages are laid out like docs.x.ai's: the page list on the left, a reading column, and the page's headings on the right. `catalog/docsNav.ts` lists them by group, in sidebar order; a slug names the URL (`/docs/streaming-events`), and with its group, the folder and file (`Agents/StreamingEvents/streamingEvents.md`). A rules test fails if a listed page is missing its folder, its Markdown or its component.
+The docs at `/docs` are the second surface after the home page. What their pages say, and when something earns a group, a page or a section, is set in [DOCS.md](DOCS.md). This section covers how they're built, and why each piece is built the way it is.
 
-Writing a page:
+### A page is Markdown in a folder named for it
 
-- It opens with its `# Title`, then one paragraph, its lead, which is also its search description and its line in `llms.txt`. Sections are `##`, sub-sections `###`; both appear under "On this page".
-- A code block's info string is its language (`python`, `typescript`, `bash`, `json` or `text`; see `md/codeSample.ts`), then an optional tab label (```` ```bash .env ````), then `for=python` or `for=typescript` for a shell command that belongs to one SDK language, which then wears that language's tab and logo (```` ```bash Python for=python ````). Code blocks with nothing between them share one card, a tab each. Every card follows the reader's language: pick TypeScript in one and the rest switch, on this page and the next, since the choice is held in the docs layout (`md/primitives/CodeGroup/codeLanguage/CodeLanguageProvider`).
-- Callouts use GitHub's alerts: `> [!NOTE]`, `> [!TIP]`, `> [!WARNING]`.
-- A placeholder on a line of its own pulls in shared code, so pages and the site never drift: `{{install}}` and `{{quickstart:define}}`, `{{quickstart:run}}` from the site's quick start (and `{{quickstart:file}}`, the two as one file to paste and run, on the Tools page), `{{first-request}}` (the agent with no tools, also the overview's hero), `{{hosted-tools}}`, `{{pricing}}` and one tool's `{{price:search}}` from billing, `{{providers}}` from the models section, `{{faq}}` from the site's FAQ, and `{{flow:your-tools}}` and `{{flow:client-tools}}`, how a call to each runs: a `flow` block the docs draw as a sequence diagram (`md/primitives/ToolCallFlow/`), its flow kept in the page's folder (`Tools/YourTools/yourToolsFlow.ts`) and named in `catalog/toolCallFlows.ts`, written out as text in the Markdown. Each snippet lives with the page that owns it (`GetStarted/Pricing/pricingTable.ts`), or in `md/snippets/` when several pages share it. A `text` code block (```text Output) is a tool's output, shown as written.
-- A page's header can offer an action, set on its entry in `catalog/docsNav.ts` (`action: "apiKey"` is the Quickstart's "Get API key").
-- Anything the docs don't draw (raw HTML, a plain quote, a nested list, another language) throws, and fails the build.
+Each page is plain Markdown in its own folder, under its group's folder, as the sidebar lists it. Your tools is `src/docs/Tools/YourTools/yourTools.md`. Beside it are `YourTools.tsx`, which draws it in one line (`<MarkdownPage slug="your-tools" />`), and anything only that page uses (`yourToolsFlow.ts`, its diagram). `catalog/docsNav.ts` lists the pages by group, in sidebar order. A page's slug names its URL (`/docs/your-tools`) and, with its group, its folder and its file. `catalog/docsPages.ts` maps each slug to its component.
 
-The overview (`/docs`) is the one designed page, after docs.x.ai's: a hero whose tabs switch its code between an agent (the first request, with no tools), its events and its tools, the hosted tools' cards, and every page by group (`GetStarted/Overview/`: `Hero/`, `HostedTools/`, `Explore/`). Its code rises out of warm panels and runs off their foot, as the site's quick start does (`Hero/RisingCodePanel/`). Its Markdown, `overview.md`, carries the same substance for "View as Markdown" and LLMs.
+- **Why Markdown, not JSX.** One file serves every place a page is read:
+  - the page;
+  - `/docs/<slug>.md` and "Copy for LLM";
+  - `/llms.txt` and `/llms-full.txt`;
+  - the ⌘K index.
 
-Every page is served as Markdown at `/docs/<slug>.md` (a rewrite in `next.config.ts` to `/docs-markdown/<slug>`), copied by "Copy for LLM", and listed in `/llms.txt`, with every page at once in `/llms-full.txt`.
+  It's also what a writer edits: prose with no components in the way.
+- **Why a folder per page, under its group.** To change a page, you open its group, then its page, the same way marketing/ mirrors the home page. `tests/rules/structure/docsPages.test.ts` fails when the tree and the sidebar disagree: a listed page missing its folder, Markdown, component or registry entry, or Markdown that no listed page owns.
+
+### From Markdown to a page
+
+`catalog/docsCatalog.ts` (`docsCatalog`) is the one reader of the pages:
+- each one's source and metadata;
+- the slugs each route builds;
+- the groups, with each page's title and lead;
+- `llms.txt` and `llms-full.txt`.
+
+It reads from disk on every call, with no cache. In dev an edit shows on the next request, and the production build prerenders every page ahead anyway.
+
+A page's source goes through three steps:
+
+1. **`md/snippets/expandSnippets.ts`** replaces each `{{name}}` placeholder with Markdown built from the site's own data. The data comes from the page that owns it, or from `billing/`, the home page's quick start, its models section or its FAQ (DOCS.md lists them). So a price, an install command or the first request is written once, and the docs can't drift from the home page.
+2. **`md/parseDocsMarkdown.ts`** turns the Markdown into a small set of typed blocks: headings, paragraphs, lists, code samples, callouts, tables, flows. Anything else (raw HTML, a plain quote, a nested list, an unknown language) throws, so the build fails rather than drawing something no one designed.
+3. **`md/primitives/`** draws the blocks:
+   - `MarkdownPage/` lays out the article: its header, with "View as Markdown", "Copy for LLM" and any action set in the nav.
+   - `MarkdownBody/` draws a component per block.
+   - `CodeGroup/` turns neighbouring code fences into one card with a tab each.
+   - `ToolCallFlow/` draws a `flow` block as a sequence diagram, on `ui/SequenceDiagram/`.
+
+The reader's language lives in the docs layout (`CodeGroup/codeLanguage/CodeLanguageProvider`), so picking TypeScript on one card switches every card on this page and the next. Code is highlighted on the server, with Shiki (`ui/code/highlight/`). The browser gets coloured tokens, never the highlighter.
+
+### The frame, and the overview
+
+`Docs.tsx` is the three columns every page sits in, after docs.x.ai's: `Sidebar/` (every page by group), the reading column, and `OnThisPage/`, the page's `##` and `###` headings.
+
+The overview (`/docs`) is the one designed page:
+- a hero whose tabs switch its code between an agent (the first request), its events and its tools;
+- the hosted tools' cards;
+- every page by group, read from `docsCatalog.groups()`, so a new page appears there by itself.
+
+Its code rises out of warm panels, as the home page's quick start does (`GetStarted/Overview/Hero/RisingCodePanel/`). Its Markdown, `overview.md`, carries the same substance for "View as Markdown" and LLMs.
+
+### Search: ⌘K
+
+The search sits in the docs' header and opens on ⌘K or Ctrl K. It's built on `ui/CommandPalette/`, on Base UI's dialog and autocomplete. Results are on the left, and a preview of the highlighted section is beside them. Moving through results previews each one without leaving the page.
+
+- **The index is built from the same Markdown.** `CmdK/searchIndex/searchSections.ts` cuts every page into sections: its opening, then one per heading, each with its blocks reduced to text and code. That's served as `/docs/search.json` at build time. The index can't drift from the pages, and it needs no search service.
+- **It loads before it's needed.** `useSearchIndex` fetches the index and builds a MiniSearch engine once the page goes idle, or at once if the search opens first. The engine weights headings over page titles over body text, matches prefixes, and allows fuzzy matches on longer words. The first open waits on nothing, and every keystroke searches in memory.
+- **The preview draws from the index** (`CmdK/Preview/`), with the query's words marked (`CmdK/match/`). Showing a section costs no request.
+- **Budgets.** Opening, searching and previewing each have a budget of 50ms, held by `tests/e2e/docs/cmdK/speed.spec.ts`.
+
+### Served as Markdown
+
+Every page is also served as Markdown at `/docs/<slug>.md`. That's a rewrite in `next.config.ts` to `/docs-markdown/<slug>`, since a route segment can't end in `.md`. `/llms.txt` lists every page with its lead, and `/llms-full.txt` holds every page at once. All of it is prerendered, from the same source as the pages.
 
 ## 2D figures and feature mocks
 

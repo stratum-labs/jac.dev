@@ -58,7 +58,7 @@ new SearchWeb({
 
 ## Output
 
-The results in rank order, numbered: each one's title and link, its author and date where the page has them, and the passages most relevant to the query. A search with nothing to show returns `No results found.`
+The results in rank order, numbered: each one's title and link, its author and date where the page has them, and the passages most relevant to the query.
 
 ```text Output
 1. Solid-state batteries, a year on the road
@@ -73,6 +73,15 @@ The results in rank order, numbered: each one's title and link, its author and d
    Published: 2026-02-02
    Cost per kilowatt-hour remains roughly double that of lithium-ion.
 ```
+
+## When it can't search
+
+| Search | What the model gets |
+| --- | --- |
+| A search that finds nothing | `No results found.` |
+| A search that fails to run | `Error: web search failed for query: <query>` |
+
+The model reads either one as the tool's result, and can search again in other words or answer without it.
 
 ## Its step
 

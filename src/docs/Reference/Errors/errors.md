@@ -29,5 +29,6 @@ These don't raise: the model gets them as the tool's result, and decides what to
 | `Error: client tool timed out.` | Your app didn't submit a client tool's result in time |
 | `Error: …`, from your app | Your app sent an error back as a client tool's result: see [When the tool fails](/docs/client-tools#when-the-tool-fails) |
 | `This tool is not available in the current mode.` | The model called a tool outside the agent's `executable` |
+| `Error: web search failed for query: <query>` | `SearchWeb` couldn't run the search: see [When it can't search](/docs/web-search#when-it-can-t-search) |
 | `Error: url must resolve to a public host.` | `FetchUrl` was given a private, local or non-HTTPS address |
 | `Error: use watch_youtube for YouTube URLs, not fetch_url.` | `FetchUrl` was given a YouTube link |

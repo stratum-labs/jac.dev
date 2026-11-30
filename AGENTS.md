@@ -24,18 +24,18 @@ Every change follows these. When they conflict with convenience, they win.
 
 ### 1. Feature-driven structure
 
-Code is grouped by what it is about, not by what kind of file it is, so the tree mirrors the site: the site's own frame (`site/`: what's on every page, the 404, what JAC looks like) is a module, each surface a visitor reads (`marketing/`, later `docs/`, `account/`) is a module, each part they can point at is a folder inside it, and a part's own parts are folders inside that. There is no top-level `components/`, `hooks/`, `utils/`, or `types/`, and no catch-all module (`common/`, `shared/`). Each feature module sits directly under `src/`.
+Code is grouped by what it is about, not by what kind of file it is, so the tree mirrors the site: the site's own frame (`site/`: what's on every page, the 404, what JAC looks like) is a module, each surface a visitor reads (`marketing/`, `docs/`, later `account/`) is a module, each part they can point at is a folder inside it, and a part's own parts are folders inside that. There is no top-level `components/`, `hooks/`, `utils/`, or `types/`, and no catch-all module (`common/`, `shared/`). Each feature module sits directly under `src/`.
 
 ```
 src/
-  app/                 Routes only. Route groups per surface: (marketing) now; docs, API reference, dashboard later.
+  app/                 Routes only. Route groups per surface: (marketing) and (docs) now; API reference, dashboard later.
   marketing/           The landing page. Model it shares: anchors.ts, runEvent.ts, providers/ (model providers, their marks and colours). Each section is a sub-module, in page order:
     Hero/              AgentsFigure/ (the jacks as agents: hover one and its job plays on its name tag; AgentJobsOverlay/), HeroActions
     Quickstart/        QuickstartIntro/, QuickstartCodeColumn/ (InstallCard/, StepCard/, RunOutput/)
     Models/            LeadSwap/ (the model named in the heading), ProviderStage/ (desk/ and stickers/: the provider stickers on the desk)
     Features/          FeatureCard/, then one folder per card: events/ bridge/ hostedTools/ usage/, each split into the parts a visitor can point at (bridge/CloudConsole/ServiceLogs/); agents/ and sites/ hold what the cards share
     Pricing/ Cta/ Faq/
-  docs/                The docs at /docs, mirroring the sidebar as marketing/ mirrors the home page. Docs.tsx is the three columns every page sits in: Sidebar/ (every page, by group), the page, OnThisPage/. To change a page, open its group, then its page:
+  docs/                The docs at /docs, mirroring the sidebar as marketing/ mirrors the home page. What a page says, and when something earns a group, page or section, follows DOCS.md. Docs.tsx is the three columns every page sits in: Sidebar/ (every page, by group), the page, OnThisPage/. To change a page, open its group, then its page:
     CmdK/              The ⌘K search in the docs' header: Results/ (the list) and Preview/ (the pane beside it), the Footer, searchIndex/ (every section, built from the Markdown and served at /docs/search.json, then loaded and searched in the browser) and match/ (marking the words that matched)
     GetStarted/        Overview/ (the docs' home: Hero/, HostedTools/, Explore/), Quickstart/, Providers/, Pricing/
     Agents/            Agents/ Runs/ StreamingEvents/ UiLabels/ UsageAndCost/ Transcripts/
@@ -143,6 +143,7 @@ StyleX is the only styling channel. No Tailwind, no CSS Modules, no inline `styl
 - New UI is in the right layer (`app` / a feature module / `ui`) and imports only downward.
 - No raw values where a token exists, no `className`/`style` props, no `stylex.create` in a feature component, no new `"use client"` above a leaf.
 - No drive-by refactors and no "clean up later" left in the change.
+- A docs change follows DOCS.md: where it goes, the order of its sections, its lead and headings, samples in both languages, and product facts through placeholders.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
