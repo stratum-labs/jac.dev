@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "workspaces": {
     "": {
-      "name": "sdk-www",
+      "name": "www",
       "dependencies": {
         "@base-ui/react": "1.9.0",
         "@stylexjs/stylex": "0.19.2",

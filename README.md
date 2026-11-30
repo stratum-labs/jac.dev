@@ -1,4 +1,4 @@
-# sdk-www
+# www
 
 Marketing site and docs for grit-sdk. Next.js 16 (Turbopack), StyleX, Motion, Bun.
 

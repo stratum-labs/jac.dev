@@ -1,6 +1,6 @@
-# sdk-www
+# www
 
-Marketing site for [grit-sdk](../grit-sdk), an agent SDK for any provider that will grow into a managed agent library (same category as the OpenAI Agents SDK or Mastra). It is a library developers import, not an agent product.
+Marketing site for [grit-sdk](https://github.com/stratum-labs/grit-sdk), an agent SDK for any provider that will grow into a managed agent library (same category as the OpenAI Agents SDK or Mastra). It is a library developers import, not an agent product.
 
 Voice: a lightweight agent SDK that lets you plug in any provider. Speak as the only option: say what JAC does, never compare it to other SDKs or claim they are locked in. Don't call it a Python SDK or describe it as a loop.
 
