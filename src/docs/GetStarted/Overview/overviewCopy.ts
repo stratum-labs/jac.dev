@@ -60,6 +60,7 @@ export const overviewCopy = {
     resources: {
       title: "Resources",
       links: [
+        { label: "Release notes", href: routes.releaseNotes },
         { label: "llms.txt", href: "/llms.txt" },
         { label: "Every page, for LLMs", href: "/llms-full.txt" },
         { label: "Pricing", href: "/#pricing" },

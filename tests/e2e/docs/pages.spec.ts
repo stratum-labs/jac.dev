@@ -6,8 +6,8 @@ import { docsNav } from "@/docs/catalog/docsNav";
 
 /** Every docs page's address, in sidebar order. */
 const pages = docsNav.flatMap(({ pages }) => pages.map(({ slug }) => docsHref(slug)));
-/** Pages that between them draw every kind of block: the overview's hero tabs, code groups and JSON, tables, a tool call's diagram, and callouts. */
-const representative = ["/docs", "/docs/streaming-events", "/docs/client-tools", "/docs/usage-and-cost"];
+/** Pages that between them draw every kind of block: the overview's hero tabs, code groups and JSON, tables, a tool call's diagram, callouts, and the release notes' timeline. */
+const representative = ["/docs", "/docs/streaming-events", "/docs/client-tools", "/docs/usage-and-cost", "/docs/release-notes"];
 
 /** The ids a page's headings carry, fetched once per page. */
 const idsByPage = new Map<string, Set<string>>();

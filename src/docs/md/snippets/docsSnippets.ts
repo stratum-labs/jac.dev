@@ -8,6 +8,7 @@ import { hostedToolsTable } from "@/docs/GetStarted/Overview/hostedToolsTable";
 import { pricingTable } from "@/docs/GetStarted/Pricing/pricingTable";
 import { providersTable } from "@/docs/GetStarted/Providers/providersTable";
 import { quickstartFile } from "@/docs/Tools/Tools/quickstartFile";
+import { releaseNotesSnippet } from "@/docs/GetStarted/ReleaseNotes/releaseNotesSnippet";
 import { sdkFences } from "@/docs/md/snippets/fences/sdkFences";
 import { startRun } from "@/docs/Agents/Runs/startRun";
 import { toolPriceTable } from "@/docs/md/snippets/tables/toolPriceTable";
@@ -22,7 +23,8 @@ import { sdkLanguages } from "@/site/sdkLanguages";
  * request (also the overview's), each quick start step after install, the
  * run step with its imports, and the steps as one file; the hosted tools,
  * what bills, and one tool's price; the providers; the FAQ; and how a call to
- * each kind of tool runs.
+ * each kind of tool runs; and the release notes, read from their files each
+ * time a page asks.
  */
 export const docsSnippets: Readonly<Record<string, string>> = {
   install: sdkLanguages.map(({ id, label }) => codeFence(`bash ${label} for=${id}`, installCommands[id])).join("\n"),
@@ -35,5 +37,8 @@ export const docsSnippets: Readonly<Record<string, string>> = {
   ...Object.fromEntries(pricing.products.map((product) => [`price:${product.id}`, toolPriceTable(product)])),
   providers: providersTable(),
   faq: faqSnippet(),
+  get "release-notes"() {
+    return releaseNotesSnippet();
+  },
   ...Object.fromEntries(Object.entries(toolCallFlows).map(([name, flow]) => [`flow:${name}`, flowFence(name, flow)])),
 };

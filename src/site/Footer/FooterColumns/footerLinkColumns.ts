@@ -15,7 +15,7 @@ export const footerLinkColumns: ReadonlyArray<FooterColumn> = [
       { label: "Quick start", href: `/#${anchors.quickstart}` },
       { label: "Features", href: `/#${anchors.features}` },
       { label: "Pricing", href: `/#${anchors.pricing}` },
-      { label: "Changelog", href: routes.changelog },
+      { label: "Release notes", href: routes.releaseNotes },
     ],
   },
   {

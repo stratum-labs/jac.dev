@@ -9,6 +9,7 @@ import { UsageAndCost } from "@/docs/Agents/UsageAndCost/UsageAndCost";
 import { Pricing } from "@/docs/GetStarted/Pricing/Pricing";
 import { Providers } from "@/docs/GetStarted/Providers/Providers";
 import { Quickstart } from "@/docs/GetStarted/Quickstart/Quickstart";
+import { ReleaseNotes } from "@/docs/GetStarted/ReleaseNotes/ReleaseNotes";
 import { ApiReference } from "@/docs/Reference/ApiReference/ApiReference";
 import { Errors } from "@/docs/Reference/Errors/Errors";
 import { Faq } from "@/docs/Reference/Faq/Faq";
@@ -26,6 +27,7 @@ export const docsPages: Readonly<Record<string, ComponentType>> = {
   "quickstart": Quickstart,
   "providers": Providers,
   "pricing": Pricing,
+  "release-notes": ReleaseNotes,
   "agents": Agents,
   "runs": Runs,
   "streaming-events": StreamingEvents,

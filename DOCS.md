@@ -26,7 +26,7 @@ The sidebar has three levels, and each answers a different kind of question.
 
 | Group | The reader is asking | Pages |
 | --- | --- | --- |
-| Get started | Can I get this running, on what, and what does it cost? | Overview, Quickstart, Providers, Pricing |
+| Get started | Can I get this running, on what, what does it cost, and what's new? | Overview, Quickstart, Providers, Pricing, Release notes |
 | Agents | How do I define an agent, run it, and show and keep what it does? | Agents, Runs, Streaming events, UI labels, Usage and cost, Transcripts |
 | Tools | What can my agent do, and where does that run? | Tools, Your tools, Client tools, Web search, Fetch page, Watch YouTube |
 | Reference | What exactly is it called, and what does it take? Looked up, not read. | Python reference, TypeScript, Errors, FAQ, REST API |
@@ -126,6 +126,28 @@ Every page runs from the shortest working thing to the edges:
 ## Price                       {{price:<id>}}
 ```
 
+**Release notes** are one page, a timeline, newest first, after docs.x.ai's. They record what changed. What JAC is and does lives in the rest of the docs, so a note never maps them. Each note is its own file in `GetStarted/ReleaseNotes/notes/`, named as its title is: the version for a release (`v0.1.0.md`), the release's title in camelCase otherwise (`steerARun.md`):
+
+```
+# <D Month YYYY>: <What shipped>   its first line: the day it shipped, then its title
+<body>                             a paragraph or two, a list or a table; no headings
+```
+
+The page groups the notes by month and draws each one's date on a rail beside it. Notes of the same day keep their files' alphabetical order. A first line that isn't a date and a title, or a heading in a body, fails the build.
+
+There are two kinds of note:
+
+- **A release of the SDK,** titled with its version ("v0.2.0"). It says what the release is for and whether it breaks anything. A breaking change gets its before and after, in both languages. Then come its highlights, a line each, each one linking to the section of the docs that owns it ("See [Client tools](/docs/client-tools#answer-it)").
+- **A change to the hosted service,** which has no version: a new hosted tool, a price, a deprecation and its end-of-life date. It says what changed and what to do about it, then links to the docs.
+
+The rules for every note:
+
+- **One note per change a developer would act on.** A note never repeats the section it links to.
+- **Code only for what the docs don't show yet.** Once a page covers it, the note's code is cut back to its highlight line.
+- **Product facts come through snippets,** as on every page: `{{install}}`, `{{hosted-tools}}`, a `{{price:…}}`.
+- **Titles are the version bump or the release's title:** "v0.1.0" for a release of the SDK, a name for anything else ("Steer a run", "Fetch page"). Past tense isn't needed: the date says when.
+- **Notes are never edited after the fact,** except to fix a mistake, or to cut code back once the docs cover it. A later change gets a later note.
+
 **A reference page** is for looking things up:
 - **A language's reference** (Python reference) opens with the full import line. A `##` groups names as the SDK does ("Agents and runs", "Tools", "Hosted tools"). Each exported name gets a `###`, one line on what it is, "See [its page]", and a `Field | Type | Default` table.
 - **Errors** groups errors by when they happen ("Raised as you build", "Raised as a run starts", "Handed to the model"), each as an `Error | When` table.
@@ -141,6 +163,7 @@ Treat these as the standard. A new page of the same kind follows the closest one
 | Quickstart | Step 1: Install the SDK · Step 2: Set your provider's key · Step 3: Make your first request · What's next |
 | Providers | Pass a client · Swap providers · Where models run |
 | Pricing | What bills · How a call bills · See what a run cost |
+| Release notes | November 2026 (30 November: v0.1.0). A designed page: a timeline drawn from a file per note in notes/ |
 | Agents | Define an agent · Fields · Reasoning effort · Cap how many turns a run takes · Add context without breaking the cache · Tools the model sees but can't run |
 | Runs | Start a run · What a run takes · Messages (Images, audio and files; Video and other providers' parts; Links) · Read its events · Run ids |
 | Streaming events | Event kinds · A run, event by event · How a tool call streams · Send events to your app · Render each step (Thinking) · Client tools · The finished event (When the run ends) |
@@ -165,6 +188,8 @@ The paragraph under the title is the page's lead, and it's also:
 - the page's search description;
 - its line in `llms.txt`;
 - its meta description.
+
+Release notes are the one page without a lead: the title opens straight onto the timeline, so `llms.txt` lists the page by its title alone and its meta description is the site's.
 
 So it has to stand alone:
 

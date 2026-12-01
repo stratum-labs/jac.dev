@@ -9,7 +9,13 @@ export type DocsNavPage = { slug: string; action?: "apiKey" };
 export const docsNav: ReadonlyArray<{ group: string; pages: ReadonlyArray<DocsNavPage> }> = [
   {
     group: "Get started",
-    pages: [{ slug: "overview" }, { slug: "quickstart", action: "apiKey" }, { slug: "providers" }, { slug: "pricing", action: "apiKey" }],
+    pages: [
+      { slug: "overview" },
+      { slug: "quickstart", action: "apiKey" },
+      { slug: "providers" },
+      { slug: "pricing", action: "apiKey" },
+      { slug: "release-notes", action: "apiKey" },
+    ],
   },
   {
     group: "Agents",

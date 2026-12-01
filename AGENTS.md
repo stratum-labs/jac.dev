@@ -37,7 +37,7 @@ src/
     Pricing/ Cta/ Faq/
   docs/                The docs at /docs, mirroring the sidebar as marketing/ mirrors the home page. What a page says, and when something earns a group, page or section, follows DOCS.md. Docs.tsx is the three columns every page sits in: Sidebar/ (every page, by group), the page, OnThisPage/. To change a page, open its group, then its page:
     CmdK/              The ⌘K search in the docs' header: Results/ (the list) and Preview/ (the pane beside it), the Footer, searchIndex/ (every section, built from the Markdown and served at /docs/search.json, then loaded and searched in the browser) and match/ (marking the words that matched)
-    GetStarted/        Overview/ (the docs' home: Hero/, HostedTools/, Explore/), Quickstart/, Providers/, Pricing/
+    GetStarted/        Overview/ (the docs' home: Hero/, HostedTools/, Explore/), Quickstart/, Providers/, Pricing/, ReleaseNotes/ (what shipped, as a timeline: notes/ holds a file per note, releaseNotesSnippet.ts writes them into the page's Markdown by month, releaseTimeline.ts reads the months and dated entries back, ReleaseTimeline/ draws them)
     Agents/            Agents/ Runs/ StreamingEvents/ UiLabels/ UsageAndCost/ Transcripts/
     Tools/             Tools/ YourTools/ ClientTools/ WebSearch/ FetchPage/ WatchYoutube/
     Reference/         PythonReference/ Typescript/ Errors/ Faq/ ApiReference/

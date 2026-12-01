@@ -66,7 +66,7 @@ class DocsCatalog {
     const listed = DocsCatalog.listing(slug);
     if (!listed) return {};
     const { title, summary } = this.entry(listed.group, slug);
-    return { title, description: summary };
+    return summary ? { title, description: summary } : { title };
   }
 
   /**
@@ -81,7 +81,7 @@ class DocsCatalog {
 
   /** The docs for LLMs, per llmstxt.org: what JAC is, then every page, linked to its Markdown, under its group. */
   llmsTxt(): string {
-    const groups = this.groups().map(({ group, pages }) => [`## ${group}`, ...pages.map((page) => `- [${page.title}](${page.href}.md): ${page.summary}`)].join("\n"));
+    const groups = this.groups().map(({ group, pages }) => [`## ${group}`, ...pages.map((page) => `- [${page.title}](${page.href}.md)${page.summary ? `: ${page.summary}` : ""}`)].join("\n"));
     return `${[`# ${product.name}`, `> ${product.description}`, ...groups, "Every page at once: [/llms-full.txt](/llms-full.txt)"].join("\n\n")}\n`;
   }
 

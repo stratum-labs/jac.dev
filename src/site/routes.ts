@@ -7,7 +7,7 @@ export const routes = {
   docs: "/docs",
   quickstartDocs: "/docs/quickstart",
   apiReference: "/docs/api-reference",
-  changelog: "/changelog",
+  releaseNotes: "/docs/release-notes",
   login: "/login",
   signup: "/signup",
   dashboard: "/dashboard",

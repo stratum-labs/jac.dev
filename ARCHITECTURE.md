@@ -120,12 +120,18 @@ The reader's language lives in the docs layout (`CodeGroup/codeLanguage/CodeLang
 
 `Docs.tsx` is the three columns every page sits in, after docs.x.ai's: `Sidebar/` (every page by group), the reading column, and `OnThisPage/`, the page's `##` and `###` headings.
 
-The overview (`/docs`) is the one designed page:
+The overview (`/docs`) is one of two designed pages, with the release notes (below):
 - a hero whose tabs switch its code between an agent (the first request), its events and its tools;
 - the hosted tools' cards;
 - every page by group, read from `docsCatalog.groups()`, so a new page appears there by itself.
 
 Its code rises out of warm panels, as the home page's quick start does (`GetStarted/Overview/Hero/RisingCodePanel/`). Its Markdown, `overview.md`, carries the same substance for "View as Markdown" and LLMs.
+
+### Release notes
+
+`/docs/release-notes` is the docs' changelog, the last page in Get started, after docs.x.ai's: the docs' header and actions over a timeline, each month a heading and each entry dated on a rail at the left, a dot on the line beside the date. The date and its dot stick under the header while their entry scrolls by, and let go as it ends. Its months and entries are listed under "On this page". It's a docs page like any other, so it's in the sidebar, ⌘K, `/docs/release-notes.md` and `llms.txt` with nothing of its own. The overview's Resources and the footer link to it as well (`routes.releaseNotes`).
+
+Each note is a file of its own in `ReleaseNotes/notes/`, named as its title is (`v0.1.0.md`, `steerARun.md`), its first line its date and title: `# 30 November 2026: v0.1.0`. The page's own `releaseNotes.md` holds only its title, then `{{release-notes}}`: `releaseNotesSnippet.ts` reads every note, newest first, and writes them out as plain Markdown, `## November 2026` for a month and `### 30 November: v0.1.0` for an entry, so search, the `.md` and llms-full.txt read the page whole. A note may hold snippets of its own (`{{install}}`): `expandSnippets` fills a snippet's in turn. `releaseTimeline.ts` reads the months and the entries' dates from those headings and fails the build on one that breaks the pattern, and `ReleaseNotes.tsx` draws the page with the docs' `PageHeader` and `MarkdownBody`, as `MarkdownPage` would, with the timeline in place of the plain body. What goes in an entry is in DOCS.md.
 
 ### Search: ⌘K
 

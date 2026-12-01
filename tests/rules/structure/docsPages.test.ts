@@ -21,9 +21,12 @@ test("every docs page lives in its own folder, under its group's, as the sidebar
   expect(offenders).toEqual([]);
 });
 
-test("every Markdown file in the docs is a page the sidebar lists", () => {
+/** The release notes, a file each, which the Release notes page reads into its own Markdown. */
+const RELEASE_NOTES = "src/docs/GetStarted/ReleaseNotes/notes/";
+
+test("every Markdown file in the docs is a page the sidebar lists, or a release note", () => {
   const listed = new Set(pages.map(({ file }) => file));
-  const stray = [...new Glob("src/docs/**/*.md").scanSync(ROOT)].filter((path) => !listed.has(path));
+  const stray = [...new Glob("src/docs/**/*.md").scanSync(ROOT)].filter((path) => !listed.has(path) && !(path.startsWith(RELEASE_NOTES) && !path.slice(RELEASE_NOTES.length).includes("/")));
   expect(stray).toEqual([]);
 });
 
