@@ -89,6 +89,6 @@ A tool that raises doesn't end the run. The model gets `Error: tool '<name>' fai
 ## What's next
 
 - [Your tools](/docs/your-tools): write a tool that runs in your code.
-- [Client tools](/docs/client-tools): run a tool in your client app while the run waits.
+- [Client tools](/docs/client-tools): execute tools in your app from an agent anywhere, through the client tool bridge.
 - [Web search](/docs/web-search), [Fetch page](/docs/fetch-page) and [Watch YouTube](/docs/watch-youtube): each hosted tool's options and output.
 - [Streaming events](/docs/streaming-events): every event a run yields, and how to render each one.

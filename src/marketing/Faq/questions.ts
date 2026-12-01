@@ -24,9 +24,9 @@ export const questions: ReadonlyArray<Question> = [
       "Anything you can reach through a client that implements chat.completions.create: OpenAI, OpenRouter, Together, Groq, vLLM, Ollama, and more. JAC never loads a model key for you; you pass the client.",
   },
   {
-    question: "What is a client tool?",
+    question: "What is the client tool bridge?",
     answer:
-      "A tool your app runs instead of the server. The run yields a client_tool event and waits; your app does the work and sends the result back to the run, which carries on. The default timeout is 240 seconds.",
+      "It lets your agent execute tools in your app, even when the agent runs in the cloud. The run yields a client_tool event and waits; your app does the work and sends the result back, and the run carries on. The default timeout is 240 seconds.",
   },
   {
     question: "What counts as a billable request?",

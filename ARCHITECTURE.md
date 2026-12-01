@@ -177,7 +177,7 @@ A 2×2 grid of `FeatureCard`s under a large centred heading. Each card's visual 
 | Card | Visual | Lives in |
 | --- | --- | --- |
 | Every step, ready to render | Your app's chat: the agent's steps stream in, then a cursor opens a step's `RunEvent` | `Features/events/ResearchChatViz.tsx` |
-| Hosted agents, local execution | A cloud console's logs as the call goes out and back, beside an editor where the agent's caret makes the edit | `Features/bridge/ToolBridgeViz.tsx` |
+| Execute tools locally, from anywhere | A cloud console's logs as the call goes out and back, beside an editor where the agent's caret makes the edit | `Features/bridge/ToolBridgeViz.tsx` |
 | The tools every agent needs | JAC's console: a run's hosted tool calls, billed to one key, a cursor opening each one's result | `Features/hostedTools/ToolCallsConsole.tsx` |
 | Tokens and cost on every run | Your admin's usage page: spend by model, the run landing, a cursor opening its log | `Features/usage/UsageAdminViz.tsx` |
 

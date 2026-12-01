@@ -56,7 +56,7 @@ export const pricing = {
     includes: [
       "Agents, tools, and streamed events",
       "Any OpenAI-compatible provider",
-      "Server and client tools",
+      "Your tools, and the client tool bridge",
       "Sessions that stay yours",
     ],
   },

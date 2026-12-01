@@ -5,7 +5,7 @@ export const featureCopy = {
   title: "Everything you want from an agent",
   /** A heading that makes the section's claim, for trying in its place. */
   claim: "See every step, run tools anywhere, know the cost",
-  lead: "Stream every step to your UI, run tools in any app you connect, call hosted tools with one key, and know what every run cost.",
+  lead: "Stream every step to your UI, execute tools locally from anywhere, call hosted tools with one key, and know what every run cost.",
   cards: [
     {
       id: "events",
@@ -16,8 +16,8 @@ export const featureCopy = {
     {
       id: "bridge",
       anchor: anchors.clientTools,
-      title: "Hosted agents, local execution",
-      lead: "Run a durable agent on your own server and its tools in a local-first app, like a code editor. With the optional client tool bridge, the agent picks a tool, your app runs it, and the agent waits for the result before its next step, out of the box.",
+      title: "Execute tools locally, from anywhere",
+      lead: "Build agents that can execute tools locally from anywhere. If your agent runs in the cloud and its tools live in your app, like an edit in a code editor, the client tool bridge waits while your app does the work, then hands the result back to the agent.",
     },
     {
       id: "hosted",

@@ -1,6 +1,6 @@
 # Client tools
 
-A client tool runs in your app, not on your server: the agent calls it, the run waits, your app does the work and sends back the result. Use it for what only the user's machine can do, like editing a file open in their editor.
+The client tool bridge lets an agent execute tools in your app, even when the agent runs in the cloud: the run waits while your app does the work. Use it for what only the user's machine can do.
 
 ## How a call runs
 

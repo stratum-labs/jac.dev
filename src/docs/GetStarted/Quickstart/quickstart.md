@@ -34,7 +34,7 @@ A run takes the agent, any `chat.completions` client, and the messages so far, e
 
 - [Tools](/docs/tools): give the agent tools, from hosted web search to your own code.
 - [Your tools](/docs/your-tools): give the agent tools that run in your code, like a look-up in your database.
-- [Client tools](/docs/client-tools): run a tool in your client app, like an edit in an editor, while the run waits.
+- [Client tools](/docs/client-tools): execute tools in your app from an agent anywhere, through the client tool bridge.
 - [Streaming events](/docs/streaming-events): every event a run yields, and how to render each one.
 - [Providers](/docs/providers): swap the provider your agent runs on.
 - [Usage and cost](/docs/usage-and-cost): what every run spent, and billing your customers for it.
