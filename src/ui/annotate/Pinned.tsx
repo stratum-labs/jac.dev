@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import * as stylex from "@stylexjs/stylex";
 
 import { sharePercent } from "@/ui/annotate/sharePercent";
@@ -10,12 +10,14 @@ type PinnedProps = {
   /** Which part of `children` sits on the point. */
   align?: keyof typeof alignStyles;
   children: ReactNode;
+  /** The placed box, for measuring what was placed. */
+  ref?: Ref<HTMLDivElement>;
   xstyle?: stylex.StyleXStyles;
 };
 
 /** Places `children` at a point in the positioned box it is laid over, by shares of it. */
-export function Pinned({ x, y, align = "center", children, xstyle }: PinnedProps) {
-  return <div {...stylex.props(styles.root, styles.at(sharePercent(x), sharePercent(y)), alignStyles[align], xstyle)}>{children}</div>;
+export function Pinned({ x, y, align = "center", children, ref, xstyle }: PinnedProps) {
+  return <div ref={ref} {...stylex.props(styles.root, styles.at(sharePercent(x), sharePercent(y)), alignStyles[align], xstyle)}>{children}</div>;
 }
 
 const styles = stylex.create({

@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useReducedMotion } from "motion/react";
 
-import { DeskScene } from "@/marketing/Models/ProviderStage/desk/DeskScene";
+import { type OverheadLayout, OverheadScene } from "@/marketing/Models/ProviderStage/overhead/OverheadScene";
 import type { ProviderScene, SceneKit } from "@/marketing/Models/ProviderStage/providerScene";
 import { SceneTag } from "@/marketing/Models/ProviderStage/SceneTag";
 import { useNamedModel } from "@/marketing/Models/useNamedModel";
@@ -64,21 +65,42 @@ function useDeskLabels(scene: ProviderScene | undefined, track: StageTrack | und
   return {
     pointed: pointed && track?.pieces[pointed.piece] ? { tag: pointed, piece: track.pieces[pointed.piece] } : undefined,
     pinned: pinned && track?.pieces[pinned.piece] ? { tag: pinned, piece: track.pieces[pinned.piece] } : undefined,
+    pieces: track?.pieces ?? [],
   };
 }
+
+/**
+ * The desk seen from above, built once the stickers are drawn and kept as the
+ * copy moves, its stickers sliding aside: built anew only for another frame
+ * shape, which needs another camera, or when motion is reduced, since a stage
+ * held still can't show them slide.
+ */
+function useOverheadScene(kit: SceneKit | undefined, layout: OverheadLayout): OverheadScene | undefined {
+  const reduced = Boolean(useReducedMotion());
+  const [builtFor, setBuiltFor] = useState(layout);
+  if (layout !== builtFor && (layout.aspect !== builtFor.aspect || reduced)) setBuiltFor(layout);
+  const scene = useMemo(() => kit && new OverheadScene(kit, builtFor), [kit, builtFor]);
+  useEffect(() => scene?.relayout(layout), [scene, layout]);
+  return scene;
+}
+
+type ProviderStageProps = {
+  /** The frame's shape and where the copy lies over it, as the page lays it out. */
+  layout: OverheadLayout;
+};
 
 /**
  * The providers' stickers on a desk, drawn once the marks are: the marks
  * drawn and cut to shape, then the desk built from them, told what the
  * pointer is over, and labelled as it says.
  */
-export function ProviderStage() {
+export function ProviderStage({ layout }: ProviderStageProps) {
   const { kit, onReady } = useStickerKit();
-  const scene = useMemo(() => kit && new DeskScene(kit), [kit]);
+  const scene: ProviderScene | undefined = useOverheadScene(kit, layout);
   // The desk is the page in either scheme: no lit pool on a dark page, so nothing marks where the desk ends.
   const floor = useMemo(() => scene && ({ ...scene.floor, dark: "unseen" } as const), [scene]);
   const [track, keepTrack] = useStageTrack();
-  const { pointed, pinned } = useDeskLabels(scene, track);
+  const { pointed, pinned, pieces } = useDeskLabels(scene, track);
   const onTrack = (next: StageTrack) => {
     keepTrack(next);
     scene?.hover(scene.modelOf(next.hovered));
@@ -107,8 +129,8 @@ export function ProviderStage() {
         >
           {/* Always a layer, even empty: the stage keeps one canvas whether or not a label shows. */}
           <>
-            {pinned && <SceneTag tag={pinned.tag} piece={pinned.piece} />}
-            {pointed && <SceneTag tag={pointed.tag} piece={pointed.piece} />}
+            {pinned && <SceneTag tag={pinned.tag} piece={pinned.piece} pieces={pieces} />}
+            {pointed && <SceneTag tag={pointed.tag} piece={pointed.piece} pieces={pieces} />}
           </>
         </SolidStage>
       )}
