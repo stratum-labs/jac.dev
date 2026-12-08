@@ -10,7 +10,7 @@ import { quickstartCopy } from "@/marketing/Quickstart/quickstartCopy";
 
 /** The home page's section headings, top to bottom. */
 const headings = [
-  /Build AI agents\s*in minutes/,
+  /Build AI Agents/,
   quickstartCopy.title,
   modelsCopy.title,
   featureCopy.title,

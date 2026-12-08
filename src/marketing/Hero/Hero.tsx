@@ -17,16 +17,18 @@ export function Hero() {
   return (
     <FigureSection figure={<AgentsFigure />}>
       <Stack gap="xl" align="start">
-        <Heading level={1} size="display" maxWidth="12ch" pointer="auto">
-          {before}
-          <Text as="span" tone="accent">
-            {accent}
+        <Stack gap="lg" align="start">
+          <Heading level={1} size="hero" maxWidth="12ch" pointer="auto">
+            {before}
+            <Text as="span" tone="accent">
+              {accent}
+            </Text>
+            {after}
+          </Heading>
+          <Text size="lg" tone="muted" maxWidth="44ch" pointer="auto">
+            {heroCopy.lead}
           </Text>
-          {after}
-        </Heading>
-        <Text size="lg" tone="muted" maxWidth="44ch" pointer="auto">
-          {heroCopy.lead}
-        </Text>
+        </Stack>
         <HeroActions />
       </Stack>
     </FigureSection>

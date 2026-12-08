@@ -15,6 +15,8 @@ export const fontSize = stylex.defineVars({
   xl: "clamp(1.375rem, 1.2rem + 0.75vw, 1.75rem)",
   xxl: "clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem)",
   display: "clamp(2.5rem, 1.8rem + 3vw, 4rem)",
+  /** The page's own headline, a step above display. */
+  hero: "clamp(2.75rem, 1.95rem + 3.4vw, 4.5rem)",
 });
 
 /** Font weights, regular to bold. */

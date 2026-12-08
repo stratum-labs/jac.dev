@@ -34,6 +34,11 @@ const styles = stylex.create({
 });
 
 const sizeStyles = stylex.create({
+  hero: {
+    fontSize: fontSize.hero,
+    lineHeight: lineHeight.tight,
+    letterSpacing: letterSpacing.tight,
+  },
   display: {
     fontSize: fontSize.display,
     lineHeight: lineHeight.tight,
