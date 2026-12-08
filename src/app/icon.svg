@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- Static copy of the jack mark in src/site/mark/jack-geometry.ts. -->
+  <!-- Static copy of the jack mark in src/site/Logo/mark/jackGeometry.ts. Its fallbacks for browsers that skip SVG icons, favicon.ico and apple-icon.png, are rendered from this file. -->
   <style>
     .ink { fill: #302f2b; stroke: #302f2b; }
     @media (prefers-color-scheme: dark) { .ink { fill: #f2f1ee; stroke: #f2f1ee; } }
