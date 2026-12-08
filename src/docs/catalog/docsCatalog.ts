@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { docsHref } from "@/docs/catalog/docsHref";
 import { type DocsNavPage, docsNav } from "@/docs/catalog/docsNav";
 import { docsPageFile } from "@/docs/catalog/docsPageFile";
-import { parseDocsMarkdown } from "@/docs/md/parseDocsMarkdown";
+import { type DocsDocument, parseDocsMarkdown } from "@/docs/md/parseDocsMarkdown";
 import { expandSnippets } from "@/docs/md/snippets/expandSnippets";
 import { product } from "@/site/product";
 
@@ -30,13 +30,20 @@ export type DocsSource = {
 /** Where the docs' page folders are. */
 const DOCS = join(process.cwd(), "src/docs");
 
+/** Whether every page is read afresh each time it's asked for, so an edit shows while the dev server runs. */
+const READ_FRESH = process.env.NODE_ENV === "development";
+
 /**
  * Every docs page, read from its Markdown in its folder, in the order the
  * sidebar lists them: what each page is called, where its source is, and the
- * docs as a whole for search engines and LLMs. It reads the files each time
- * it's asked, so a page edited while the dev server runs shows at once.
+ * docs as a whole for search engines and LLMs. A build reads and parses each
+ * page once; the dev server reads the files each time it's asked, so a page
+ * edited while it runs shows at once.
  */
 class DocsCatalog {
+  private readonly sources = new Map<string, DocsSource | undefined>();
+  private readonly documents = new Map<string, DocsDocument | undefined>();
+
   /** Every page in sidebar order, with the title and summary its Markdown opens with. */
   pages(): DocsIndexEntry[] {
     return this.groups().flatMap(({ pages }) => pages);
@@ -52,10 +59,18 @@ class DocsCatalog {
    * @param slug The page's slug: "your-tools".
    */
   source(slug: string): DocsSource | undefined {
-    const listed = DocsCatalog.listing(slug);
-    if (!listed) return undefined;
-    const markdown = expandSnippets(readFileSync(join(DOCS, docsPageFile(listed.group, slug)), "utf8"));
-    return { slug, group: listed.group, action: listed.page.action, markdown, published: `#### ${listed.group}\n\n${markdown}` };
+    return DocsCatalog.remember(this.sources, slug, () => DocsCatalog.read(slug));
+  }
+
+  /**
+   * A page parsed into its title, lead, blocks and headings; `undefined` when the sidebar lists no such page.
+   * @param slug The page's slug: "your-tools".
+   */
+  document(slug: string): DocsDocument | undefined {
+    return DocsCatalog.remember(this.documents, slug, () => {
+      const source = this.source(slug);
+      return source && parseDocsMarkdown(source.markdown);
+    });
   }
 
   /**
@@ -94,10 +109,24 @@ class DocsCatalog {
 
   /** A listed page's entry: its title and summary read from its Markdown. */
   private entry(group: string, slug: string): DocsIndexEntry {
-    const source = this.source(slug);
-    if (!source) throw new Error(`The docs' nav lists "${slug}", which has no page.`);
-    const { title, summary } = parseDocsMarkdown(source.markdown);
-    return { slug, group, title, summary, href: docsHref(slug) };
+    const document = this.document(slug);
+    if (!document) throw new Error(`The docs' nav lists "${slug}", which has no page.`);
+    return { slug, group, title: document.title, summary: document.summary, href: docsHref(slug) };
+  }
+
+  /** A listed page read from its file, its snippets filled in. */
+  private static read(slug: string): DocsSource | undefined {
+    const listed = DocsCatalog.listing(slug);
+    if (!listed) return undefined;
+    const markdown = expandSnippets(readFileSync(join(DOCS, docsPageFile(listed.group, slug)), "utf8"));
+    return { slug, group: listed.group, action: listed.page.action, markdown, published: `#### ${listed.group}\n\n${markdown}` };
+  }
+
+  /** What `read` gives for `slug`, kept in `memo` after the first time unless pages are read afresh. */
+  private static remember<Value>(memo: Map<string, Value>, slug: string, read: () => Value): Value {
+    if (READ_FRESH) return read();
+    if (!memo.has(slug)) memo.set(slug, read());
+    return memo.get(slug) as Value;
   }
 
   /** Where the sidebar lists a slug: its group and its nav entry, or `undefined` if it lists no such page. */

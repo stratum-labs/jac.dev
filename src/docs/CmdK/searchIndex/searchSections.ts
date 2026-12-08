@@ -3,7 +3,7 @@ import "server-only";
 import type { Token } from "marked";
 
 import { docsCatalog, type DocsIndexEntry } from "@/docs/catalog/docsCatalog";
-import { type DocsBlock, parseDocsMarkdown } from "@/docs/md/parseDocsMarkdown";
+import type { DocsBlock } from "@/docs/md/parseDocsMarkdown";
 
 /** A run of a section's text: plain words, or code as written. */
 export type SearchRun = { text: string; code?: true };
@@ -25,9 +25,9 @@ export function searchSections(): SearchSection[] {
 
 /** A page's opening, its lead, then a section per heading holding the blocks under it. */
 function pageSections(entry: DocsIndexEntry): SearchSection[] {
-  const source = docsCatalog.source(entry.slug);
-  if (!source) return [];
-  const { lead, blocks } = parseDocsMarkdown(source.markdown);
+  const document = docsCatalog.document(entry.slug);
+  if (!document) return [];
+  const { lead, blocks } = document;
   const sections = [emptySection(entry)];
   if (lead.length) sections[0].blocks.push({ kind: "paragraph", runs: inlineRuns(lead) });
   for (const block of blocks) {

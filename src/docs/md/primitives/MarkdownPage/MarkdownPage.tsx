@@ -1,5 +1,4 @@
 import { docsCatalog } from "@/docs/catalog/docsCatalog";
-import { parseDocsMarkdown } from "@/docs/md/parseDocsMarkdown";
 import { Article } from "@/docs/md/primitives/MarkdownPage/Article/Article";
 import { Docs } from "@/docs/Docs";
 
@@ -10,8 +9,8 @@ import { Docs } from "@/docs/Docs";
  */
 export function MarkdownPage({ slug }: { slug: string }) {
   const source = docsCatalog.source(slug);
-  if (!source) throw new Error(`No docs page is listed as "${slug}".`);
-  const document = parseDocsMarkdown(source.markdown);
+  const document = docsCatalog.document(slug);
+  if (!source || !document) throw new Error(`No docs page is listed as "${slug}".`);
   return (
     <Docs active={slug} toc={document.toc}>
       <Article source={source} document={document} />

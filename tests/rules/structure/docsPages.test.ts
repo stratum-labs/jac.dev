@@ -4,6 +4,7 @@ import { Glob } from "bun";
 
 import { docsNav } from "@/docs/catalog/docsNav";
 import { docsPageFile } from "@/docs/catalog/docsPageFile";
+import { parseDocsMarkdown } from "@/docs/md/parseDocsMarkdown";
 
 import { sourceFiles } from "../sourceFiles";
 
@@ -34,4 +35,9 @@ test("the route to /docs/<slug> knows every page but the overview, by its own co
   const registry = sourceFiles.find(({ path }) => path === "src/docs/catalog/docsPages.ts")!.text;
   const offenders = pages.filter(({ slug }) => slug !== "overview" && !registry.includes(`"${slug}":`)).map(({ slug }) => slug);
   expect(offenders).toEqual([]);
+});
+
+test("headings with the same words get their own ids, so links and search land on one each", () => {
+  const { toc } = parseDocsMarkdown("# Page\n\n## Errors\n\n### Errors\n\n## Errors 2\n\n## Errors\n");
+  expect(toc.map(({ id }) => id)).toEqual(["errors", "errors-2", "errors-2-2", "errors-3"]);
 });

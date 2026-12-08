@@ -43,7 +43,7 @@ export function parseDocsMarkdown(markdown: string): DocsDocument {
   const [titleToken, leadToken, ...rest] = tokens;
   if (titleToken?.type !== "heading" || titleToken.depth !== 1) throw new Error("A docs page starts with its # title.");
   const lead = leadToken?.type === "paragraph" ? (leadToken as Tokens.Paragraph) : undefined;
-  const blocks = toBlocks(lead ? rest : tokens.slice(1));
+  const blocks = withUniqueIds(toBlocks(lead ? rest : tokens.slice(1)));
   return {
     title: titleToken.text,
     lead: lead?.tokens ?? [],
@@ -51,6 +51,25 @@ export function parseDocsMarkdown(markdown: string): DocsDocument {
     blocks,
     toc: blocks.flatMap((block) => (block.kind === "heading" ? [{ id: block.id, text: block.text, depth: block.depth }] : [])),
   };
+}
+
+/** The blocks, each heading whose words repeat an earlier one's given the next free id (`errors`, `errors-2`), so every link on the page lands on one heading. */
+function withUniqueIds(blocks: DocsBlock[]): DocsBlock[] {
+  const taken = new Set<string>();
+  return blocks.map((block) => {
+    if (block.kind !== "heading") return block;
+    const id = freeId(block.id, taken);
+    taken.add(id);
+    return { ...block, id };
+  });
+}
+
+/** `id` if no heading has it yet, else it with the lowest suffix from 2 that none has. */
+function freeId(id: string, taken: ReadonlySet<string>): string {
+  if (!taken.has(id)) return id;
+  let suffix = 2;
+  while (taken.has(`${id}-${suffix}`)) suffix += 1;
+  return `${id}-${suffix}`;
 }
 
 /** Turns Markdown's block tokens into the docs' blocks, folding each run of code blocks into one group. */
