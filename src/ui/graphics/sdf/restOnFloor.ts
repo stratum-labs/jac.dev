@@ -1,6 +1,9 @@
 import type { Mat3 } from "@/ui/graphics/mat3/Mat3";
+import { axisAngle } from "@/ui/graphics/quaternion/axisAngle";
+import { toMat3 } from "@/ui/graphics/quaternion/toMat3";
 import { cross } from "@/ui/graphics/vector/cross";
 import { dot } from "@/ui/graphics/vector/dot";
+import { magnitude } from "@/ui/graphics/vector/magnitude";
 import { normalize } from "@/ui/graphics/vector/normalize";
 import { scale } from "@/ui/graphics/vector/scale";
 import { subtract } from "@/ui/graphics/vector/subtract";
@@ -27,19 +30,9 @@ export function restOnFloor(feet: readonly [Foot, Foot, Foot]): { rotation: Mat3
   }
   const lift = -dot(contacts[0], up);
 
-  // The rotation taking "up" to +y, about the axis square to both (Rodrigues).
+  // The turn taking "up" to +y, about the axis square to both; any axis on the floor will do when "up" is already vertical.
   const axis = cross(up, [0, 1, 0]);
-  const sin = Math.hypot(axis[0], axis[1], axis[2]);
-  const cos = up[1];
-  if (sin < 1e-9) return { rotation: [1, 0, 0, 0, cos, 0, 0, 0, cos], lift };
-  const [x, y, z] = [axis[0] / sin, axis[1] / sin, axis[2] / sin];
-  const oneMinusCos = 1 - cos;
-  return {
-    rotation: [
-      oneMinusCos * x * x + cos, oneMinusCos * x * y - sin * z, oneMinusCos * x * z + sin * y,
-      oneMinusCos * x * y + sin * z, oneMinusCos * y * y + cos, oneMinusCos * y * z - sin * x,
-      oneMinusCos * x * z - sin * y, oneMinusCos * y * z + sin * x, oneMinusCos * z * z + cos,
-    ],
-    lift,
-  };
+  const sin = magnitude(axis);
+  const turnAxis: Vec3 = sin < 1e-9 ? [1, 0, 0] : scale(axis, 1 / sin);
+  return { rotation: toMat3(axisAngle(turnAxis, Math.atan2(sin, up[1]))), lift };
 }

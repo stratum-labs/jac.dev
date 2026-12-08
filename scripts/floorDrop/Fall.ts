@@ -1,4 +1,4 @@
-import { floorSceneBallRoll } from "@/site/floorScene/floorSceneBallRoll";
+import { distanceLeftToRoll } from "@/site/floorScene/ball/distanceLeftToRoll";
 import { floorSceneLayout } from "@/site/floorScene/floorSceneLayout";
 
 import { bakeConfig } from "./bakeConfig";
@@ -54,12 +54,9 @@ export class Fall {
 
   /** Whether it comes near the ball rolling in, which sets off as the scene opens, at `opens`, and slows steadily to rest. */
   touchesRollingBall(opens: number): boolean {
-    const { from, duration } = floorSceneBallRoll;
     const { ball, floor } = floorSceneLayout;
-    const distance = from - ball.x;
     for (let time = opens; time <= this.restsAt; time += 1 / bakeConfig.rate) {
-      const rolledFor = Math.min(time - opens, duration);
-      const x = from - (2 * distance * rolledFor) / duration + (distance * rolledFor * rolledFor) / (duration * duration);
+      const x = ball.x + distanceLeftToRoll(time - opens);
       const rolling = { centre: [x, floor + ball.radius, ball.z] as const, radius: ball.radius };
       if (jackSpheres(this.poseAt(time)).some((sphere) => spheresTouch(sphere, rolling))) return true;
     }

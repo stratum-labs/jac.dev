@@ -1,4 +1,5 @@
 import { BallFlight } from "@/site/floorScene/ball/BallFlight";
+import { distanceLeftToRoll } from "@/site/floorScene/ball/distanceLeftToRoll";
 import { ballPiece } from "@/site/floorScene/ball/ballPiece";
 import { flatBall } from "@/site/floorScene/ball/flatBall";
 import { floorSceneBallRoll } from "@/site/floorScene/floorSceneBallRoll";
@@ -31,26 +32,16 @@ export function rollingBall(deflating: boolean): StagePiece {
   return {
     ...ballPiece(deflating),
     pose: (time): Pose => {
-      const left = rollLeft(time);
+      const left = distanceLeftToRoll(time);
       // Rolling toward -x turns it about z by the distance over its radius, ending as it rests.
       return { position: [REST_X + left, FLOOR + BALL, REST_Z], quaternion: multiply(axisAngle([0, 0, 1], -left / BALL), rest) };
     },
     morph: deflating ? { shape: flatBall(flight.restTurn), amount: flatness } : undefined,
     shadow: (time) => ({
-      position: [REST_X + rollLeft(time), FLOOR, REST_Z],
+      position: [REST_X + distanceLeftToRoll(time), FLOOR, REST_Z],
       radius: BALL * 1.05 * (1 + (FLAT_SPREAD - 1) * flatness(time)),
       opacity: 0.36,
     }),
   };
 }
 
-/**
- * How far the ball still has to go `time` seconds in: it sets off as the
- * scene opens and slows at a steady rate under rolling resistance to stop at
- * rest, `floorSceneBallRoll.duration` seconds later.
- */
-function rollLeft(time: number): number {
-  const { from, duration } = floorSceneBallRoll;
-  const remaining = 1 - Math.min(Math.max(time, 0), duration) / duration;
-  return (from - REST_X) * remaining * remaining;
-}
