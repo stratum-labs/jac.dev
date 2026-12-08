@@ -1,0 +1,95 @@
+import { useLayoutEffect, useRef, useState } from "react";
+
+import type { SceneTag as Tag } from "@/marketing/Models/ProviderStage/providerScene";
+import { modelProviders } from "@/marketing/providers/modelProviders";
+import { Pinned } from "@/ui/annotate/Pinned";
+import { TickerTag } from "@/ui/annotate/TickerTag";
+import type { TrackedPiece } from "@/ui/graphics/SolidStage/stageTypes";
+import { type PieceBox, pieceBounds } from "@/ui/graphics/SolidStage/tracking/pieceBounds";
+
+/** Which corner of its sticker a tag hangs from: above it or below, along its left edge or its right. */
+type Hang = { side: "left" | "right"; end: "top" | "bottom" };
+
+/** A tag's size, as shares of the frame's width and height. */
+type TagSize = { width: number; height: number };
+
+/** Every corner a tag may hang from, the one it starts at first. */
+const HANGS: ReadonlyArray<Hang> = [
+  { side: "left", end: "top" },
+  { side: "right", end: "top" },
+  { side: "left", end: "bottom" },
+  { side: "right", end: "bottom" },
+];
+
+/** How tags choose where to hang. */
+const tagHang = {
+  /** How much worse a share of the tag past the frame's edge is than one over another sticker: it may be cut off, or lie over the copy. */
+  pastEdge: 4,
+  /** How much less of the tag, as a share of its own area, another corner must cover before the tag moves there, so it doesn't flicker as stickers slide. */
+  better: 0.3,
+} as const;
+
+/** The box a tag of `size` covers hung from `box` as `hang` says, as shares of the frame. */
+function tagBox(box: PieceBox, hang: Hang, { width, height }: TagSize): PieceBox {
+  const left = hang.side === "left" ? box.left : box.right - width;
+  const top = hang.end === "top" ? box.top - height : box.bottom;
+  return { left, right: left + width, top, bottom: top + height };
+}
+
+/** How much a tag hung so hides: its overlap with every other sticker, and what of it falls past the frame, weighted as `tagHang` says. */
+function hidden(tag: PieceBox, others: ReadonlyArray<PieceBox>): number {
+  const covered = others.reduce((sum, other) => sum + overlap(tag, other), 0);
+  const area = (tag.right - tag.left) * (tag.bottom - tag.top);
+  const past = area - overlap(tag, { left: 0, top: 0, right: 1, bottom: 1 });
+  return covered + past * tagHang.pastEdge;
+}
+
+/** The area two boxes share. */
+function overlap(first: PieceBox, second: PieceBox): number {
+  const across = Math.min(first.right, second.right) - Math.max(first.left, second.left);
+  const down = Math.min(first.bottom, second.bottom) - Math.max(first.top, second.top);
+  return Math.max(0, across) * Math.max(0, down);
+}
+
+/** Where a tag hung at `current` should hang now: the corner that hides least, if it hides enough less to be worth moving. */
+function nextHang(current: Hang, box: PieceBox, others: ReadonlyArray<PieceBox>, size: TagSize): Hang {
+  const hiding = (hang: Hang) => hidden(tagBox(box, hang, size), others);
+  const best = HANGS.reduce((winner, hang) => (hiding(hang) < hiding(winner) ? hang : winner));
+  return hiding(current) - hiding(best) > tagHang.better * size.width * size.height ? best : current;
+}
+
+/**
+ * The corner a tag hangs from, moved as the stickers do to whichever covers
+ * least of the others: measured from the placed tag and the box it is laid
+ * over, again whenever a sticker moves or the tag names another model.
+ */
+function useTagHang(tag: Tag, piece: TrackedPiece, pieces: ReadonlyArray<TrackedPiece>) {
+  const placed = useRef<HTMLDivElement>(null);
+  const [hang, setHang] = useState<Hang>(HANGS[0]);
+  useLayoutEffect(() => {
+    const element = placed.current;
+    const frame = element?.offsetParent;
+    if (!element || !(frame instanceof HTMLElement) || !frame.clientWidth || !frame.clientHeight) return;
+    const size = { width: element.offsetWidth / frame.clientWidth, height: element.offsetHeight / frame.clientHeight };
+    const others = pieces.filter((_, index) => index !== tag.piece).map(pieceBounds);
+    setHang((current) => nextHang(current, pieceBounds(piece), others, size));
+  }, [tag.piece, tag.model, piece, pieces]);
+  return { placed, hang };
+}
+
+/**
+ * The agent's tag hung from a corner of a sticker, naming its model and the
+ * provider it goes through: above its top left, unless another corner keeps
+ * it clear of more of the other stickers.
+ * @param pieces Every sticker on screen, the tagged one among them, for the tag to keep clear of.
+ */
+export function SceneTag({ tag, piece, pieces }: { tag: Tag; piece: TrackedPiece; pieces: ReadonlyArray<TrackedPiece> }) {
+  const box = pieceBounds(piece);
+  const { placed, hang } = useTagHang(tag, piece, pieces);
+  const provider = modelProviders[tag.model];
+  return (
+    <Pinned ref={placed} x={box[hang.side]} y={box[hang.end]} align={`${hang.end === "top" ? "bottom" : "top"}-${hang.side}`}>
+      {provider ? <TickerTag label={provider.name} detail={`via ${provider.via}`} caps={false} /> : <TickerTag label="agent" />}
+    </Pinned>
+  );
+}

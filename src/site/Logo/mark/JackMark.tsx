@@ -1,0 +1,35 @@
+import * as stylex from "@stylexjs/stylex";
+
+import { styles } from "@/site/Logo/mark/JackMark.styles";
+import { jackGeometry } from "@/site/Logo/mark/jackGeometry";
+
+type JackMarkProps = {
+  /** Rendered height in px; the mark is square. */
+  height?: number;
+  xstyle?: stylex.StyleXStyles;
+};
+
+/** The JAC mark: a jack seen from above, in ink. */
+export function JackMark({ height = 20, xstyle }: JackMarkProps) {
+  return (
+    <svg viewBox="0 0 32 32" width={height} height={height} aria-hidden {...stylex.props(styles.mark, xstyle)}>
+      {jackGeometry.arms.map((arm) => (
+        <path key={arm} d={arm} strokeLinejoin="round" strokeWidth={0.8} {...stylex.props(styles.shape)} />
+      ))}
+      {jackGeometry.hub.map((lump) => (
+        <ellipse
+          key={`${lump.rx}-${lump.ry}`}
+          cx={lump.cx}
+          cy={lump.cy}
+          rx={lump.rx}
+          ry={lump.ry}
+          transform={`rotate(${lump.tilt} ${lump.cx} ${lump.cy})`}
+          {...stylex.props(styles.fill)}
+        />
+      ))}
+      {jackGeometry.balls.map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r={jackGeometry.ballRadius} {...stylex.props(styles.fill)} />
+      ))}
+    </svg>
+  );
+}
