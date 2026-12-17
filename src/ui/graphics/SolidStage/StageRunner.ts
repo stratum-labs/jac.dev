@@ -27,6 +27,9 @@ export type StageRunnerOptions = {
   onPick?: (piece: number) => void;
 };
 
+/** The most motion one frame plays, in milliseconds: three frames at 60 a second. */
+const LONGEST_FRAME_MS = 50;
+
 /**
  * Runs one stage on a canvas, from first sight to unmount. It builds the stage
  * once the canvas comes within a screen of the viewport, so a stage far down
@@ -38,8 +41,10 @@ export type StageRunnerOptions = {
 export class StageRunner {
   private stage: Stage | undefined;
   private frame = 0;
-  /** When the loop first ran: poses count from there, so motion that plays once starts where it should. */
-  private startedAt = 0;
+  /** Milliseconds of motion played: poses count from the loop's first frame, so motion that plays once starts where it should. */
+  private played = 0;
+  /** When the loop last drew, if it is running. */
+  private lastFrameAt: number | undefined;
   private shown = false;
   private disposed = false;
   private readonly scheme = window.matchMedia("(prefers-color-scheme: dark)");
@@ -87,7 +92,7 @@ export class StageRunner {
     const [{ Stage }, meshed] = await Promise.all([import("@/ui/graphics/SolidStage/Stage"), this.mesh(pieces, resolution, label)]);
     if (this.disposed || !meshed) return;
     const { view, bodyFinish, floor, bleed, reduced, onTrack, pulses, onPick } = this.options;
-    this.stage = new Stage(this.canvas, meshed, view, this.readColors(), {
+    const stage = new Stage(this.canvas, meshed, view, this.readColors(), {
       bodyFinish,
       floor,
       bleed,
@@ -99,6 +104,10 @@ export class StageRunner {
       instant: reduced,
       onPick,
     });
+    // Kept only once compiled: three.js still polls the programs until then, so one disposed sooner is freed here.
+    await stage.compile();
+    if (this.disposed) return stage.dispose();
+    this.stage = stage;
     // Draw the opening frame at once, before it scrolls into view, so it is ready when it does.
     if (reduced) this.drawStill();
     else {
@@ -119,12 +128,15 @@ export class StageRunner {
 
   private animateWhile(onScreen: boolean) {
     cancelAnimationFrame(this.frame);
+    this.lastFrameAt = undefined;
     if (onScreen && !this.options.reduced) this.frame = requestAnimationFrame(this.loop);
   }
 
   private readonly loop = (now: number) => {
-    this.startedAt ||= now;
-    this.stage?.render((now - this.startedAt) / 1000);
+    // Each frame plays at most LONGEST_FRAME_MS, so a stalled frame slows the motion rather than skipping it, and time off screen plays none.
+    this.played += Math.min(now - (this.lastFrameAt ?? now), LONGEST_FRAME_MS);
+    this.lastFrameAt = now;
+    this.stage?.render(this.played / 1000);
     this.markShown();
     this.frame = requestAnimationFrame(this.loop);
   };
