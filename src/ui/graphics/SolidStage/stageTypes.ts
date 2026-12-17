@@ -60,8 +60,8 @@ export type StageView = { fov: number; position: Vec3; target: Vec3 };
 /** Which of the stage's two materials a piece is made of. */
 export type PieceTone = "body" | "accent";
 
-/** How a material takes the light: lacquered gloss, mirror-bright metal, aged cast iron, chipped paint, studio plastics, moulded rubber, anodised aluminium, or a display's cover glass. */
-export type Finish = "gloss" | "chrome" | "cast-iron" | "cast-iron-lit" | "chipped-paint" | "black-plastic-sage" | "smoked-plastic" | "sage-rubber" | "anodized" | "anodized-polished" | "display-glass";
+/** How a material takes the light: lacquered gloss, mirror-bright metal, aged cast iron, chipped paint, studio plastics, or moulded rubber. */
+export type Finish = "gloss" | "chrome" | "cast-iron" | "cast-iron-lit" | "chipped-paint" | "black-plastic-sage" | "smoked-plastic" | "sage-rubber";
 
 /** The body material's finish on a light page and on a dark one. */
 export type SchemeFinish = { light: Finish; dark: Finish };
