@@ -15,7 +15,7 @@ test("the hero's stage draws its first frame within budget, meshing without bloc
   expect(hero.shownAt).toBeLessThan(budgets.firstDraw);
   expect(hero.meshMs).toBeLessThan(budgets.mesh);
   await page.waitForTimeout(1500);
-  expect(Math.max(0, ...(await longTasks()))).toBeLessThan(budgets.longTask);
+  expect(Math.max(0, ...(await longTasks()).map((task) => task.duration))).toBeLessThan(budgets.longTask);
 });
 
 test("a stage below the fold costs nothing at load and draws as it is approached", async ({ page }) => {

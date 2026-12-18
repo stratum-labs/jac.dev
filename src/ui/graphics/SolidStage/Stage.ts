@@ -102,6 +102,15 @@ export class Stage {
     this.fit();
   }
 
+  /**
+   * Compiles every piece's shaders, in view or not, off the main thread where
+   * the browser can. Without it, each compiles on the frame its piece first
+   * comes into view, stalling the thread mid-motion. Resolves once all are ready.
+   */
+  async compile() {
+    await this.renderer.compileAsync(this.scene, this.camera);
+  }
+
   /** Draws one frame, `time` seconds in. */
   render(time: number) {
     this.drawnAt = time;

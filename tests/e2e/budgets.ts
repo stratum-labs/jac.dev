@@ -14,6 +14,15 @@ export const budgets = {
   /** Steady frame interval while a stage animates: median, and the slowest 5%. */
   frameMedian: 20,
   frameP95: 34,
+  /**
+   * The hero's opening, from its first draw through the drop. `lateCompiles`:
+   * shader programs it links after that first draw; each compiles on the frame
+   * its piece comes into view, stalling the drop, slowest on phones, so none.
+   * `phoneLargestGap`: the longest frame on a throttled phone over the first
+   * three seconds; measured 17 at 60 frames a second and 34 at 30, so this
+   * allows one dropped frame and stops at the most one frame plays (`StageRunner`).
+   */
+  heroEntry: { lateCompiles: 0, phoneLargestGap: 50 },
   /** The docs' ⌘K search: from the click to every page listed, the first time (the index already loaded while the page was idle); from a keystroke to its results; from a hover or an arrow key to that result's preview. */
   cmdK: { firstOpen: 50, results: 50, preview: 50 },
   /** How far a page may shift as it loads and scrolls, as the browser scores layout shift (CLS): the sum of every shift the reader didn't cause. None: every page measures 0 today. */
