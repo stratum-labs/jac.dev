@@ -24,6 +24,6 @@ const hub = [
 /**
  * The flat JAC mark's parts, in its 32 x 32 box: a jack seen from above. Four
  * arms end in balls; the two points face the viewer, so they read as a lumpy
- * hub. The favicon (app/icon.svg) is a static copy of this; change both together.
+ * hub.
  */
 export const jackGeometry = { balls, ballRadius, arms, hub };

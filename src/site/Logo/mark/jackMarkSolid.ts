@@ -73,11 +73,7 @@ const ends = (() => {
  * are fractions of one arm.
  */
 export const jackMarkSolid = {
-  /**
-   * The solid itself. Seen straight down its z axis, +y at the top, it is
-   * also the flat logo: `silhouette` cuts the logo's outline from it, so a
-   * flat logo and the 3D jack never disagree.
-   */
+  /** The solid itself, seen as the flat logo is straight down its z axis, +y at the top. */
   sdf: bounded(rotateZ(jack, TILT), 0, 0, 0, EXTENT) as Sdf,
   /** Half the side of a cube centred on the origin that holds the whole jack. */
   extent: EXTENT,

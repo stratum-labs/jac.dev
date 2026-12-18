@@ -161,28 +161,6 @@ export const finishes: Record<Finish, FinishSpec> = {
     rimStrength: 2,
   },
   /**
-   * Bead-blasted anodised aluminium, as a laptop's shell: a fine satin metal
-   * that takes its colour from the anodising. Mostly metal, whose reflections
-   * stay tinted its colour; the rest a matte colour that keeps it light, with
-   * its own (white) reflection turned well down and no clearcoat, so edges
-   * seen side on do not wash to white.
-   * Its colour is its own: JAC's sage (#5D8265) a shade lighter, since a satin
-   * metal has no glossy highlights to brighten it as the figures' sage has.
-   */
-  anodized: { params: { metalness: 0.7, roughness: 0.44, specularIntensity: 0.12, envMapIntensity: 1.1 }, color: [0.47, 0.62, 0.5] },
-  /**
-   * The same anodised aluminium polished smooth, as a logo is etched into a
-   * bead-blasted shell: told apart only by how it takes the light, reading a
-   * shade deeper than the satin round it, as polished metal does, and
-   * mirror-bright where it catches a highlight.
-   */
-  "anodized-polished": { params: { metalness: 0.9, roughness: 0.12, specularIntensity: 0.3, envMapIntensity: 1.3 }, color: [0.36, 0.5, 0.39] },
-  /**
-   * A display's cover glass round its picture: black, smooth, and only faintly
-   * reflective, so its border stays black at any angle.
-   */
-  "display-glass": { params: { roughness: 0.14, clearcoat: 0.25, clearcoatRoughness: 0.1, specularIntensity: 0.35, envMapIntensity: 0.3 } },
-  /**
    * A moulded rubber ball in JAC's sage: satin, with a soft velvety sheen at its
    * edges and a faint skin from the mould.
    */
