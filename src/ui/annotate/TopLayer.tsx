@@ -54,6 +54,7 @@ export function TopLayer({ over, children }: TopLayerProps) {
 }
 
 const styles = stylex.create({
-  root: { position: "absolute", zIndex: layer.annotation, pointerEvents: "none" },
+  // A size container, so a FollowingPin can place itself by shares of it in a transform.
+  root: { position: "absolute", zIndex: layer.annotation, pointerEvents: "none", containerType: "size" },
   at: (top: number, left: number, width: number, height: number) => ({ top, left, width, height }),
 });

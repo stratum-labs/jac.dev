@@ -9,7 +9,8 @@ import type { Sdf } from "@/ui/graphics/sdf/Sdf";
 import { StageCanvas } from "@/ui/graphics/SolidStage/StageCanvas";
 import { StageRunner } from "@/ui/graphics/SolidStage/StageRunner";
 import type { Vec3 } from "@/ui/graphics/vector/Vec3";
-import type { ContactShadow, DragTurn, Morph, PiecePrint, PiecePull, PieceTone, Pose, SchemeFinish, StageBleed, StageFloor, StageTrack, StagePulse, SrgbColor, StageView } from "@/ui/graphics/SolidStage/stageTypes";
+import type { ContactShadow, DragTurn, Morph, PiecePrint, PiecePull, PieceTone, Pose, SchemeFinish, StageBleed, StageFloor, StagePulse, SrgbColor, StageView } from "@/ui/graphics/SolidStage/stageTypes";
+import type { StageTracker } from "@/ui/graphics/SolidStage/tracking/StageTracker";
 
 /**
  * Colour tokens (such as `color.ink`) for the two materials, the light that
@@ -34,7 +35,7 @@ export type StagePiece = {
   morph?: Morph;
   /** Whether it casts its shadow on the floor at any moment (seconds); always, if left out. */
   castsShadow?: (time: number) => boolean;
-  /** Points in its own space that `onTrack` follows on screen, such as the ends of its arms. */
+  /** Points in its own space that the stage's `tracker` follows on screen, such as the ends of its arms. */
   anchors?: ReadonlyArray<Vec3>;
   /** A picture printed on it, such as a label or a decal. */
   print?: PiecePrint;
@@ -74,11 +75,11 @@ type SolidStageProps = {
   /** Called once the first frame is drawn, so a stand-in can make way for it. */
   onShown?: () => void;
   /**
-   * Called with where every piece is on screen, which one the pointer is
-   * over and which one is held, whenever any of it may have changed: as
-   * often as every frame while things move. Giving it turns on hovering.
+   * Told where every piece is on screen, which one the pointer is over and
+   * which one is held, whenever any of it may have changed: as often as every
+   * frame while things move. Giving it turns on hovering. From `useStageTracker`.
    */
-  onTrack?: (track: StageTrack) => void;
+  tracker?: StageTracker;
   /**
    * Pulses of light on the floor under pieces, one per new id: say, each
    * time an agent calls a tool. Giving it, even empty, lets the stage pulse;
@@ -89,7 +90,7 @@ type SolidStageProps = {
   onPick?: (piece: number) => void;
   /**
    * Drawn over the frame and laid out against it, above everything else on
-   * the page, letting the pointer through: annotations placed from `onTrack`.
+   * the page, letting the pointer through: annotations that follow the `tracker`.
    */
   children?: ReactNode;
   xstyle?: stylex.StyleXStyles;
@@ -116,7 +117,7 @@ export function SolidStage({
   stillAt = 2.2,
   resolution = 96,
   onShown,
-  onTrack,
+  tracker,
   pulses,
   onPick,
   children,
@@ -127,10 +128,9 @@ export function SolidStage({
   const reduced = Boolean(useReducedMotion());
   // Read when they happen, so a new callback or a new list of pulses never rebuilds the stage.
   const shown = useEffectEvent(() => onShown?.());
-  const track = useEffectEvent((next: StageTrack) => onTrack?.(next));
   const currentPulses = useEffectEvent(() => pulses ?? []);
   const pick = useEffectEvent((piece: number) => onPick?.(piece));
-  const [tracking, pulsing, picking] = [onTrack !== undefined, pulses !== undefined, onPick !== undefined];
+  const [pulsing, picking] = [pulses !== undefined, onPick !== undefined];
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -147,12 +147,12 @@ export function SolidStage({
       resolution,
       reduced,
       onShown: () => shown(),
-      onTrack: tracking ? (next) => track(next) : undefined,
+      tracker,
       pulses: pulsing ? () => currentPulses() : undefined,
       onPick: picking ? (piece) => pick(piece) : undefined,
     });
     return () => runner.dispose();
-  }, [pieces, view, floor, bleed, tones, bodyFinish, stillAt, resolution, reduced, tracking, pulsing, picking, label]);
+  }, [pieces, view, floor, bleed, tones, bodyFinish, stillAt, resolution, reduced, tracker, pulsing, picking, label]);
 
   return (
     <StageCanvas

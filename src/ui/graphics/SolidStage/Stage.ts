@@ -11,7 +11,8 @@ import { PiecePaint } from "@/ui/graphics/SolidStage/materials/PiecePaint";
 import { printMesh } from "@/ui/graphics/SolidStage/materials/printMesh";
 import { PieceGeometries } from "@/ui/graphics/SolidStage/PieceGeometries";
 import { StagePointer } from "@/ui/graphics/SolidStage/pointer/StagePointer";
-import type { ScenePiece, SchemeFinish, SrgbColor, StageBleed, StageFloor, StagePulse, StageTrack, StageView } from "@/ui/graphics/SolidStage/stageTypes";
+import type { ScenePiece, SchemeFinish, SrgbColor, StageBleed, StageFloor, StagePulse, StageView } from "@/ui/graphics/SolidStage/stageTypes";
+import type { StageTracker } from "@/ui/graphics/SolidStage/tracking/StageTracker";
 import type { Vec3 } from "@/ui/graphics/vector/Vec3";
 
 /** The token colours for the body, the accent, the rim light and the floor, and whether the page is dark. */
@@ -28,8 +29,8 @@ export type StageOptions = {
   draggable: boolean;
   /** Called whenever a drag turns a piece, so a still stage can redraw. */
   onDrag: () => void;
-  /** Called with where everything is on screen after each render and as the pointer moves between pieces, if given. */
-  onTrack?: (track: StageTrack) => void;
+  /** Told where everything is on screen after each render and as the pointer moves between pieces, if given. */
+  tracker?: StageTracker;
   /** Pulses of light on the floor under pieces, read each frame, if pieces can pulse. Needs a floor. */
   pulses?: () => ReadonlyArray<StagePulse>;
   /** Motion is reduced: no pulses play. */

@@ -3,7 +3,8 @@ import { resolveToken } from "@/ui/graphics/resolveToken";
 import { meshPieces } from "@/ui/graphics/SolidStage/meshPieces";
 import type { StagePiece, StageTones } from "@/ui/graphics/SolidStage/SolidStage";
 import type { Stage, StageColors } from "@/ui/graphics/SolidStage/Stage";
-import type { SchemeFinish, StageBleed, StageFloor, StagePulse, StageTrack, StageView } from "@/ui/graphics/SolidStage/stageTypes";
+import type { SchemeFinish, StageBleed, StageFloor, StagePulse, StageView } from "@/ui/graphics/SolidStage/stageTypes";
+import type { StageTracker } from "@/ui/graphics/SolidStage/tracking/StageTracker";
 import { color } from "@/ui/tokens/color.stylex";
 
 /** What a runner builds and how it reports back. Callbacks are read when they happen, so they may close over the latest render. */
@@ -22,7 +23,7 @@ export type StageRunnerOptions = {
   /** Motion is reduced: the stage holds its still frame and redraws only when turned or recoloured. */
   reduced: boolean;
   onShown: () => void;
-  onTrack?: (track: StageTrack) => void;
+  tracker?: StageTracker;
   pulses?: () => ReadonlyArray<StagePulse>;
   onPick?: (piece: number) => void;
 };
@@ -91,7 +92,7 @@ export class StageRunner {
     const { pieces, resolution, label } = this.options;
     const [{ Stage }, meshed] = await Promise.all([import("@/ui/graphics/SolidStage/Stage"), this.mesh(pieces, resolution, label)]);
     if (this.disposed || !meshed) return;
-    const { view, bodyFinish, floor, bleed, reduced, onTrack, pulses, onPick } = this.options;
+    const { view, bodyFinish, floor, bleed, reduced, tracker, pulses, onPick } = this.options;
     const stage = new Stage(this.canvas, meshed, view, this.readColors(), {
       bodyFinish,
       floor,
@@ -99,7 +100,7 @@ export class StageRunner {
       draggable: window.matchMedia("(pointer: fine)").matches,
       // The loop redraws a moving stage anyway; a still one redraws per turn.
       onDrag: () => reduced && this.drawStill(),
-      onTrack,
+      tracker,
       pulses,
       instant: reduced,
       onPick,

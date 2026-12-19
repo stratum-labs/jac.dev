@@ -1,11 +1,12 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 
 import type { SceneTag as Tag } from "@/marketing/Models/ProviderStage/providerScene";
 import { modelProviders } from "@/marketing/providers/modelProviders";
-import { Pinned } from "@/ui/annotate/Pinned";
+import { FollowingPin } from "@/ui/annotate/FollowingPin";
 import { TickerTag } from "@/ui/annotate/TickerTag";
 import type { TrackedPiece } from "@/ui/graphics/SolidStage/stageTypes";
 import { type PieceBox, pieceBounds } from "@/ui/graphics/SolidStage/tracking/pieceBounds";
+import type { StageTracker } from "@/ui/graphics/SolidStage/tracking/StageTracker";
 
 /** Which corner of its sticker a tag hangs from: above it or below, along its left edge or its right. */
 type Hang = { side: "left" | "right"; end: "top" | "bottom" };
@@ -60,36 +61,64 @@ function nextHang(current: Hang, box: PieceBox, others: ReadonlyArray<PieceBox>,
 
 /**
  * The corner a tag hangs from, moved as the stickers do to whichever covers
- * least of the others: measured from the placed tag and the box it is laid
- * over, again whenever a sticker moves or the tag names another model.
+ * least of the others. The tag's size is measured as it lays out and as the
+ * frame resizes, never as the stickers move, which would force a layout every
+ * frame; the corner is chosen afresh each time the stage reports, and renders
+ * only when it changes.
  */
-function useTagHang(tag: Tag, piece: TrackedPiece, pieces: ReadonlyArray<TrackedPiece>) {
+function useTagHang(tag: Tag, tracker: StageTracker) {
   const placed = useRef<HTMLDivElement>(null);
+  const size = useRef<TagSize>(undefined);
   const [hang, setHang] = useState<Hang>(HANGS[0]);
+  const rehang = useEffectEvent(() => {
+    const piece = tracker.pieces[tag.piece];
+    const measured = size.current;
+    if (!piece || !measured) return;
+    const others = tracker.pieces.filter((_, index) => index !== tag.piece).map(pieceBounds);
+    setHang((current) => nextHang(current, pieceBounds(piece), others, measured));
+  });
   useLayoutEffect(() => {
     const element = placed.current;
     const frame = element?.offsetParent;
-    if (!element || !(frame instanceof HTMLElement) || !frame.clientWidth || !frame.clientHeight) return;
-    const size = { width: element.offsetWidth / frame.clientWidth, height: element.offsetHeight / frame.clientHeight };
-    const others = pieces.filter((_, index) => index !== tag.piece).map(pieceBounds);
-    setHang((current) => nextHang(current, pieceBounds(piece), others, size));
-  }, [tag.piece, tag.model, piece, pieces]);
+    if (!element || !(frame instanceof HTMLElement)) return;
+    const measure = () => {
+      if (!frame.clientWidth || !frame.clientHeight) return;
+      size.current = { width: element.offsetWidth / frame.clientWidth, height: element.offsetHeight / frame.clientHeight };
+      rehang();
+    };
+    measure();
+    const sizing = new ResizeObserver(measure);
+    sizing.observe(element);
+    sizing.observe(frame);
+    return () => sizing.disconnect();
+  }, [tag.piece, tag.model]);
+  useEffect(() => tracker.subscribe(() => rehang()), [tracker]);
   return { placed, hang };
+}
+
+/** The corner of `piece`'s box on screen that a tag hung as `hang` says sits on. */
+function cornerOf(piece: TrackedPiece, hang: Hang) {
+  const box = pieceBounds(piece);
+  return { x: box[hang.side], y: box[hang.end] };
 }
 
 /**
  * The agent's tag hung from a corner of a sticker, naming its model and the
  * provider it goes through: above its top left, unless another corner keeps
- * it clear of more of the other stickers.
- * @param pieces Every sticker on screen, the tagged one among them, for the tag to keep clear of.
+ * it clear of more of the other stickers. It follows its sticker as the
+ * tracker reports.
  */
-export function SceneTag({ tag, piece, pieces }: { tag: Tag; piece: TrackedPiece; pieces: ReadonlyArray<TrackedPiece> }) {
-  const box = pieceBounds(piece);
-  const { placed, hang } = useTagHang(tag, piece, pieces);
+export function SceneTag({ tag, tracker }: { tag: Tag; tracker: StageTracker }) {
+  const { placed, hang } = useTagHang(tag, tracker);
   const provider = modelProviders[tag.model];
   return (
-    <Pinned ref={placed} x={box[hang.side]} y={box[hang.end]} align={`${hang.end === "top" ? "bottom" : "top"}-${hang.side}`}>
+    <FollowingPin
+      ref={placed}
+      subscribe={tracker.subscribe}
+      place={() => cornerOf(tracker.pieces[tag.piece], hang)}
+      align={`${hang.end === "top" ? "bottom" : "top"}-${hang.side}`}
+    >
       {provider ? <TickerTag label={provider.name} detail={`via ${provider.via}`} caps={false} /> : <TickerTag label="agent" />}
-    </Pinned>
+    </FollowingPin>
   );
 }

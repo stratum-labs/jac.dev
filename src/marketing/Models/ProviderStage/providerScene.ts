@@ -28,11 +28,13 @@ export type ProviderScene = {
   stillAt: number;
   /** Which model a piece is, if it is one. */
   modelOf: (piece: number | undefined) => number | undefined;
-  /** Told after every frame which model the pointer is over, if any. */
-  hover: (model: number | undefined) => void;
-  /** What to label now, if anything. */
-  tag: () => SceneTag | undefined;
-  /** For a scene that keeps what was chosen labelled: a second label that stays up while `tag` follows the pointer. */
+  /** What to label while the pointer is over `model`'s piece (or over none), if anything. */
+  tag: (model: number | undefined) => SceneTag | undefined;
+  /**
+   * For a scene that keeps what was chosen labelled: a second label that
+   * stays up while `tag` follows the pointer. Read as the stage reports, so it
+   * returns the same label until another is chosen.
+   */
   pinned?: () => SceneTag | undefined;
   /** For a scene chosen from by clicking rather than pointing: told which model was clicked (or tapped). */
   select?: (model: number) => void;
