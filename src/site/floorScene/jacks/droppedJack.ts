@@ -4,11 +4,13 @@ import { floorSceneLayout } from "@/site/floorScene/floorSceneLayout";
 import { jackAnchors } from "@/site/floorScene/jacks/jackAnchors";
 import { jackMarkResting } from "@/site/Logo/mark/jackMarkResting";
 import { jackMarkSolid } from "@/site/Logo/mark/jackMarkSolid";
-import { sampleTrack } from "@/ui/graphics/SolidStage/motion/sampleTrack";
+import { TrackSampler } from "@/ui/graphics/SolidStage/motion/TrackSampler";
 import type { StagePiece } from "@/ui/graphics/SolidStage/SolidStage";
 import type { Pose, SchemeFinish } from "@/ui/graphics/SolidStage/stageTypes";
+import type { Vec3 } from "@/ui/graphics/vector/Vec3";
 
 const { floor: FLOOR, jackSize: SIZE } = floorSceneLayout;
+const SCALE: Vec3 = [SIZE, SIZE, SIZE];
 
 /**
  * The `index`th jack let go from above and falling as baked, to rest where
@@ -21,23 +23,21 @@ const { floor: FLOOR, jackSize: SIZE } = floorSceneLayout;
  * @param opens How many seconds into its fall the scene opens.
  */
 export function droppedJack(index: number, finish: SchemeFinish, opens: number): StagePiece {
-  const track = floorDrop.tracks[index];
-  const release = floorDrop.releases[index];
+  const fall = new TrackSampler(floorDrop.tracks[index], opens - floorDrop.releases[index]);
   const seen = floorDrop.seen[index] - opens;
   const restHeight = FLOOR + jackMarkResting.lift * SIZE;
-  const at = (time: number) => sampleTrack(track, time + opens - release);
   return {
     solid: jackMarkSolid.sdf,
     extent: jackMarkSolid.extent,
     tone: "body",
     finish,
     pose: (time): Pose => {
-      const { position, quaternion } = at(time);
-      return { position, quaternion, scale: [SIZE, SIZE, SIZE] };
+      const { position, quaternion } = fall.at(time);
+      return { position, quaternion, scale: SCALE };
     },
     // Faint while it falls, the pool its three ends make once it is down.
     shadow: (time) => {
-      const [x, y, z] = at(time).position;
+      const [x, y, z] = fall.at(time).position;
       const opacity = time < seen ? 0 : jackShadow.opacity / (1 + jackShadow.fade * Math.max(0, y - restHeight));
       return { position: [x, FLOOR, z], radius: jackShadow.across * SIZE * (1 + jackShadow.growth * (y - restHeight)), opacity };
     },

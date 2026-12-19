@@ -33,7 +33,7 @@ function useCurrentBeat(beats: ReadonlyArray<JobBeat>, take: number) {
  * user's message to its outcome, the label of the step it is on shimmering
  * as it works, and a pool of light swelling under it. The ball is only a ball.
  */
-export function AgentJobsOverlay({ track, active, onPulses }: AgentsOverlayProps) {
+export function AgentJobsOverlay({ tracker, active, onPulses }: AgentsOverlayProps) {
   const [run, setRun] = useState<{ agent?: number; take: number }>({ take: 0 });
   const [seen, setSeen] = useState<number>();
   if (active !== seen) {
@@ -47,7 +47,7 @@ export function AgentJobsOverlay({ track, active, onPulses }: AgentsOverlayProps
   useEffect(() => {
     onPulses(JSON.parse(pulse));
   }, [pulse, onPulses]);
-  return <AgentJobTags track={track} agent={beat ? run.agent : undefined} note={beat} />;
+  return <AgentJobTags tracker={tracker} agent={beat ? run.agent : undefined} note={beat} />;
 }
 
 /**
