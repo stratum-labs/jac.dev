@@ -46,6 +46,8 @@ export class FloorPulses {
   /** Pulses already started, by piece and id, so each plays once while it is asked for. */
   private readonly seen = new Set<string>();
   private readonly drawn: Drawn[] = [];
+  /** The list of pulses last asked for: asked for again, unchanged, as it is most frames, it starts and forgets nothing. */
+  private asked: ReadonlyArray<StagePulse> | undefined;
 
   /**
    * @param scene Where the pools are drawn.
@@ -60,11 +62,9 @@ export class FloorPulses {
 
   /** Starts a pulse under each of `pulses` not seen before, and plays those under way, `time` seconds in, at where each piece stands (`at`). */
   update(pulses: ReadonlyArray<StagePulse>, at: (piece: number) => Vector3, time: number) {
-    for (const pulse of pulses) this.start(pulse, time);
-    // Forget pulses no longer asked for, so a replay pulses again.
-    const asked = new Set(pulses.map(FloorPulses.keyOf));
-    for (const key of [...this.seen]) if (!asked.has(key)) this.seen.delete(key);
-    for (const entry of [...this.drawn]) this.play(entry, at, time);
+    if (pulses !== this.asked) this.ask(pulses, time);
+    // Backwards, so a pulse that ends and leaves the list skips none after it.
+    for (let i = this.drawn.length - 1; i >= 0; i--) this.play(i, at, time);
   }
 
   /** The colour every pool glows in: the accent, as sRGB channels from 0 to 1. */
@@ -76,6 +76,14 @@ export class FloorPulses {
   dispose() {
     this.drawn.forEach(({ mesh }) => mesh.material.dispose());
     this.plane.dispose();
+  }
+
+  /** Starts each of a new list of `pulses` not seen before, and forgets those no longer asked for, so a replay pulses again. */
+  private ask(pulses: ReadonlyArray<StagePulse>, time: number) {
+    this.asked = pulses;
+    for (const pulse of pulses) this.start(pulse, time);
+    const asked = new Set(pulses.map(FloorPulses.keyOf));
+    for (const key of this.seen) if (!asked.has(key)) this.seen.delete(key);
   }
 
   private start(pulse: StagePulse, time: number) {
@@ -95,13 +103,14 @@ export class FloorPulses {
     this.drawn.push({ mesh, born: time, piece: pulse.piece });
   }
 
-  /** Moves a pulse under way to its piece and on through its swell, or clears it once over. */
-  private play(entry: Drawn, at: (piece: number) => Vector3, time: number) {
+  /** Moves the `index`th pulse under way to its piece and on through its swell, or clears it once over. */
+  private play(index: number, at: (piece: number) => Vector3, time: number) {
+    const entry = this.drawn[index];
     const progress = (time - entry.born) / LASTS;
     if (progress >= 1 || progress < 0) {
       this.scene.remove(entry.mesh);
       entry.mesh.material.dispose();
-      this.drawn.splice(this.drawn.indexOf(entry), 1);
+      this.drawn.splice(index, 1);
       return;
     }
     const { x, z } = at(entry.piece);

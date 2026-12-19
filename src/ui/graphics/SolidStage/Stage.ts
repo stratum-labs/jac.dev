@@ -12,6 +12,7 @@ import { printMesh } from "@/ui/graphics/SolidStage/materials/printMesh";
 import { PieceGeometries } from "@/ui/graphics/SolidStage/PieceGeometries";
 import { StagePointer } from "@/ui/graphics/SolidStage/pointer/StagePointer";
 import type { ScenePiece, SchemeFinish, SrgbColor, StageBleed, StageFloor, StagePulse, StageTrack, StageView } from "@/ui/graphics/SolidStage/stageTypes";
+import type { Vec3 } from "@/ui/graphics/vector/Vec3";
 
 /** The token colours for the body, the accent, the rim light and the floor, and whether the page is dark. */
 export type StageColors = { body: SrgbColor; accent: SrgbColor; rim: SrgbColor; floor: SrgbColor; dark: boolean };
@@ -44,6 +45,8 @@ const ROOM_BLUR = 0.04;
 /** The nearest and farthest the camera sees, in scene units: every scene sits well within. */
 const CAMERA_NEAR = 0.1;
 const CAMERA_FAR = 100;
+/** What a pose leaves out: at the origin, unturned, full size. Shared, since a pose is read for every piece every frame. */
+const AT_REST = { position: [0, 0, 0] as Vec3, rotation: [0, 0, 0] as Vec3, scale: [1, 1, 1] as Vec3 };
 
 /**
  * Glossy solids on a transparent canvas, in a soft studio light with a
@@ -116,7 +119,7 @@ export class Stage {
     this.drawnAt = time;
     this.pieces.forEach((piece, i) => Stage.poseMesh(this.meshes[i], piece, time, this.pointer.turnOf(i), Boolean(this.options.floor)));
     this.shadows.place(time);
-    if (this.pulseDrawing && this.options.pulses) this.pulseDrawing.update(this.options.pulses(), (piece) => this.meshes[piece].position, time);
+    if (this.pulseDrawing && this.options.pulses) this.pulseDrawing.update(this.options.pulses(), this.standing, time);
     this.renderer.render(this.scene, this.camera);
     this.pointer.report();
   }
@@ -165,6 +168,9 @@ export class Stage {
     this.scene.add(mesh);
     return mesh;
   }
+
+  /** Where piece `piece` stands, for its pulses: made once, as pulses play every frame. */
+  private readonly standing = (piece: number) => this.meshes[piece].position;
 
   /** Sizes the drawing buffer and camera to the canvas, if its size changed; whether it did. */
   private fit(): boolean {
@@ -219,7 +225,7 @@ export class Stage {
    * @param onFloor Whether the stage has a floor for shadows to fall on.
    */
   private static poseMesh(mesh: Mesh, piece: ScenePiece, time: number, turn: Quaternion | undefined, onFloor: boolean) {
-    const { position = [0, 0, 0], rotation = [0, 0, 0], quaternion, scale = [1, 1, 1] } = piece.pose(time);
+    const { position = AT_REST.position, rotation = AT_REST.rotation, quaternion, scale = AT_REST.scale } = piece.pose(time);
     mesh.position.set(...position);
     if (quaternion) mesh.quaternion.set(...quaternion);
     else mesh.rotation.set(...rotation);
