@@ -76,11 +76,12 @@ export type TrackedAnchor = FramePoint & { facing: number };
 export type TrackedPiece = { centre: FramePoint; anchors: ReadonlyArray<TrackedAnchor> };
 
 /**
- * Where every piece is on screen, which one the pointer is over (or a tap
- * picked) and which one a mouse is turning, if any. Reported whenever any of
- * it may have changed, so annotations can follow the pieces.
+ * What a stage has told that changes now and then: whether it has placed its
+ * pieces on screen yet, which one the pointer is over (or a tap picked) and
+ * which one a mouse is turning, if any. Where the pieces are, which changes
+ * every frame, is `StageTracker.pieces`.
  */
-export type StageTrack = { hovered?: number; held?: number; pieces: ReadonlyArray<TrackedPiece> };
+export type StageTrack = { placed: boolean; hovered?: number; held?: number };
 
 /** A pulse of light on the floor under a piece, one per `id`: say, each time an agent calls a tool. */
 export type StagePulse = { piece: number; id: number };

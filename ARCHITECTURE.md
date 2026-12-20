@@ -55,7 +55,7 @@ src/
     tokens/       StyleX tokens: color, space, radius, typography, layout, media, container, motion, shadow, layer.
     primitives/   Box (every token-driven style as a prop) and, built on it, Stack, Text, Heading, Tile, TextLink, VisuallyHidden; Button, Link, Section, FigureSection, Badge, StatusDot, Eyebrow.
     graphics/     Figure tooling: vector/ quaternion/ mat3/ random/ (the one maths kit), sdf/ (with surfaceNets/), prints/, SolidStage/ (3D, grouped by concern).
-    annotate/     Labels laid over a figure: top layer, pinned, name tag, ticker tag, shimmer text.
+    annotate/     Labels laid over a figure: top layer, a pin that follows a moving point, name tag, ticker tag, shimmer text.
     mock/         Product mocks, in parts: window, app layout, toolbar, table head, status chip, sidebar, cursor.
     seo/          Structured data.
     CardStack/ SequenceDiagram/ code/ Tabs/ Disclosure/ motion/ icons/ fonts/ global/

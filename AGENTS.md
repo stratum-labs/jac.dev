@@ -56,7 +56,7 @@ src/
     CardStack/         A deck whose front card is readable and the rest peek out above it
     SequenceDiagram/   Who talks to whom: a dashed lifeline per lane, each message a card on a rung between two
     graphics/          vector/ quaternion/ mat3/ random/ (the one maths kit, site and scripts alike: one operation per file, `Vec3`, `Quat` and `Mat3` live here), sdf/ (3D solids as distance functions: shapes/ and operations/, one function per file, meshed by meshSdf in the phases of surfaceNets/; restOnFloor sets one down on three of its ends), prints/ (artwork printed on solids), SolidStage/ (solids in three.js: `SolidStage` is the React leaf, `StageRunner` its lifecycle, `Stage` the scene; built as they near the viewport and meshed a solid per task; by concern: camera/ lighting/ materials/ (finishes, smooth or procedurally textured like aged iron or chipped paint) floor/ (the shadow-catching floor, contact shadows, pools of light) pointer/ (drag, hover, pick) tracking/ (where pieces are on screen, for annotations) motion/ (baked tracks))
-    annotate/          Annotations laid over a picture by shares of it, in a top layer above the page's content and under the header: pinned, name tag, ticker tag, shimmer text
+    annotate/          Annotations laid over a picture by shares of it, in a top layer above the page's content and under the header: a pin that follows a moving point, name tag, ticker tag, shimmer text
     motion/            Motion provider, transition presets, Reveal, useTicker
     mock/              Product mocks, in parts: window (title bar, traffic lights), app (sidebar beside a page), toolbar, table head, status chip, sidebar, and a cursor that travels to tagged elements
     seo/               Structured data (JSON-LD)

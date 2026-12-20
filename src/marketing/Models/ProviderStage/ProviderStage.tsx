@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useReducedMotion } from "motion/react";
 
 import { type OverheadLayout, OverheadScene } from "@/marketing/Models/ProviderStage/overhead/OverheadScene";
@@ -19,7 +19,8 @@ import {
   type StageTones,
 } from "@/ui/graphics/SolidStage/SolidStage";
 import type { SchemeFinish, StageTrack } from "@/ui/graphics/SolidStage/stageTypes";
-import { useStageTrack } from "@/ui/graphics/SolidStage/tracking/useStageTrack";
+import type { StageTracker } from "@/ui/graphics/SolidStage/tracking/StageTracker";
+import { useStageTracker } from "@/ui/graphics/SolidStage/tracking/useStageTracker";
 import { color } from "@/ui/tokens/color.stylex";
 
 const tones: StageTones = {
@@ -51,22 +52,21 @@ function useStickerKit() {
 }
 
 /**
- * Which sticker tags show, and where: the one under the pointer, and the
- * chosen one beside it unless the pointer is on that same sticker. Whichever
- * model is labelled is named to the copy beside the stage, so its words follow.
+ * Which sticker tags show, once the stickers are placed: the one under the
+ * pointer, and the chosen one beside it unless the pointer is on that same
+ * sticker. The chosen one is read as the stage reports, since it turns up as
+ * the scene opens and changes as a sticker is picked, neither of which
+ * renders. Whichever model is labelled is named to the copy beside the stage,
+ * so its words follow.
  */
-function useDeskLabels(scene: ProviderScene | undefined, track: StageTrack | undefined) {
-  const pointed = scene?.tag();
-  const pin = scene?.pinned?.();
-  const pinned = pin && pin.piece !== pointed?.piece ? pin : undefined;
+function useDeskLabels(scene: ProviderScene | undefined, tracker: StageTracker, track: StageTrack) {
+  const pointed = scene?.tag(scene.modelOf(track.hovered));
+  const pin = useSyncExternalStore(tracker.subscribe, () => scene?.pinned?.(), () => undefined);
   const { name } = useNamedModel();
   const named = pin?.model ?? pointed?.model;
   useEffect(() => name(named), [name, named]);
-  return {
-    pointed: pointed && track?.pieces[pointed.piece] ? { tag: pointed, piece: track.pieces[pointed.piece] } : undefined,
-    pinned: pinned && track?.pieces[pinned.piece] ? { tag: pinned, piece: track.pieces[pinned.piece] } : undefined,
-    pieces: track?.pieces ?? [],
-  };
+  if (!track.placed) return {};
+  return { pointed, pinned: pin && pin.piece !== pointed?.piece ? pin : undefined };
 }
 
 /**
@@ -99,12 +99,8 @@ export function ProviderStage({ layout }: ProviderStageProps) {
   const scene: ProviderScene | undefined = useOverheadScene(kit, layout);
   // The desk is the page in either scheme: no lit pool on a dark page, so nothing marks where the desk ends.
   const floor = useMemo(() => scene && ({ ...scene.floor, dark: "unseen" } as const), [scene]);
-  const [track, keepTrack] = useStageTrack();
-  const { pointed, pinned, pieces } = useDeskLabels(scene, track);
-  const onTrack = (next: StageTrack) => {
-    keepTrack(next);
-    scene?.hover(scene.modelOf(next.hovered));
-  };
+  const [tracker, track] = useStageTracker();
+  const { pointed, pinned } = useDeskLabels(scene, tracker, track);
   const select = scene?.select;
   const onPick = (piece: number) => {
     const model = scene?.modelOf(piece);
@@ -124,13 +120,13 @@ export function ProviderStage({ layout }: ProviderStageProps) {
           label={scene.label}
           tones={tones}
           bodyFinish={blackPlastic}
-          onTrack={onTrack}
+          tracker={tracker}
           onPick={select ? onPick : undefined}
         >
           {/* Always a layer, even empty: the stage keeps one canvas whether or not a label shows. */}
           <>
-            {pinned && <SceneTag tag={pinned.tag} piece={pinned.piece} pieces={pieces} />}
-            {pointed && <SceneTag tag={pointed.tag} piece={pointed.piece} pieces={pieces} />}
+            {pinned && <SceneTag tag={pinned} tracker={tracker} />}
+            {pointed && <SceneTag tag={pointed} tracker={tracker} />}
           </>
         </SolidStage>
       )}

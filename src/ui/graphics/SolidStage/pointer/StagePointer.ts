@@ -4,7 +4,8 @@ import { PieceClick } from "@/ui/graphics/SolidStage/pointer/PieceClick";
 import { PieceDrag } from "@/ui/graphics/SolidStage/pointer/PieceDrag";
 import { PieceHover } from "@/ui/graphics/SolidStage/pointer/PieceHover";
 import { createPiecePicker } from "@/ui/graphics/SolidStage/pointer/piecePicker";
-import type { ScenePiece, StageBleed, StageTrack } from "@/ui/graphics/SolidStage/stageTypes";
+import type { ScenePiece, StageBleed } from "@/ui/graphics/SolidStage/stageTypes";
+import type { StageTracker } from "@/ui/graphics/SolidStage/tracking/StageTracker";
 import { trackPieces } from "@/ui/graphics/SolidStage/tracking/trackPieces";
 
 /** What a stage's pointer may do, and who hears about it. */
@@ -13,8 +14,8 @@ export type StagePointerOptions = {
   draggable: boolean;
   /** Called whenever a drag turns a piece. */
   onDrag: () => void;
-  /** Called with where everything is on screen whenever it may have changed. */
-  onTrack?: (track: StageTrack) => void;
+  /** Told where everything is on screen whenever it may have changed. */
+  tracker?: StageTracker;
   /** Called with a pickable piece when it is clicked or tapped. */
   onPick?: (piece: number) => void;
   bleed?: StageBleed;
@@ -37,10 +38,15 @@ export class StagePointer {
    * @param meshes The pieces' meshes, in the order every index refers to.
    * @param pieces The pieces those meshes draw.
    */
-  constructor(canvas: HTMLCanvasElement, camera: Camera, meshes: ReadonlyArray<Mesh>, pieces: ReadonlyArray<ScenePiece>, { draggable, onDrag, onTrack, onPick, bleed }: StagePointerOptions) {
+  constructor(canvas: HTMLCanvasElement, camera: Camera, meshes: ReadonlyArray<Mesh>, pieces: ReadonlyArray<ScenePiece>, { draggable, onDrag, tracker, onPick, bleed }: StagePointerOptions) {
     const pick = createPiecePicker(canvas, camera, meshes);
     const anchors = pieces.map((piece) => piece.anchors);
-    this.tell = onTrack && (() => onTrack({ hovered: this.hover?.hovered(), held: this.drag?.held(), pieces: trackPieces(camera, meshes, anchors, bleed) }));
+    this.tell =
+      tracker &&
+      (() => {
+        trackPieces(camera, meshes, anchors, tracker.pieces, bleed);
+        tracker.report(this.hover?.hovered(), this.drag?.held());
+      });
     const turnsBy = pieces.map((piece) => piece.drag);
     const pulls = pieces.map((piece) => piece.pull);
     const dragged = () => {
@@ -57,7 +63,7 @@ export class StagePointer {
     return this.drag?.turns[i];
   }
 
-  /** Tells `onTrack` where everything is now, if anyone is listening. */
+  /** Tells the tracker where everything is now, if there is one. */
   report() {
     this.tell?.();
   }

@@ -7,7 +7,7 @@ import type { AgentsOverlayProps } from "@/marketing/Hero/AgentsFigure/AgentsOve
 import { heroScene } from "@/marketing/Hero/heroScene";
 import { SolidStage, type StageTones } from "@/ui/graphics/SolidStage/SolidStage";
 import type { StagePulse } from "@/ui/graphics/SolidStage/stageTypes";
-import { useStageTrack } from "@/ui/graphics/SolidStage/tracking/useStageTrack";
+import { useStageTracker } from "@/ui/graphics/SolidStage/tracking/useStageTracker";
 import { color } from "@/ui/tokens/color.stylex";
 
 const tones: StageTones = { body: color.figure, accent: color.figureAccent, rim: color.accentGlow };
@@ -25,12 +25,12 @@ const LINGER_MS = 1400;
  */
 export function AgentsStage({ overlay }: { overlay: (props: AgentsOverlayProps) => ReactNode }) {
   const { pieces, view, floor, bleed, aspect, stillAt, label, finish } = heroScene;
-  const [track, onTrack] = useStageTrack();
+  const [tracker, track] = useStageTracker();
   const [focused, setFocused] = useState<number>();
   const [lingering, setLingering] = useState<number>();
   const [pulses, setPulses] = useState<ReadonlyArray<StagePulse>>([]);
   // A piece being turned stays picked; one the pointer has left lingers a moment.
-  const picked = focused ?? track?.held ?? track?.hovered;
+  const picked = focused ?? track.held ?? track.hovered;
   // Remembered as it is picked, during render, so it shows on the same frame.
   if (picked !== undefined && lingering !== picked) setLingering(picked);
   useEffect(() => {
@@ -52,10 +52,10 @@ export function AgentsStage({ overlay }: { overlay: (props: AgentsOverlayProps) 
         label={label}
         tones={tones}
         bodyFinish={finish}
-        onTrack={onTrack}
+        tracker={tracker}
         pulses={pulses}
       >
-        {track && overlay({ track, active, onPulses: setPulses })}
+        {track.placed && overlay({ tracker, active, onPulses: setPulses })}
       </SolidStage>
       <AgentFocusButtons onPick={setFocused} />
     </>

@@ -79,9 +79,8 @@ export class OverheadScene implements ProviderScene {
   private readonly count: number;
   /** Where the copy lies over the frame, as the stickers were last laid out round it. */
   private clear: FrameRect | undefined;
-  /** The model whose tag stays up, and the one under the pointer, if any. */
-  private chosen = 0;
-  private pointed: number | undefined;
+  /** The tag that stays up: the chosen model's. A new label only when another is chosen. */
+  private chosen: SceneTag = { piece: 0, model: 0 };
 
   /**
    * @param kit Each model's mark drawn and cut to shape, and the paper they are printed on.
@@ -108,19 +107,14 @@ export class OverheadScene implements ProviderScene {
   /** The model sticker `piece` stands for: the same index, since there is one sticker per model. */
   readonly modelOf = (piece: number | undefined) => (piece !== undefined && piece < this.pieces.length ? piece : undefined);
 
-  /** Told which sticker the pointer is over, if any, so its tag can show. */
-  readonly hover = (model: number | undefined) => {
-    this.pointed = model;
-  };
-
   /** Chooses `model`'s sticker: presses it down and keeps its tag up. */
   readonly select = (model: number) => this.choose(model, this.stickers.clock.now);
 
   /** The pointer's sticker is named while it's there. */
-  readonly tag = (): SceneTag | undefined => (this.pointed === undefined ? undefined : { piece: this.pointed, model: this.pointed });
+  readonly tag = (model: number | undefined): SceneTag | undefined => (model === undefined ? undefined : { piece: model, model });
 
   /** The chosen one's name stays up throughout, once the scene has opened. */
-  readonly pinned = (): SceneTag | undefined => (this.stickers.clock.now >= overheadConfig.opens ? { piece: this.chosen, model: this.chosen } : undefined);
+  readonly pinned = (): SceneTag | undefined => (this.stickers.clock.now >= overheadConfig.opens ? this.chosen : undefined);
 
   /**
    * Lays the stickers out anew round where the copy now lies, each sliding to
@@ -153,7 +147,7 @@ export class OverheadScene implements ProviderScene {
 
   /** Chosen, a sticker is pressed down once under the finger, as you'd tap it. */
   private choose(model: number, now: number) {
-    this.chosen = model;
+    this.chosen = { piece: model, model };
     this.stickers.pressDown(model, now, overheadConfig.pressTakes);
   }
 
