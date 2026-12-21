@@ -3,6 +3,7 @@ import * as stylex from "@stylexjs/stylex";
 import { CodeTokens } from "@/ui/code/CodeTokens";
 import { type CodeLanguage, tokenize } from "@/ui/code/highlight/tokenize";
 import { color } from "@/ui/tokens/color.stylex";
+import { media } from "@/ui/tokens/media.stylex";
 import { space } from "@/ui/tokens/space.stylex";
 import { fontFamily, fontSize, lineHeight } from "@/ui/tokens/typography.stylex";
 
@@ -32,11 +33,11 @@ export async function CodeBlock({ code, lang, xstyle }: CodeBlockProps) {
 const styles = stylex.create({
   pre: {
     overflowX: "auto",
-    paddingBlock: space.lg,
-    paddingInline: space.lg,
+    paddingBlock: { default: space.md, [media.sm]: space.lg },
+    paddingInline: { default: space.md, [media.sm]: space.lg },
     color: color.ink,
     fontFamily: fontFamily.mono,
-    fontSize: fontSize.sm,
+    fontSize: fontSize.code,
     lineHeight: lineHeight.normal,
     tabSize: 2,
     scrollbarWidth: "thin",

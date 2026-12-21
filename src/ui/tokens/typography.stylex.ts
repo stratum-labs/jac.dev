@@ -11,6 +11,8 @@ export const fontSize = stylex.defineVars({
   xs: "0.75rem",
   sm: "0.875rem",
   md: "1rem",
+  /** Code in a block: 13px on a phone, where a line has little room, up to `sm` on a desktop. */
+  code: "clamp(0.8125rem, 0.77rem + 0.18vw, 0.875rem)",
   lg: "clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem)",
   xl: "clamp(1.375rem, 1.2rem + 0.75vw, 1.75rem)",
   xxl: "clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem)",

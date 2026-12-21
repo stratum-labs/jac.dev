@@ -11,7 +11,7 @@ export function ReleaseNotes() {
   const document = docsCatalog.document("release-notes");
   if (!source || !document) throw new Error(`The docs' nav lists no "release-notes" page.`);
   return (
-    <Docs active="release-notes" toc={document.toc}>
+    <Docs toc={document.toc}>
       <Stack as="article" gap="xxl" maxWidth={880}>
         <PageHeader source={source} title={document.title} lead={document.lead} />
         <ReleaseTimeline months={releaseTimeline(document.blocks)} />

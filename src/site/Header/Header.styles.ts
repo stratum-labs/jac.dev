@@ -4,12 +4,13 @@ import { color } from "@/ui/tokens/color.stylex";
 import { layer } from "@/ui/tokens/layer.stylex";
 import { layout } from "@/ui/tokens/layout.stylex";
 
-/** The bar sticks to the top, frosted over what scrolls beneath, and holds the page's column. */
+/** The bar sticks to the top, frosted over what scrolls beneath, as tall as `layout.bar`, so what drops from it starts right below; and it holds the page's column. */
 export const styles = stylex.create({
   bar: {
     position: "sticky",
     top: 0,
     zIndex: layer.header,
+    height: layout.bar,
     borderBottomWidth: 1,
     borderBottomStyle: "solid",
     borderBottomColor: color.line,

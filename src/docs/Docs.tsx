@@ -8,19 +8,17 @@ import type { TocEntry } from "@/docs/md/parseDocsMarkdown";
 import { Box } from "@/ui/primitives/Box/Box";
 
 type DocsProps = {
-  /** The open page's slug, lit in the page list; none while the page is still resolving. */
-  active?: string;
   /** The page's headings, listed on the right on wide screens; without them, the article takes their column too. */
   toc?: ReadonlyArray<TocEntry>;
   children: ReactNode;
 };
 
 /** The docs' three columns: the page list, the article, and the page's headings, the side columns staying in view as the article scrolls. */
-export function Docs({ active, toc, children }: DocsProps) {
+export function Docs({ toc, children }: DocsProps) {
   return (
     <Box xstyle={styles.shell}>
       <Box as="aside" aria-label={docsCopy.pagesLabel} xstyle={[styles.side, styles.sidebar]}>
-        <Sidebar active={active} />
+        <Sidebar />
       </Box>
       <Box as="main" xstyle={[styles.main, toc === undefined && styles.wide]}>
         {children}

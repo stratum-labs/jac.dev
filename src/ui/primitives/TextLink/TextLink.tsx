@@ -13,7 +13,7 @@ type TextLinkProps = Omit<ComponentProps<typeof Link>, "className" | "style"> & 
   tone?: keyof typeof toneStyles;
   size?: keyof typeof sizeStyles;
   weight?: keyof typeof weightStyles;
-  /** `pill` is a padded, rounded hit area, as a top bar's links are. */
+  /** `pill` is a padded, rounded hit area on one line, as a top bar's links are. */
   shape?: keyof typeof shapeStyles;
   /** Lays its content in a row `gap` apart, for a link that carries an icon or a mark. */
   gap?: keyof typeof gapStyles;
@@ -56,7 +56,7 @@ const weightStyles = stylex.create({
 });
 
 const shapeStyles = stylex.create({
-  pill: { display: "inline-flex", alignItems: "center", height: 32, paddingInline: space.sm, borderRadius: radius.pill, outlineOffset: 0 },
+  pill: { display: "inline-flex", alignItems: "center", height: 32, paddingInline: space.sm, whiteSpace: "nowrap", borderRadius: radius.pill, outlineOffset: 0 },
 });
 
 const gapStyles = stylex.create({

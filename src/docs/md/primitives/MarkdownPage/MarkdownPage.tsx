@@ -12,7 +12,7 @@ export function MarkdownPage({ slug }: { slug: string }) {
   const document = docsCatalog.document(slug);
   if (!source || !document) throw new Error(`No docs page is listed as "${slug}".`);
   return (
-    <Docs active={slug} toc={document.toc}>
+    <Docs toc={document.toc}>
       <Article source={source} document={document} />
     </Docs>
   );
