@@ -5,9 +5,7 @@ import { Autocomplete } from "@base-ui/react/autocomplete";
 import { mergeProps } from "@base-ui/react/merge-props";
 import * as stylex from "@stylexjs/stylex";
 
-import { color } from "@/ui/tokens/color.stylex";
-import { radius } from "@/ui/tokens/radius.stylex";
-import { space } from "@/ui/tokens/space.stylex";
+import { styles } from "@/ui/CommandPalette/CommandList/CommandItem.styles";
 
 type CommandItemProps<Item> = {
   /** The item it shows, one of the <CommandPalette>'s `items`. */
@@ -38,18 +36,3 @@ export function CommandItem<Item>({ value, index, href, onChoose, children }: Co
     </Autocomplete.Item>
   );
 }
-
-const styles = stylex.create({
-  item: {
-    display: "block",
-    paddingBlock: space.xs,
-    paddingInline: space.sm,
-    borderRadius: radius.md,
-    color: color.ink,
-    textDecoration: "none",
-    scrollMarginBlock: space.xs,
-    cursor: "pointer",
-    outline: "none",
-  },
-  highlighted: { backgroundColor: color.surfaceRaised },
-});

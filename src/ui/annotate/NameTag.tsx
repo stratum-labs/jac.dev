@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import * as stylex from "@stylexjs/stylex";
 
+import { styles } from "@/ui/annotate/NameTag.styles";
 import { Box, type BoxStyle } from "@/ui/primitives/Box/Box";
-import { fontFamily, fontSize, fontWeight, letterSpacing } from "@/ui/tokens/typography.stylex";
 
 type NameTagProps = {
   children: ReactNode;
@@ -19,16 +19,3 @@ export function NameTag({ children, tone = "inverse", xstyle }: NameTagProps) {
     </Box>
   );
 }
-
-const styles = stylex.create({
-  tag: {
-    display: "inline-block",
-    fontFamily: fontFamily.mono,
-    fontSize: fontSize.xs,
-    fontWeight: fontWeight.medium,
-    letterSpacing: letterSpacing.wide,
-    lineHeight: 1,
-    textTransform: "uppercase",
-    whiteSpace: "nowrap",
-  },
-});

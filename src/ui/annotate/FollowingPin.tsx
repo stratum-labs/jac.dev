@@ -3,6 +3,8 @@
 import { type ReactNode, type Ref, useEffectEvent, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import * as stylex from "@stylexjs/stylex";
 
+import { styles } from "@/ui/annotate/FollowingPin.styles";
+
 /** A point as shares of the layer a pin lies on: across from its left edge, down from its top. */
 type SharePoint = { x: number; y: number };
 
@@ -12,7 +14,7 @@ type FollowingPinProps = {
   /** Where the pin is now: read on each move, and on each render. */
   place: () => SharePoint;
   /** Which part of `children` sits on the point. */
-  align?: keyof typeof alignStyles;
+  align?: keyof typeof styles.align;
   children: ReactNode;
   /** The placed box, for measuring what was placed. */
   ref?: Ref<HTMLDivElement>;
@@ -46,24 +48,8 @@ export function FollowingPin({ subscribe, place, align = "center", children, ref
   useLayoutEffect(() => follow());
   useLayoutEffect(() => subscribe(() => follow()), [subscribe]);
   return (
-    <div ref={element} {...stylex.props(styles.root, alignStyles[align], xstyle)}>
+    <div ref={element} {...stylex.props(styles.base.root, styles.align[align], xstyle)}>
       {children}
     </div>
   );
 }
-
-const styles = stylex.create({
-  root: { position: "absolute", top: 0, left: 0, width: "max-content" },
-});
-
-const alignStyles = stylex.create({
-  center: { transform: "translate(-50%, -50%)" },
-  top: { transform: "translateX(-50%)" },
-  bottom: { transform: "translate(-50%, -100%)" },
-  "top-left": { transform: "none" },
-  "top-right": { transform: "translateX(-100%)" },
-  "bottom-left": { transform: "translateY(-100%)" },
-  "bottom-right": { transform: "translate(-100%, -100%)" },
-  left: { transform: "translateY(-50%)" },
-  right: { transform: "translate(-100%, -50%)" },
-});

@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 
+import { styles } from "@/ui/code/CodeTokens.styles";
 import type { CodeToken } from "@/ui/code/highlight/tokenize";
-import { media } from "@/ui/tokens/media.stylex";
 
 /** One highlighted line's runs of text, each in its colour for the page's scheme. */
 export function CodeTokens({ tokens }: { tokens: ReadonlyArray<CodeToken> }) {
@@ -11,10 +11,3 @@ export function CodeTokens({ tokens }: { tokens: ReadonlyArray<CodeToken> }) {
     </span>
   ));
 }
-
-const styles = stylex.create({
-  token: (light: string, dark: string) => ({
-    color: { default: light, [media.dark]: dark },
-  }),
-  italic: { fontStyle: "italic" },
-});

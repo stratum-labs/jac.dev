@@ -1,9 +1,7 @@
 import type { ReactNode } from "react";
 import * as stylex from "@stylexjs/stylex";
 
-import { color } from "@/ui/tokens/color.stylex";
-import { media } from "@/ui/tokens/media.stylex";
-import { space } from "@/ui/tokens/space.stylex";
+import { styles } from "@/ui/code/CodeCard/CodeCardHeader.styles";
 
 type CodeCardHeaderProps = {
   /** Flush tab cells on the left (language switch). */
@@ -24,23 +22,3 @@ export function CodeCardHeader({ tabs, title, actions }: CodeCardHeaderProps) {
     </div>
   );
 }
-
-const styles = stylex.create({
-  root: {
-    display: "flex",
-    alignItems: "stretch",
-    minHeight: { default: 40, [media.sm]: 48 },
-    flexShrink: 0,
-    borderBottomWidth: 1,
-    borderBottomStyle: "solid",
-    borderBottomColor: color.line,
-  },
-  title: {
-    display: "flex",
-    alignItems: "center",
-    flexGrow: 1,
-    minWidth: 0,
-    paddingInline: space.md,
-  },
-  actions: { display: "flex", alignItems: "center", gap: space.xxs, paddingInlineEnd: space.xs },
-});

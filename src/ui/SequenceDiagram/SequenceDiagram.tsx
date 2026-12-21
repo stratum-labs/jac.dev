@@ -1,9 +1,9 @@
-import * as stylex from "@stylexjs/stylex";
 
+
+import { styles } from "@/ui/SequenceDiagram/SequenceDiagram.styles";
 import { Box } from "@/ui/primitives/Box/Box";
 import { SequenceLanes } from "@/ui/SequenceDiagram/SequenceLanes";
 import { SequenceRow } from "@/ui/SequenceDiagram/SequenceRow";
-import { space } from "@/ui/tokens/space.stylex";
 
 /** How many lanes a diagram may have. */
 export type LaneCount = 2 | 3 | 4;
@@ -34,8 +34,3 @@ export function SequenceDiagram({ label, lanes, messages }: { label: string; lan
     </Box>
   );
 }
-
-const styles = stylex.create({
-  figure: { display: "grid", gap: space.sm, margin: 0 },
-  list: { listStyle: "none", margin: 0, padding: 0 },
-});

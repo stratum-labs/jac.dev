@@ -1,10 +1,7 @@
 import type { ReactNode } from "react";
 import * as stylex from "@stylexjs/stylex";
 
-import { color } from "@/ui/tokens/color.stylex";
-import { container } from "@/ui/tokens/container.stylex";
-import { radius } from "@/ui/tokens/radius.stylex";
-import { space } from "@/ui/tokens/space.stylex";
+import { styles } from "@/ui/mock/MockSidebarItem.styles";
 
 /** One page in a mock app's sidebar. */
 export type SidebarItem = { id: string; icon: ReactNode; label: string };
@@ -18,18 +15,3 @@ export function MockSidebarItem({ item, active }: { item: SidebarItem; active: b
     </span>
   );
 }
-
-const styles = stylex.create({
-  root: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: { default: "center", [container.md]: "flex-start" },
-    gap: space.xs,
-    height: 28,
-    paddingInline: { default: 0, [container.md]: space.xs },
-    borderRadius: radius.md,
-    whiteSpace: "nowrap",
-  },
-  active: { backgroundColor: color.surfaceRaised, color: color.ink },
-  label: { display: { default: "none", [container.md]: "inline" } },
-});

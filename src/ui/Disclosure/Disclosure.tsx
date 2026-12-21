@@ -4,9 +4,9 @@ import { type ReactNode, useState } from "react";
 import { Collapsible } from "@base-ui/react/collapsible";
 import * as stylex from "@stylexjs/stylex";
 
+import { styles } from "@/ui/Disclosure/Disclosure.styles";
 import { DisclosurePanel } from "@/ui/Disclosure/DisclosurePanel";
 import { DisclosureTrigger } from "@/ui/Disclosure/DisclosureTrigger";
-import { color } from "@/ui/tokens/color.stylex";
 
 type DisclosureProps = {
   summary: ReactNode;
@@ -25,11 +25,3 @@ export function Disclosure({ summary, children, defaultOpen = false }: Disclosur
     </Collapsible.Root>
   );
 }
-
-const styles = stylex.create({
-  root: {
-    borderBottomWidth: 1,
-    borderBottomStyle: "solid",
-    borderBottomColor: color.line,
-  },
-});

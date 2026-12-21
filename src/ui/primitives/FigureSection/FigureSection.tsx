@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import * as stylex from "@stylexjs/stylex";
 
 import { FigureCopy } from "@/ui/primitives/FigureSection/FigureCopy";
+import { styles } from "@/ui/primitives/FigureSection/FigureSection.styles";
 import { FigureStage } from "@/ui/primitives/FigureSection/FigureStage";
-import { media } from "@/ui/tokens/media.stylex";
 
 type FigureSectionProps = {
   /** A large interactive picture: it takes the pointer, the rest of its stage lets clicks through. */
@@ -29,13 +29,3 @@ export function FigureSection({ figure, children }: FigureSectionProps) {
     </section>
   );
 }
-
-const styles = stylex.create({
-  root: {
-    position: "relative",
-    display: "flex",
-    flexDirection: "column",
-    overflow: "hidden",
-    minHeight: { default: null, [media.md]: "calc(100svh - 60px)" },
-  },
-});

@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 import * as stylex from "@stylexjs/stylex";
 
+import { styles } from "@/ui/primitives/Badge/Badge.styles";
 import { Box, type BoxStyle } from "@/ui/primitives/Box/Box";
-import { space } from "@/ui/tokens/space.stylex";
-import { fontFamily, fontSize, fontWeight } from "@/ui/tokens/typography.stylex";
 
 type BadgeProps = {
   children: ReactNode;
@@ -20,15 +19,3 @@ export function Badge({ children, tone = "accentSoft", xstyle }: BadgeProps) {
     </Box>
   );
 }
-
-const styles = stylex.create({
-  badge: {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: space.xxs,
-    fontFamily: fontFamily.sans,
-    fontSize: fontSize.xs,
-    fontWeight: fontWeight.medium,
-    whiteSpace: "nowrap",
-  },
-});

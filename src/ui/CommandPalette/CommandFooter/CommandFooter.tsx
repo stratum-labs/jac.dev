@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
-import * as stylex from "@stylexjs/stylex";
 
+import { styles } from "@/ui/CommandPalette/CommandFooter/CommandFooter.styles";
 import { Stack } from "@/ui/primitives/Stack/Stack";
-import { media } from "@/ui/tokens/media.stylex";
 
 type CommandFooterProps = {
   /** Whose search it is, at the far left: a mark. */
@@ -22,7 +21,3 @@ export function CommandFooter({ brand, children }: CommandFooterProps) {
     </Stack>
   );
 }
-
-const styles = stylex.create({
-  hints: { display: { default: "none", [media.sm]: "flex" } },
-});

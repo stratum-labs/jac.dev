@@ -59,6 +59,11 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  // A styles file's maps are read by the component beside it, out of the rule's sight: grouped into one `styles`, each map is bound alone (StyleX's compiler requires it) and only handed whole to the group.
+  {
+    files: ["src/**/*.styles.ts"],
+    rules: { "@stylexjs/no-unused": "off" },
+  },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
 ]);
 

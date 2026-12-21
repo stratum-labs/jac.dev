@@ -4,10 +4,9 @@ import { type ReactNode, useRef, useState } from "react";
 import * as stylex from "@stylexjs/stylex";
 import * as m from "motion/react-m";
 
+import { styles } from "@/ui/CardStack/CardStack.styles";
 import { transition } from "@/ui/motion/transition";
 import { useCycle } from "@/ui/motion/useCycle";
-import { color } from "@/ui/tokens/color.stylex";
-import { radius } from "@/ui/tokens/radius.stylex";
 
 type CardStackProps = {
   /** Cards in order. Usually Server Components passed through. */
@@ -71,22 +70,3 @@ export function CardStack({ cards, peek = 44, intervalMs = 5200, xstyle }: CardS
     </div>
   );
 }
-
-const styles = stylex.create({
-  root: { position: "relative" },
-  card: {
-    position: "absolute",
-    inset: 0,
-    transformOrigin: "50% 0%",
-  },
-  layer: (z: number) => ({ zIndex: z }),
-  content: { height: "100%" },
-  behind: { filter: "saturate(0.6)" },
-  peek: {
-    position: "absolute",
-    inset: 0,
-    cursor: "pointer",
-    borderRadius: radius.lg,
-    outline: { default: "none", ":focus-visible": `2px solid ${color.focus}` },
-  },
-});
