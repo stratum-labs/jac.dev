@@ -3,11 +3,8 @@ import { Dialog } from "@base-ui/react/dialog";
 import { mergeProps } from "@base-ui/react/merge-props";
 import * as stylex from "@stylexjs/stylex";
 
+import { styles } from "@/ui/BarPanel/BarPanel.styles";
 import { isMoving } from "@/ui/motion/isMoving";
-import { color } from "@/ui/tokens/color.stylex";
-import { layer } from "@/ui/tokens/layer.stylex";
-import { layout } from "@/ui/tokens/layout.stylex";
-import { duration, easing } from "@/ui/tokens/motion.stylex";
 
 /** What a <BarPanel> holds, and what opens it. */
 export type BarPanelProps = {
@@ -39,29 +36,3 @@ export function BarPanel({ open, onOpenChange, label, trigger, children }: BarPa
     </Dialog.Root>
   );
 }
-
-const styles = stylex.create({
-  // Unseen, and there only so a press on the bar above the panel closes it.
-  backdrop: { position: "fixed", inset: 0, zIndex: layer.dialog },
-  // Its foot kept above the home indicator.
-  panel: {
-    position: "fixed",
-    top: layout.bar,
-    insetInline: 0,
-    bottom: 0,
-    zIndex: layer.dialog,
-    display: "flex",
-    flexDirection: "column",
-    overflow: "hidden",
-    paddingBottom: "env(safe-area-inset-bottom, 0px)",
-    backgroundColor: color.canvas,
-    color: color.ink,
-    outline: "none",
-    opacity: 1,
-    transform: "none",
-    transitionProperty: "opacity, transform",
-    transitionDuration: duration.fast,
-    transitionTimingFunction: easing.enter,
-  },
-  panelAway: { opacity: 0, transform: "translateY(-8px)" },
-});

@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useEffectEvent, useRef } from "react";
 import * as stylex from "@stylexjs/stylex";
 
 import { cssToRgb } from "@/ui/graphics/cssToRgb";
+import { styles } from "@/ui/graphics/prints/ArtPrints.styles";
 import { resolveToken } from "@/ui/graphics/resolveToken";
 import { rgbString } from "@/ui/graphics/rgbString";
 
@@ -19,7 +20,6 @@ type ArtPrintsProps = {
   /** Called once, with a canvas per artwork in order, when all are drawn. */
   onReady: (canvases: ReadonlyArray<HTMLCanvasElement>) => void;
 };
-
 
 /** Draws an SVG centred on a clear square canvas, for a texture or a shape to cut. */
 async function drawSvg(svg: SVGSVGElement, { size, ink, share }: ArtStyle): Promise<HTMLCanvasElement> {
@@ -70,7 +70,3 @@ export function ArtPrints({ art, ink, size = 256, share = 0.86, onReady }: ArtPr
 
 /** How artwork is drawn: pixels across, the colour `currentColor` takes, and the share of the width the artwork fills. */
 type ArtStyle = { size: number; ink: string; share: number };
-
-const styles = stylex.create({
-  unseen: { display: "none" },
-});

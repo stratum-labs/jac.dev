@@ -9,9 +9,9 @@ const isStyles = (path: string) => path.endsWith(".styles.ts");
 const componentOf = (path: string) => path.replace(/\.styles\.ts$/, ".tsx");
 const importers = (path: string) => sourceFiles.filter((file) => moduleImports(file).some(({ resolved }) => resolved === path)).map((file) => file.path);
 
-test("outside ui/, a component draws with the primitives' props; a style they don't cover goes in its sibling Name.styles.ts", () => {
+test("no component writes its own styles: they go in its sibling Name.styles.ts, in ui/ as outside it", () => {
   const offenders = sourceFiles
-    .filter(({ path }) => path.startsWith("src/") && !path.startsWith("src/ui/") && path.endsWith(".tsx"))
+    .filter(({ path }) => path.startsWith("src/") && path.endsWith(".tsx"))
     .filter(({ text }) => /\bstylex\.(create|keyframes)\(/.test(text))
     .map(({ path }) => path);
   expect(offenders).toEqual([]);
@@ -31,10 +31,6 @@ test("a styles file sits beside the one component it styles, exports only `style
       return problems.filter(Boolean).map((problem) => `${path}: ${problem}`);
     });
   expect(offenders).toEqual([]);
-});
-
-test("the design system keeps its styles in its components: ui/ has no styles files", () => {
-  expect(sourceFiles.filter(({ path }) => path.startsWith("src/ui/") && isStyles(path)).map(({ path }) => path)).toEqual([]);
 });
 
 /** Each token a token file defines, as `group.key`: `color.ink`, `space.md`. */

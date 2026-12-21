@@ -6,6 +6,7 @@ import * as m from "motion/react-m";
 
 import { NameTag } from "@/ui/annotate/NameTag";
 import { ShimmerText } from "@/ui/annotate/ShimmerText";
+import { styles } from "@/ui/annotate/TickerTag.styles";
 import { transition } from "@/ui/motion/transition";
 
 type TickerTagProps = {
@@ -46,9 +47,3 @@ export function TickerTag({ label, detail, working = false, caps = true }: Ticke
     </span>
   );
 }
-
-const styles = stylex.create({
-  window: { position: "relative", display: "inline-grid", overflow: "hidden" },
-  line: { display: "block" },
-  asWritten: { textTransform: "none" },
-});

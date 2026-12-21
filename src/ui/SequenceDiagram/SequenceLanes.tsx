@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 
+import { styles } from "@/ui/SequenceDiagram/SequenceLanes.styles";
 import { Text } from "@/ui/primitives/Text/Text";
 import { laneColumns } from "@/ui/SequenceDiagram/laneColumns";
 import { laneSpan } from "@/ui/SequenceDiagram/laneSpan";
@@ -13,7 +14,7 @@ export function SequenceLanes({ lanes }: { lanes: ReadonlyArray<string> }) {
       {lanes.map((lane, index) => {
         const { place, side } = laneSpan(index, index, count);
         return (
-          <Text key={lane} size="xs" tone="muted" mono caps xstyle={[styles.name, place, sideStyles[side]]}>
+          <Text key={lane} size="xs" tone="muted" mono caps xstyle={[styles.base.name, place, styles.side[side]]}>
             {lane}
           </Text>
         );
@@ -21,13 +22,3 @@ export function SequenceLanes({ lanes }: { lanes: ReadonlyArray<string> }) {
     </div>
   );
 }
-
-const styles = stylex.create({
-  name: { gridRow: "1", whiteSpace: "nowrap" },
-});
-
-const sideStyles = stylex.create({
-  start: { justifySelf: "start" },
-  center: { justifySelf: "center" },
-  end: { justifySelf: "end" },
-});

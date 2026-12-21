@@ -4,6 +4,7 @@ import { type ReactNode, use, useState } from "react";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import * as stylex from "@stylexjs/stylex";
 
+import { styles } from "@/ui/Tabs/Tabs.styles";
 import { TabsContext } from "@/ui/Tabs/TabsContext";
 import { TabsGroupContext } from "@/ui/Tabs/TabsGroupContext";
 
@@ -41,7 +42,3 @@ export function Tabs({ defaultValue, value, onSelect, children }: TabsProps) {
     </TabsContext>
   );
 }
-
-const styles = stylex.create({
-  root: { display: "contents" },
-});

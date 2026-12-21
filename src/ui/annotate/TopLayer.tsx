@@ -4,7 +4,7 @@ import { type ReactNode, type RefObject, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import * as stylex from "@stylexjs/stylex";
 
-import { layer } from "@/ui/tokens/layer.stylex";
+import { styles } from "@/ui/annotate/TopLayer.styles";
 
 type TopLayerProps = {
   /** The element to lie over: the layer takes its place and size on the page. */
@@ -52,9 +52,3 @@ export function TopLayer({ over, children }: TopLayerProps) {
     place.host,
   );
 }
-
-const styles = stylex.create({
-  // A size container, so a FollowingPin can place itself by shares of it in a transform.
-  root: { position: "absolute", zIndex: layer.annotation, pointerEvents: "none", containerType: "size" },
-  at: (top: number, left: number, width: number, height: number) => ({ top, left, width, height }),
-});

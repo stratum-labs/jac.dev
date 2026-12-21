@@ -1,11 +1,8 @@
 import * as stylex from "@stylexjs/stylex";
 
+import { styles } from "@/ui/code/CodeBlock.styles";
 import { CodeTokens } from "@/ui/code/CodeTokens";
 import { type CodeLanguage, tokenize } from "@/ui/code/highlight/tokenize";
-import { color } from "@/ui/tokens/color.stylex";
-import { media } from "@/ui/tokens/media.stylex";
-import { space } from "@/ui/tokens/space.stylex";
-import { fontFamily, fontSize, lineHeight } from "@/ui/tokens/typography.stylex";
 
 type CodeBlockProps = {
   code: string;
@@ -29,21 +26,3 @@ export async function CodeBlock({ code, lang, xstyle }: CodeBlockProps) {
     </pre>
   );
 }
-
-const styles = stylex.create({
-  pre: {
-    overflowX: "auto",
-    paddingBlock: { default: space.md, [media.sm]: space.lg },
-    paddingInline: { default: space.md, [media.sm]: space.lg },
-    color: color.ink,
-    fontFamily: fontFamily.mono,
-    fontSize: fontSize.code,
-    lineHeight: lineHeight.normal,
-    tabSize: 2,
-    scrollbarWidth: "thin",
-    outline: { default: "none", ":focus-visible": `2px solid ${color.focus}` },
-    outlineOffset: -2,
-  },
-  code: { display: "block", minWidth: "max-content" },
-  line: { display: "block", minHeight: "1lh" },
-});

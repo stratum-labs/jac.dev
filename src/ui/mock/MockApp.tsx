@@ -1,6 +1,8 @@
 import type { ReactNode, Ref } from "react";
 import * as stylex from "@stylexjs/stylex";
 
+import { styles } from "@/ui/mock/MockApp.styles";
+
 /**
  * A mock app's layout: its sidebar, and beside it the page it has open.
  * Measures itself, so the sidebar and what's on the page show more once there
@@ -24,8 +26,3 @@ export function MockApp({
     </div>
   );
 }
-
-const styles = stylex.create({
-  root: { position: "relative", containerType: "inline-size", display: "flex", minWidth: 0 },
-  page: { position: "relative", display: "flex", flexDirection: "column", flexGrow: 1, minWidth: 0 },
-});

@@ -4,11 +4,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import * as stylex from "@stylexjs/stylex";
 import { Check, Copy } from "lucide-react";
 
-import { color } from "@/ui/tokens/color.stylex";
-import { duration } from "@/ui/tokens/motion.stylex";
-import { radius } from "@/ui/tokens/radius.stylex";
-import { space } from "@/ui/tokens/space.stylex";
-import { fontSize } from "@/ui/tokens/typography.stylex";
+import { styles } from "@/ui/code/CopyButton.styles";
 
 const RESET_MS = 1600;
 
@@ -47,26 +43,3 @@ export function CopyButton({ text, label = "Copy code", children }: CopyButtonPr
     </button>
   );
 }
-
-const styles = stylex.create({
-  root: {
-    display: "grid",
-    placeItems: "center",
-    width: 28,
-    height: 28,
-    borderRadius: radius.sm,
-    color: { default: color.inkMuted, ":hover": color.ink },
-    backgroundColor: { default: "transparent", ":hover": color.surfaceRaised },
-    transitionProperty: "background-color, color",
-    transitionDuration: duration.fast,
-    outline: { default: "none", ":focus-visible": `2px solid ${color.focus}` },
-  },
-  labelled: {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: space.xxs,
-    width: "auto",
-    paddingInline: space.xs,
-    fontSize: fontSize.sm,
-  },
-});

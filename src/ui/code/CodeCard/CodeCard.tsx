@@ -1,10 +1,8 @@
 import type { ReactNode } from "react";
 import * as stylex from "@stylexjs/stylex";
 
+import { styles } from "@/ui/code/CodeCard/CodeCard.styles";
 import { CodeCardHeader } from "@/ui/code/CodeCard/CodeCardHeader";
-import { color } from "@/ui/tokens/color.stylex";
-import { radius } from "@/ui/tokens/radius.stylex";
-import { shadow } from "@/ui/tokens/shadow.stylex";
 
 type CodeCardProps = {
   /** Flush tab cells on the left of the header (language switch). */
@@ -26,21 +24,3 @@ export function CodeCard({ tabs, title, actions, children, xstyle }: CodeCardPro
     </div>
   );
 }
-
-const styles = stylex.create({
-  root: {
-    display: "flex",
-    flexDirection: "column",
-    overflow: "hidden",
-    minWidth: 0,
-    // Fills its slot, so stacked cards of different lengths cover one another.
-    height: "100%",
-    borderWidth: 1,
-    borderStyle: "solid",
-    borderColor: color.line,
-    borderRadius: radius.lg,
-    backgroundColor: color.canvas,
-    boxShadow: shadow.card,
-  },
-  body: { flexGrow: 1, minHeight: 0, overflowY: "auto", scrollbarWidth: "thin" },
-});

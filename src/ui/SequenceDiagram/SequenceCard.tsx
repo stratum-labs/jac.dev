@@ -1,5 +1,6 @@
-import * as stylex from "@stylexjs/stylex";
 
+
+import { styles } from "@/ui/SequenceDiagram/SequenceCard.styles";
 import { Box } from "@/ui/primitives/Box/Box";
 import { Stack } from "@/ui/primitives/Stack/Stack";
 import { Text } from "@/ui/primitives/Text/Text";
@@ -21,8 +22,3 @@ export function SequenceCard({ title, lines }: { title: string; lines: ReadonlyA
     </Box>
   );
 }
-
-const styles = stylex.create({
-  card: { position: "relative", maxWidth: "min(100%, 40ch)" },
-  line: { overflowWrap: "break-word" },
-});

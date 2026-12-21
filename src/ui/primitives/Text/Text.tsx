@@ -1,25 +1,24 @@
-import * as stylex from "@stylexjs/stylex";
+
 
 import { Box, type BoxElement, type BoxProps } from "@/ui/primitives/Box/Box";
-import { color } from "@/ui/tokens/color.stylex";
-import { fontFamily, fontSize, fontWeight, letterSpacing, lineHeight } from "@/ui/tokens/typography.stylex";
+import { styles } from "@/ui/primitives/Text/Text.styles";
 
 type TextProps<E extends BoxElement> = BoxProps<E> & {
   /** Sets the type: its size, and the line height that suits it. Leave it out to keep the type around it. */
-  size?: keyof typeof sizeStyles;
-  tone?: keyof typeof toneStyles;
-  weight?: keyof typeof weightStyles;
+  size?: keyof typeof styles.size;
+  tone?: keyof typeof styles.tone;
+  weight?: keyof typeof styles.weight;
   /** Line height, in place of the one its `size` brings; `inherit` keeps the line height around it. */
-  leading?: keyof typeof leadingStyles;
+  leading?: keyof typeof styles.leading;
   /** In the mono face, ligatures off, as code and IDs are. */
   mono?: boolean;
   /** Small caps label: upper case, tracked out. */
   caps?: boolean;
-  align?: keyof typeof alignStyles;
+  align?: keyof typeof styles.align;
   /** Kept to one line, cut with an ellipsis. */
   truncate?: boolean;
   /** Cut with an ellipsis after this many lines. */
-  clamp?: keyof typeof clampStyles;
+  clamp?: keyof typeof styles.clamp;
   /** Kept to one line, never cut. */
   nowrap?: boolean;
   /** Whitespace kept as written, as in code. */
@@ -55,71 +54,20 @@ export function Text<E extends BoxElement = "p">({
       as={(as ?? "p") as E}
       {...(props as BoxProps<E>)}
       xstyle={[
-        size && sizeStyles[size],
-        tone && toneStyles[tone],
-        weight && weightStyles[weight],
-        leading && leadingStyles[leading],
-        mono && styles.mono,
-        caps && styles.caps,
-        align && alignStyles[align],
-        truncate && styles.truncate,
-        clamp && clampStyles[clamp],
-        nowrap && styles.nowrap,
-        pre && styles.pre,
-        struck && styles.struck,
+        size && styles.size[size],
+        tone && styles.tone[tone],
+        weight && styles.weight[weight],
+        leading && styles.leading[leading],
+        mono && styles.base.mono,
+        caps && styles.base.caps,
+        align && styles.align[align],
+        truncate && styles.base.truncate,
+        clamp && styles.clamp[clamp],
+        nowrap && styles.base.nowrap,
+        pre && styles.base.pre,
+        struck && styles.base.struck,
         xstyle,
       ]}
     />
   );
 }
-
-const styles = stylex.create({
-  mono: { fontFamily: fontFamily.mono, fontFeatureSettings: '"liga" 0' },
-  caps: { textTransform: "uppercase", letterSpacing: letterSpacing.wide },
-  truncate: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-  nowrap: { whiteSpace: "nowrap" },
-  pre: { whiteSpace: "pre" },
-  struck: { textDecorationLine: "line-through", opacity: 0.7 },
-});
-
-const sizeStyles = stylex.create({
-  xs: { fontSize: fontSize.xs, lineHeight: lineHeight.normal },
-  sm: { fontSize: fontSize.sm, lineHeight: lineHeight.normal },
-  md: { fontSize: fontSize.md, lineHeight: lineHeight.normal },
-  lg: { fontSize: fontSize.lg, lineHeight: lineHeight.relaxed },
-});
-
-const toneStyles = stylex.create({
-  ink: { color: color.ink },
-  muted: { color: color.inkMuted },
-  subtle: { color: color.inkSubtle },
-  accent: { color: color.accent },
-  negative: { color: color.negative },
-  caution: { color: color.caution },
-  inverse: { color: color.inverseInk },
-});
-
-const weightStyles = stylex.create({
-  regular: { fontWeight: fontWeight.regular },
-  medium: { fontWeight: fontWeight.medium },
-  semibold: { fontWeight: fontWeight.semibold },
-  bold: { fontWeight: fontWeight.bold },
-});
-
-const clampStyles = stylex.create({
-  2: { display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, overflow: "hidden" },
-  3: { display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 3, overflow: "hidden" },
-});
-
-const alignStyles = stylex.create({
-  start: { textAlign: "start" },
-  center: { textAlign: "center" },
-  end: { textAlign: "end" },
-});
-
-const leadingStyles = stylex.create({
-  tight: { lineHeight: lineHeight.tight },
-  normal: { lineHeight: lineHeight.normal },
-  relaxed: { lineHeight: lineHeight.relaxed },
-  inherit: { lineHeight: "inherit" },
-});
