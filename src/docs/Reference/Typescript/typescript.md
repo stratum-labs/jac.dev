@@ -27,7 +27,7 @@ Every name carries over; the differences are TypeScript's own.
 | `Run(agent, client=..., messages=...)` | `new Run(agent, { client, messages })` |
 | `async for event in run` | `for await (const event of run)` |
 | Fields in snake case: `tool_call_id`, `cost_usd`, `max_iterations`, `timeout_s` | In camel case: `toolCallId`, `costUsd`, `maxIterations`, `timeoutS` |
-| Tuples and frozensets: `tools=(...)` | Arrays: `tools: [...]` |
+| Lists and frozensets: `tools=[...]`, `executable=frozenset(...)` | Arrays: `tools: [...]` |
 | `ToolResult(content=...)` | A plain object: `{ content: ... }` |
 | `ToolLabels(running=..., done=...)` | A plain object: `{ running: ..., done: ... }` |
 

@@ -17,7 +17,7 @@ What a run puts to work. See [Agents](/docs/agents).
 | --- | --- | --- |
 | `instructions` | `str` | Required |
 | `model` | `str` | Required |
-| `tools` | `tuple[Tool, ...]` | `()` |
+| `tools` | `list[Tool]` | `[]` |
 | `max_iterations` | `int`, at least 1 | `25` |
 | `effort` | `str \| None` | `None` |
 | `thinking` | `ThinkingLabels` | `ThinkingLabels()` |

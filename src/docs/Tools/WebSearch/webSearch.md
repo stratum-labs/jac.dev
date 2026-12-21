@@ -10,7 +10,7 @@ from jac.tools import SearchWeb
 agent = Agent(
     instructions="Research the question. Cite your sources.",
     model="anthropic/claude-opus-5.5",
-    tools=(SearchWeb(),),
+    tools=[SearchWeb()],
 )
 ```
 ```typescript

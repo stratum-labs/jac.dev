@@ -16,7 +16,7 @@ JAC raises only when you hand it something it can't run. Anything that goes wron
 | --- | --- |
 | `ValueError: messages must include the current user turn` | The messages don't end with a user turn |
 | `ValueError: unknown message role ...` | A message's role isn't `system`, `user`, `assistant` or `tool` |
-| `TypeError` | A message is malformed: content that's neither a string nor a list of parts, say |
+| `TypeError: a <role> message must be shaped as chat.completions writes one: ...` | A message is missing a field its role needs, or has one of the wrong shape: a tool message with no `tool_call_id`, say |
 | `DuplicateRunError` | Another run with the same `run_id` is still running |
 
 ## Handed to the model

@@ -51,7 +51,7 @@ Each turn, the model either replies or calls tools, and the run ends the first t
 agent = Agent(
     instructions="You are a research agent. Cite your sources.",
     model="anthropic/claude-opus-5.5",
-    tools=(SearchWeb(), FetchUrl()),
+    tools=[SearchWeb(), FetchUrl()],
     max_iterations=8,
     final_turn_template=(
         "Turn {current} of {max_iterations}: tools are off. "
@@ -110,7 +110,7 @@ def research_agent() -> Agent:
     return Agent(
         instructions="You are a research agent. Cite your sources.",
         model="anthropic/claude-opus-5.5",
-        tools=(SearchWeb(), FetchUrl()),
+        tools=[SearchWeb(), FetchUrl()],
         turn_suffix=f"Today is {date.today():%A, %d %B %Y}.",
     )
 ```
@@ -140,7 +140,7 @@ Here `str_replace` is the editing tool from [Client tools](/docs/client-tools#de
 agent = Agent(
     instructions="Plan the change. Don't edit yet.",
     model="anthropic/claude-opus-5.5",
-    tools=(SearchWeb(), FetchUrl(), str_replace),
+    tools=[SearchWeb(), FetchUrl(), str_replace],
     executable=frozenset({"search_web", "fetch_url"}),
 )
 ```

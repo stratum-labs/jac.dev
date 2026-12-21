@@ -10,7 +10,7 @@ from jac.tools import FetchUrl
 agent = Agent(
     instructions="Read the pages you're given.",
     model="anthropic/claude-opus-5.5",
-    tools=(FetchUrl(),),
+    tools=[FetchUrl()],
 )
 ```
 ```typescript
