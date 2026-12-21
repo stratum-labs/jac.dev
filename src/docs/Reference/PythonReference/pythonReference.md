@@ -3,7 +3,7 @@
 Every name the SDK exports, and what each takes. Install `jac-ai`; import it as `jac`, and the hosted tools from `jac.tools`.
 
 ```python
-from jac import Agent, ClientTool, PreparedCall, Run, RunContext, ThinkingLabels, Tool, ToolLabels, ToolResult
+from jac import Agent, ClientTool, DuplicateRunError, PreparedCall, Run, RunContext, ThinkingLabels, Tool, ToolLabels, ToolResult
 from jac.tools import FetchUrl, SearchWeb, WatchYoutube
 ```
 
@@ -54,6 +54,14 @@ What a tool's handler is told about the run it's in.
 | --- | --- |
 | `run_id` | `str` |
 | `user_id` | `str \| None` |
+
+### DuplicateRunError
+
+Raised as a run starts when another run with the same `run_id` is still running on that server. See [Run ids](/docs/runs#run-ids).
+
+| Field | Type |
+| --- | --- |
+| `run_id` | `str`, the id already running |
 
 ## Tools
 

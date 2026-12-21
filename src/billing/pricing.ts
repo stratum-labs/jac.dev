@@ -38,7 +38,7 @@ export const pricing = {
       name: "Fetch",
       perThousand: 1,
       unit: "pages",
-      includes: ["Any public HTTPS page", "Cleaned down to readable text", "Title and canonical URL"],
+      includes: ["Any public HTTPS page", "Cleaned down to readable text", "Up to 12,000 characters"],
     },
     {
       id: "watch",
