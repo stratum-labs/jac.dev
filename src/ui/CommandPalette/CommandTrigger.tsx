@@ -17,7 +17,7 @@ type CommandTriggerProps = {
   shortcut: string;
 };
 
-/** What opens a <CommandPalette>: a search field's look, its shortcut at the end; on a phone, the magnifier alone. */
+/** What opens a <CommandPalette>: a search field's look, its shortcut at the end; on a phone, the bare magnifier, larger. */
 export function CommandTrigger({ label, shortcut }: CommandTriggerProps) {
   return (
     <Dialog.Trigger aria-label={label} {...stylex.props(styles.trigger)}>
@@ -42,8 +42,9 @@ const styles = stylex.create({
     borderRadius: radius.pill,
     borderWidth: 1,
     borderStyle: "solid",
-    borderColor: { default: color.line, ":hover": color.lineStrong },
-    backgroundColor: color.surface,
+    // On a phone the field's outline and fill drop away, leaving the icon; its 1px border stays, unseen, so the box keeps its size.
+    borderColor: { default: "transparent", [media.sm]: { default: color.line, ":hover": color.lineStrong } },
+    backgroundColor: { default: "transparent", [media.sm]: color.surface },
     color: { default: color.inkMuted, ":hover": color.ink },
     fontFamily: fontFamily.sans,
     fontSize: fontSize.sm,
@@ -54,7 +55,7 @@ const styles = stylex.create({
     outline: { default: "none", ":focus-visible": `2px solid ${color.focus}` },
     outlineOffset: 2,
   },
-  icon: { flexShrink: 0 },
+  icon: { flexShrink: 0, width: { default: 18, [media.sm]: 14 }, height: { default: 18, [media.sm]: 14 } },
   wide: { display: { default: "none", [media.sm]: "inline-flex" } },
   shortcut: { marginInlineStart: "auto" },
 });
