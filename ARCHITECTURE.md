@@ -118,7 +118,7 @@ The reader's language lives in the docs layout (`CodeGroup/codeLanguage/CodeLang
 
 ### The frame, and the overview
 
-`Docs.tsx` is the three columns every page sits in, after docs.x.ai's: `Sidebar/` (every page by group), the reading column, and `OnThisPage/`, the page's `##` and `###` headings.
+`Docs.tsx` is the three columns every page sits in, after docs.x.ai's: `Sidebar/` (every page by group), the reading column, and `OnThisPage/`, the page's `##` and `###` headings. On a phone the side columns are gone, and `PagesMenu/` puts the sidebar behind a two-line button in the header, which opens it in a panel filling the screen below the header (`ui/BarPanel/`), with log in and sign up over the pages, since the header drops them there. The sidebar lights the open page from the address, so it's the same list in both places.
 
 The overview (`/docs`) is one of two designed pages, with the release notes (below):
 - a hero whose tabs switch its code between an agent (the first request), its events and its tools;
@@ -135,7 +135,7 @@ Each note is a file of its own in `ReleaseNotes/notes/`, named as its title is (
 
 ### Search: ⌘K
 
-The search sits in the docs' header and opens on ⌘K or Ctrl K. It's built on `ui/CommandPalette/`, on Base UI's dialog and autocomplete. Results are on the left, and a preview of the highlighted section is beside them. Moving through results previews each one without leaving the page.
+The search sits in the docs' header and opens on ⌘K or Ctrl K. It's built on `ui/CommandPalette/`, on Base UI's dialog and autocomplete. Results are on the left, and a preview of the highlighted section is beside them. On a phone, where the preview has no room, it opens instead in the panel the page list opens in, filling the screen below the header (`ui/BarPanel/`), a cross at the field's end to close it. Moving through results previews each one without leaving the page.
 
 - **The index is built from the same Markdown.** `CmdK/searchIndex/searchSections.ts` cuts every page into sections: its opening, then one per heading, each with its blocks reduced to text and code. That's served as `/docs/search.json` at build time. The index can't drift from the pages, and it needs no search service.
 - **It loads before it's needed.** `useSearchIndex` fetches the index and builds a MiniSearch engine once the page goes idle, or at once if the search opens first. The engine weights headings over page titles over body text, matches prefixes, and allows fuzzy matches on longer words. The first open waits on nothing, and every keystroke searches in memory.
@@ -220,7 +220,7 @@ The primitives own the styles. `Box` takes every token-driven style as a prop (s
 | Token file | Holds |
 | --- | --- |
 | `color` | Semantic roles: `ink`, `inkMuted`, `inkSubtle`, `canvas`, `surface`, `line`, `accent`, `accentSoft`, `accentInk`, `inverse`, `inverseInk`, and the figure roles above. Each has a dark-page value. |
-| `space`, `radius`, `typography`, `layout` | Spacing, corners, type scale, page widths. |
+| `space`, `radius`, `typography`, `layout` | Spacing, corners, type scale, page widths and the top bar's height. |
 | `media`, `container` | Breakpoints and container queries (`defineConsts`). |
 | `motion` | Durations and easings, mirrored for JS in `ui/motion/transition.ts`. |
 | `shadow` | `card`, `float`. |
