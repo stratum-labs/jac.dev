@@ -10,7 +10,7 @@ from jac.tools import WatchYoutube
 agent = Agent(
     instructions="Answer from the video. Cite timestamps.",
     model="anthropic/claude-opus-5.5",
-    tools=(WatchYoutube(),),
+    tools=[WatchYoutube()],
 )
 ```
 ```typescript

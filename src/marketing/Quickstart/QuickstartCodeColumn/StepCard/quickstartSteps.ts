@@ -36,10 +36,10 @@ from jac.tools import FetchUrl, SearchWeb
 agent = Agent(
     instructions="You are a research agent. Cite your sources.",
     model="anthropic/claude-opus-5.5",
-    tools=(
+    tools=[
         SearchWeb(),  # hosted, billed to JAC_API_KEY
         FetchUrl(),
-    ),
+    ],
 )
 `,
       typescript: `

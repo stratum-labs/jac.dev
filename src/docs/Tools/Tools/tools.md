@@ -61,7 +61,7 @@ One agent can hold all three kinds. The model doesn't know where a tool runs: it
 agent = Agent(
     instructions="Help the user with their orders and their store's docs.",
     model="anthropic/claude-opus-5.5",
-    tools=(SearchWeb(), look_up, str_replace),
+    tools=[SearchWeb(), look_up, str_replace],
 )
 ```
 ```typescript

@@ -38,7 +38,7 @@ export const overviewCopy = {
         title: "Fetch page",
         description: "Any public HTTPS page, cleaned down to the text an agent can read.",
         stats: [
-          { label: "Returns", value: "Readable text and title" },
+          { label: "Returns", value: "Readable text" },
           { label: "Its step", value: "Fetching page" },
           { label: "Detail", value: "Host and path" },
         ],

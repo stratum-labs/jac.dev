@@ -176,7 +176,7 @@ Treat these as the standard. A new page of the same kind follows the closest one
 | Web search | Add it · What it takes · Options · Output · When it can't search · Its step · Price |
 | Fetch page | Add it · What it takes · Output · What it won't fetch · Its step · Price |
 | Watch YouTube | Add it · What it takes · Output · When it can't watch · Its step · Price |
-| Python reference | Agents and runs (Agent; ThinkingLabels; Run; RunContext) · Tools (Tool; ToolLabels; ToolResult; ClientTool; PreparedCall) · Hosted tools |
+| Python reference | Agents and runs (Agent; ThinkingLabels; Run; RunContext; DuplicateRunError) · Tools (Tool; ToolLabels; ToolResult; ClientTool; PreparedCall) · Hosted tools |
 | TypeScript | Install · Your first request · From Python to TypeScript |
 | Errors | Raised as you build · Raised as a run starts · Handed to the model |
 | FAQ | The site's FAQ, through `{{faq}}` |

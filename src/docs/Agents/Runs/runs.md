@@ -18,7 +18,7 @@ A run is one go of an agent at a conversation: it takes the agent, a client for 
 
 ## Messages
 
-`messages` is the conversation so far, as `chat.completions` messages, and it must end with the user turn the agent answers. Roles are `system`, `user`, `assistant` and `tool`; content is a string or a list of parts. A run raises `ValueError` before it starts if the messages don't end with a user turn, or carry a role it doesn't know.
+`messages` is the conversation so far, as `chat.completions` messages, and it must end with the user turn the agent answers. Roles are `system`, `user`, `assistant` and `tool`; content is a string or a list of parts. A run raises `ValueError` before it starts if the messages don't end with a user turn, or carry a role it doesn't know, and `TypeError` if a message isn't shaped as `chat.completions` writes one, like a tool message with no `tool_call_id`.
 
 The agent's `instructions` open every run as its system prompt, so you needn't send one.
 

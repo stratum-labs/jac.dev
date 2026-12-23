@@ -16,7 +16,7 @@ JAC raises only when you hand it something it can't run. Anything that goes wron
 | --- | --- |
 | `ValueError: messages must include the current user turn` | The messages don't end with a user turn |
 | `ValueError: unknown message role ...` | A message's role isn't `system`, `user`, `assistant` or `tool` |
-| `TypeError` | A message is malformed: content that's neither a string nor a list of parts, say |
+| `TypeError: a <role> message must be shaped as chat.completions writes one: ...` | A message is missing a field its role needs, or has one of the wrong shape: a tool message with no `tool_call_id`, say |
 | `DuplicateRunError` | Another run with the same `run_id` is still running |
 
 ## Handed to the model
@@ -29,6 +29,8 @@ These don't raise: the model gets them as the tool's result, and decides what to
 | `Error: client tool timed out.` | Your app didn't submit a client tool's result in time |
 | `Error: …`, from your app | Your app sent an error back as a client tool's result: see [When the tool fails](/docs/client-tools#when-the-tool-fails) |
 | `This tool is not available in the current mode.` | The model called a tool outside the agent's `executable` |
+| `Error: JAC_API_KEY is missing or invalid.` | A hosted tool ran with no `JAC_API_KEY` set, or with a key JAC rejected; the error is logged on your server |
+| `Error: this JAC API key can't call hosted tools.` | A hosted tool's key is valid but blocked, or out of credit; the error is logged on your server |
 | `Error: web search failed for query: <query>` | `SearchWeb` couldn't run the search: see [When it can't search](/docs/web-search#when-it-can-t-search) |
 | `Error: url must resolve to a public host.` | `FetchUrl` was given a private, local or non-HTTPS address |
 | `Error: use watch_youtube for YouTube URLs, not fetch_url.` | `FetchUrl` was given a YouTube link |
