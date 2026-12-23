@@ -37,7 +37,7 @@ export JAC_API_KEY="jac_..."
 JAC_API_KEY="jac_..."
 ```
 
-The run reads it for you: you never pass it to a tool. Without it, or with a key JAC rejects, each hosted tool hands the model an API key error as its result instead, and logs it on your server: see [Errors](/docs/errors#handed-to-the-model).
+The run reads it for you: you never pass it to a tool.
 
 ### Step 3: Add tools to your agent
 
