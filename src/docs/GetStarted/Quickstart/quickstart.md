@@ -23,7 +23,7 @@ Bun reads `.env` on its own; in Python, load it with `python-dotenv`.
 
 ## Step 3: Make your first request
 
-A run takes the agent, any `chat.completions` client, and the messages so far, ending with the user's turn. Iterate it to print the reply as it streams: if you see five words, you're set up.
+A run takes the agent, any `chat.completions` client (in Python, an async one like `AsyncOpenAI`), and the messages so far, ending with the user's turn. Iterate it to print the reply as it streams: if you see five words, you're set up.
 
 {{first-request}}
 
