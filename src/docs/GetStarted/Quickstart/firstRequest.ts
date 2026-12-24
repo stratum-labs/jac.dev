@@ -14,7 +14,7 @@ export const firstRequest: Readonly<Record<SdkLanguage, string>> = {
 import asyncio
 import os
 
-from openai import OpenAI
+from openai import AsyncOpenAI
 from jac import Agent, Run
 
 agent = Agent(
@@ -22,8 +22,8 @@ agent = Agent(
     model="anthropic/claude-opus-5.5",
 )
 
-# any chat.completions client: here, OpenRouter's
-client = OpenAI(
+# any async chat.completions client: here, OpenRouter's
+client = AsyncOpenAI(
     base_url="https://openrouter.ai/api/v1",
     api_key=os.environ["OPENROUTER_API_KEY"],
 )

@@ -29,7 +29,7 @@ export const quickstartSteps: ReadonlyArray<QuickstartStep> = [
 import asyncio
 import os
 
-from openai import OpenAI
+from openai import AsyncOpenAI
 from jac import Agent, Run
 from jac.tools import FetchUrl, SearchWeb
 
@@ -63,8 +63,8 @@ const agent = new Agent({
     title: "Run it and stream events",
     code: {
       python: `
-# any chat.completions client: here, OpenRouter's
-client = OpenAI(
+# any async chat.completions client: here, OpenRouter's
+client = AsyncOpenAI(
     base_url="https://openrouter.ai/api/v1",
     api_key=os.environ["OPENROUTER_API_KEY"],
 )

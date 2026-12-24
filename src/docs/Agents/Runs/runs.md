@@ -11,7 +11,7 @@ A run is one go of an agent at a conversation: it takes the agent, a client for 
 | Argument | What it is |
 | --- | --- |
 | `agent` | The agent to run |
-| `client` | Any `chat.completions` client: see [Providers](/docs/providers) |
+| `client` | Any `chat.completions` client, an async one in Python: see [Providers](/docs/providers) |
 | `messages` | The conversation so far, ending with a user turn |
 | `run_id` | An id for the run, unique while it runs; one is made when you leave it out |
 | `user_id` | Who the run is for: a client tool's result is taken only for them, and you record the run's usage against them |

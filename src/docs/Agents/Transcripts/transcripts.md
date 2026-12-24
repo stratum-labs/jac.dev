@@ -54,14 +54,14 @@ Here one conversation runs on two agents and two providers: a greeter on Anthrop
 import asyncio
 import os
 
-from openai import OpenAI
+from openai import AsyncOpenAI
 from jac import Agent, Run
 
-anthropic = OpenAI(
+anthropic = AsyncOpenAI(
     base_url="https://api.anthropic.com/v1/",
     api_key=os.environ["ANTHROPIC_API_KEY"],
 )
-openai = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+openai = AsyncOpenAI(api_key=os.environ["OPENAI_API_KEY"])
 
 greeter = Agent(
     instructions="You are a helpful assistant.",
@@ -75,7 +75,7 @@ expert = Agent(
 
 async def turn(
     agent: Agent,
-    client: OpenAI,
+    client: AsyncOpenAI,
     history: list,
     question: str,
 ) -> list:
