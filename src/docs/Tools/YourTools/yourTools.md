@@ -1,16 +1,16 @@
 # Your tools
 
-A tool you write runs in your code, beside the run: give it a handler, and the agent can reach anything your server can.
+A tool you write is an async function: pass it as `server`, and the run calls it when the model asks, so the agent can reach anything your server can.
 
 ## How a call runs
 
-The model asks for your tool by name. The run streams a `tool_call` event for your UI as the model writes the call, calls your handler on your server once its arguments are complete, streams a `tool_result` event, and hands the result back to the model.
+The model asks for your tool by name. The run streams a `tool_call` event for your UI as the model writes the call, calls the tool's `server` in your code once its arguments are complete, streams a `tool_result` event, and hands the result back to the model.
 
 {{flow:your-tools}}
 
 ## Write a tool
 
-A handler is an async function of the tool's arguments and the run's context. It returns a `ToolResult`, whose `content` is what the model reads.
+A tool's `server` is an async function of the tool's arguments and the run's context. It returns a `ToolResult`, whose `content` is what the model reads.
 
 ```python
 from jac import RunContext, Tool, ToolLabels, ToolResult
@@ -62,7 +62,7 @@ const lookUp = new Tool({
 
 A tool has exactly one of `server` or `client`: one with both, or neither, raises `ValueError`.
 
-Optionally, a handler can read the run's context, as `look_up_order` reads `ctx.user_id` to look up only that user's orders. It's what [client tools](/docs/client-tools#answer-it) match results by; a tool of yours needs it only to act for the user. Pass it when you start the run, from your app's auth: `Run(..., user_id=request.user.id)`.
+Optionally, a tool's `server` can read the run's context, as `look_up_order` reads `ctx.user_id` to look up only that user's orders. It's what [client tools](/docs/client-tools#answer-it) match results by; a tool of yours needs it only to act for the user. Pass it when you start the run, from your app's auth: `Run(..., user_id=request.user.id)`.
 
 ## What a tool returns
 
