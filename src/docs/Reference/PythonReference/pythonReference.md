@@ -48,7 +48,7 @@ One go of an agent at a conversation, iterated for its events. See [Runs](/docs/
 
 ### RunContext
 
-What a tool's handler is told about the run it's in.
+What a tool's `server` is told about the run it's in.
 
 | Field | Type |
 | --- | --- |

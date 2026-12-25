@@ -8,7 +8,7 @@ JAC raises only when you hand it something it can't run. Anything that goes wron
 | --- | --- |
 | `ValueError: max_iterations must be at least 1` | An agent's `max_iterations` is below 1 |
 | `ValueError: tool names must be unique` | Two of an agent's tools share a name |
-| `ValueError: Tool requires exactly one of server or client` | A tool has both a handler and a `ClientTool`, or neither |
+| `ValueError: Tool requires exactly one of server or client` | A tool has both a `server` and a `client`, or neither |
 
 ## Raised as a run starts
 
