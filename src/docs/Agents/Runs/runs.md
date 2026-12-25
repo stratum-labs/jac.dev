@@ -24,7 +24,7 @@ The agent's `instructions` open every run as its system prompt, so you needn't s
 
 ### Images, audio and files
 
-A user turn's content can be a list of parts, as `chat.completions` takes them, so a message can carry more than text. JAC hands every part to your provider as you sent it, and keeps it in the transcript the same way.
+A user turn's content can be a list of parts, as `chat.completions` takes them, so a message can carry more than text. JAC hands every part to your provider as you sent it, and it stays that way in the conversation you keep.
 
 | Part | What it carries | By link | Inline |
 | --- | --- | --- | --- |

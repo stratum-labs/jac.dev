@@ -20,7 +20,7 @@ Tools every agent needs, run by JAC and billed per call to your API key. Add one
 2. You start a **run** with the agent, a `chat.completions` client for the provider of your choice, and the conversation so far.
 3. The run streams **events** as the agent works: its reply, its thinking, and every tool call and result, each with a label ready for your UI.
 4. Your own tools run in your code. **Client tools** run in your app, and **hosted tools** run on JAC, billed per call to your API key.
-5. Every turn ends with a **finished** event: the transcript so far, the tokens spent, and what the run has cost. The last one ends the run.
+5. Every turn ends with a **finished** event: the messages the run has added so far, the tokens spent, and what the run has cost. The last one ends the run.
 
 ## Start here
 

@@ -140,10 +140,10 @@ It closes every turn, and the last one closes the run. Each carries the whole ru
 
 | Field | What it is |
 | --- | --- |
-| `messages` | The transcript, after the system prompt: pass it back with the next user turn to carry the conversation on |
+| `messages` | The messages this run has added so far, after the ones you passed in: its assistant turns, with their tool calls, and the tools' results, as `chat.completions` messages; keep them after yours to carry the conversation on: see [Keep the transcript](/docs/transcripts#keep-the-transcript) |
 | `tokens`, `cost_usd` | What the run has spent; `cost_usd` is empty when nothing has billed |
 | `tool_names` | The tools the agent had |
-| `hit_max_iterations` | True when the agent reached its `max_iterations`, so its last turn ran with tools off |
+| `hit_max_iterations` | True when the agent reached its `max_iterations`; on a run of more than one turn, its last ran with tools off |
 
 ```python
 async for event in run:
@@ -152,7 +152,7 @@ async for event in run:
         await turn.record(
             conversation_id,  # your table's id
             run_id,
-            history=event.messages,
+            messages=event.messages,
             tokens=event.tokens,
             cost_usd=event.cost_usd,
             tools=event.tool_names,
@@ -163,7 +163,7 @@ for await (const event of run) {
   if (event.kind === "finished") {
     // each replaces the last turn's
     await turn.record(conversationId, runId, {
-      history: event.messages,
+      messages: event.messages,
       tokens: event.tokens,
       costUsd: event.costUsd,
       tools: event.toolNames,
@@ -174,6 +174,6 @@ for await (const event of run) {
 
 ### When the run ends
 
-The run ends after its last `finished` event: iterating it just stops, with no closing event of its own. That event's `messages` hold the whole conversation, so keep them rather than rebuild the reply from `text` events.
+The run ends after its last `finished` event: iterating it just stops, with no closing event of its own. That event's `messages` hold every turn the run added, its reply included, so keep them rather than rebuild the reply from `text` events.
 
 If the provider fails partway, with a dropped connection or a rate limit, every turn that finished is in the last `messages` you kept: iterating the run raises your client's error, and the run ends there.
