@@ -11,7 +11,7 @@ export const questions: ReadonlyArray<Question> = [
   {
     question: "How is JAC different from agent platforms and other SDKs?",
     answer:
-      "Agent platforms host your agents and keep their state on their side. JAC is a library: your agents run in your own code, and JAC holds no session state, so each run takes the conversation in and hands the transcript back for you to keep where you choose. JAC works with any model provider through the client you pass, and streams every step as typed, labeled events your UI can render as they arrive.",
+      "Agent platforms host your agents and keep their state on their side. JAC is a library: your agents run in your own code, and JAC holds no session state, so each run takes the conversation in and hands back the turns it adds, for you to keep where you choose. JAC works with any model provider through the client you pass, and streams every step as typed, labeled events your UI can render as they arrive.",
   },
   {
     question: "Do I need an API key to use the SDK?",

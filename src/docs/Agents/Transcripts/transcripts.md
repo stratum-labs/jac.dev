@@ -1,10 +1,10 @@
 # Transcripts
 
-A run hands you its transcript at the end of every turn. Keep it where you like, carry the conversation on, or hand it to another agent or provider mid-way: JAC holds no session of its own.
+A run hands you the turns it has added at the end of every turn. Keep the conversation where you like, carry the conversation on, or hand it to another agent or provider mid-way: JAC holds no session of its own.
 
 ## What a transcript is
 
-A run is stateless. You pass the conversation in as `messages`, and every `finished` event hands it back with the turn just run added to the end. Between runs it's yours: a row in your database, under your own id for the conversation.
+A run is stateless. You pass the conversation in as `messages`, and every `finished` event hands back what the run has added to it so far. Between runs the conversation is yours: a row in your database, under your own id for the conversation.
 
 | | What it means for you |
 | --- | --- |
@@ -17,31 +17,25 @@ A run is stateless. You pass the conversation in as `messages`, and every `finis
 
 ## Keep the transcript
 
-Each [`finished` event](/docs/streaming-events#the-finished-event) carries the conversation to the end of its turn, as `messages`: the user's turns, the agent's replies and tool calls, and each tool's result, as `chat.completions` messages. Save each one over the last, under your own id for the conversation, so a run that stops partway still keeps every turn it finished. To carry the conversation on, load it and add the user's new turn:
+Each [`finished` event](/docs/streaming-events#the-finished-event) carries, as `messages`, the turns the run has added so far: the agent's replies and tool calls, and each tool's result, as `chat.completions` messages. It doesn't repeat the messages you passed in, so an event stays the size of the run, however long the conversation. Save the messages you passed in followed by the latest event's, in place of the last save and under your own id for the conversation, so a run that stops partway still keeps every turn it finished. To carry the conversation on, load it and add the user's new turn:
 
 ```python
-if event.kind == "finished":
-    await store.save(conversation_id, event.messages)
+history = [*await store.load(conversation_id), {"role": "user", "content": question}]
+run = Run(agent, client=client, messages=history)
 
-# when the user writes again
-history = await store.load(conversation_id)
-run = Run(
-    agent,
-    client=client,
-    messages=[*history, {"role": "user", "content": question}],
-)
+async for event in run:
+    if event.kind == "finished":
+        await store.save(conversation_id, [*history, *event.messages])
 ```
 ```typescript
-if (event.kind === "finished") {
-  await store.save(conversationId, event.messages);
-}
+const history = [...(await store.load(conversationId)), { role: "user", content: question }];
+const run = new Run(agent, { client, messages: history });
 
-// when the user writes again
-const history = await store.load(conversationId);
-const run = new Run(agent, {
-  client,
-  messages: [...history, { role: "user", content: question }],
-});
+for await (const event of run) {
+  if (event.kind === "finished") {
+    await store.save(conversationId, [...history, ...event.messages]);
+  }
+}
 ```
 
 ## Change agents mid-conversation
@@ -79,18 +73,16 @@ async def turn(
     history: list,
     question: str,
 ) -> list:
-    run = Run(
-        agent,
-        client=client,
-        messages=[*history, {"role": "user", "content": question}],
-    )
+    messages = [*history, {"role": "user", "content": question}]
+    run = Run(agent, client=client, messages=messages)
+    saved = messages
     async for event in run:
         if event.kind == "text":
             print(event.content, end="")
         elif event.kind == "finished":
-            history = event.messages
+            saved = [*messages, *event.messages]
     print()
-    return history
+    return saved
 
 
 async def main() -> None:
@@ -126,16 +118,15 @@ async function turn(
   history: ChatCompletionMessageParam[],
   question: string,
 ): Promise<ChatCompletionMessageParam[]> {
-  const run = new Run(agent, {
-    client,
-    messages: [...history, { role: "user", content: question }],
-  });
+  const messages: ChatCompletionMessageParam[] = [...history, { role: "user", content: question }];
+  const run = new Run(agent, { client, messages });
+  let saved = messages;
   for await (const event of run) {
     if (event.kind === "text") process.stdout.write(event.content);
-    else if (event.kind === "finished") history = event.messages;
+    else if (event.kind === "finished") saved = [...messages, ...event.messages];
   }
   console.log();
-  return history;
+  return saved;
 }
 
 let history = await turn(greeter, anthropic, [], "Say hello in French.");

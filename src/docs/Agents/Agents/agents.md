@@ -45,7 +45,7 @@ The levels differ by provider and model: some add `"none"` to turn thinking off,
 
 ## Cap how many turns a run takes
 
-Each turn, the model either replies or calls tools, and the run ends the first time it replies without calling one. `max_iterations` caps the turns: if the model is still calling tools on the last one, that turn runs with tools turned off and a note asking for a concise summary, so the run always ends with an answer. Set `final_turn_template` to word the note your way; it fills in `{current}` and `{max_iterations}`:
+Each turn, the model either replies or calls tools, and the run ends the first time it replies without calling one. `max_iterations` caps the turns: if the model is still calling tools on the last one, that turn runs with tools turned off and a note asking for a concise summary, so the run ends with an answer. With `max_iterations=1`, the one turn keeps its tools: if the model calls one, the run ends after the tool results, without a reply. Set `final_turn_template` to word the note your way; it fills in `{current}` and `{max_iterations}`:
 
 ```python
 agent = Agent(
@@ -87,7 +87,7 @@ if (event.kind === "finished" && event.hitMaxIterations) {
 
 ## Add context without breaking the cache
 
-`turn_suffix` is text JAC adds to the end of the last user message on every turn. The model reads it, but the transcript doesn't keep it: the run hands back the conversation as it was written.
+`turn_suffix` is text JAC adds to the end of the last user message on every turn. The model reads it, but the transcript doesn't keep it: the run hands back its messages as they were written.
 
 Put what changes from run to run here, not in `instructions`. The instructions open every request, so changing them starts your provider's prompt cache over; the last user message comes after everything the cache holds. And it's the closest text to the question the model is answering, so the model reads it as current.
 
