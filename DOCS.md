@@ -28,7 +28,7 @@ The sidebar has three levels, and each answers a different kind of question.
 | --- | --- | --- |
 | Get started | Can I get this running, on what, what does it cost, and what's new? | Overview, Quickstart, Providers, Pricing, Release notes |
 | Agents | How do I define an agent, run it, and show and keep what it does? | Agents, Runs, Streaming events, UI labels, Usage and cost, Transcripts |
-| Tools | What can my agent do, and where does that run? | Tools, Your tools, Client tools, Web search, Fetch page, Watch YouTube |
+| Tools | What can my agent do, and where does that run? | Tools, Your tools, Client tools, Search web, Fetch URL, Watch YouTube |
 | Reference | What exactly is it called, and what does it take? Looked up, not read. | Python reference, TypeScript, Errors, FAQ, REST API |
 
 Groups follow the reader's path: get it running, build with it, extend it, look things up. Reference stays last.
@@ -145,7 +145,7 @@ The rules for every note:
 - **One note per change a developer would act on.** A note never repeats the section it links to.
 - **Code only for what the docs don't show yet.** Once a page covers it, the note's code is cut back to its highlight line.
 - **Product facts come through snippets,** as on every page: `{{install}}`, `{{hosted-tools}}`, a `{{price:…}}`.
-- **Titles are the version bump or the release's title:** "v0.1.0" for a release of the SDK, a name for anything else ("Steer a run", "Fetch page"). Past tense isn't needed: the date says when.
+- **Titles are the version bump or the release's title:** "v0.1.0" for a release of the SDK, a name for anything else ("Steer a run", "Fetch URL"). Past tense isn't needed: the date says when.
 - **Notes are never edited after the fact,** except to fix a mistake, or to cut code back once the docs cover it. A later change gets a later note.
 
 **A reference page** is for looking things up:
@@ -173,8 +173,8 @@ Treat these as the standard. A new page of the same kind follows the closest one
 | Tools | Three kinds · How a call runs · Give an agent tools (Step 1: Create a JAC key; Step 2: Set it beside your provider's key; Step 3: Add tools to your agent) · Use them together · What it costs · When a tool fails · What's next |
 | Your tools | How a call runs · Write a tool · What a tool returns · Describe it well |
 | Client tools | How a call runs · Define one · Answer it (When the tool fails; Run on several servers) · Time out · Shape what goes out and comes back (Prepare a call; Finalize a result) |
-| Web search | Add it · What it takes · Options · Output · When it can't search · Its step · Price |
-| Fetch page | Add it · What it takes · Output · What it won't fetch · Its step · Price |
+| Search web | Add it · What it takes · Options · Output · When it can't search · Its step · Price |
+| Fetch URL | Add it · What it takes · Output · What it won't fetch · Its step · Price |
 | Watch YouTube | Add it · What it takes · Output · When it can't watch · Its step · Price |
 | Python reference | Agents and runs (Agent; ThinkingLabels; Run; RunContext; DuplicateRunError) · Tools (Tool; ToolLabels; ToolResult; ClientTool; PreparedCall) · Hosted tools |
 | TypeScript | Install · Your first request · From Python to TypeScript |

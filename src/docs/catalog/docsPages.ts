@@ -16,10 +16,10 @@ import { Faq } from "@/docs/Reference/Faq/Faq";
 import { PythonReference } from "@/docs/Reference/PythonReference/PythonReference";
 import { Typescript } from "@/docs/Reference/Typescript/Typescript";
 import { ClientTools } from "@/docs/Tools/ClientTools/ClientTools";
-import { FetchPage } from "@/docs/Tools/FetchPage/FetchPage";
+import { FetchUrl } from "@/docs/Tools/FetchUrl/FetchUrl";
+import { SearchWeb } from "@/docs/Tools/SearchWeb/SearchWeb";
 import { Tools } from "@/docs/Tools/Tools/Tools";
 import { WatchYoutube } from "@/docs/Tools/WatchYoutube/WatchYoutube";
-import { WebSearch } from "@/docs/Tools/WebSearch/WebSearch";
 import { YourTools } from "@/docs/Tools/YourTools/YourTools";
 
 /** Every docs page at /docs/<slug>, by slug, as the page's own component; the overview, at /docs, draws its own. */
@@ -37,8 +37,8 @@ export const docsPages: Readonly<Record<string, ComponentType>> = {
   "tools": Tools,
   "your-tools": YourTools,
   "client-tools": ClientTools,
-  "web-search": WebSearch,
-  "fetch-page": FetchPage,
+  "search-web": SearchWeb,
+  "fetch-url": FetchUrl,
   "watch-youtube": WatchYoutube,
   "python-reference": PythonReference,
   "typescript": Typescript,

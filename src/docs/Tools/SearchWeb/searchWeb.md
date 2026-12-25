@@ -1,4 +1,4 @@
-# Web search
+# Search web
 
 `SearchWeb` gives an agent ranked results from across the web. JAC runs it and bills each call to your API key.
 
