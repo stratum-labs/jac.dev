@@ -73,10 +73,7 @@ const agent = new Agent({
 
 Without it, the note reads `Final turn ({current}/{max_iterations}): tools are disabled. Respond with a concise summary for the user.`
 
-> [!NOTE]
-> With `max_iterations=1`, the run's one turn keeps its tools. If the model calls one, the run ends on its result, without a reply, and `hit_max_iterations` stays false.
-
-When a run reaches the cap, unless `max_iterations=1`, its last `finished` event has `hit_max_iterations` set, so your UI can say the answer stopped short:
+When a run reaches the cap, its last `finished` event has `hit_max_iterations` set, so your UI can say the answer stopped short:
 
 ```python
 if event.kind == "finished" and event.hit_max_iterations:
@@ -87,6 +84,9 @@ if (event.kind === "finished" && event.hitMaxIterations) {
   showNotice("Stopped at the turn limit: the answer may be partial.");
 }
 ```
+
+> [!NOTE]
+> With `max_iterations=1`, the run's one turn keeps its tools. If the model calls one, the run ends on its result, without a reply, and `hit_max_iterations` stays false.
 
 ## Add context without breaking the cache
 
