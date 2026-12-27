@@ -76,7 +76,7 @@ Without it, the note reads `Final turn ({current}/{max_iterations}): tools are d
 > [!NOTE]
 > With `max_iterations=1`, the run's one turn keeps its tools. If the model calls one, the run ends on its result, without a reply, and `hit_max_iterations` stays false.
 
-When a run's last turn runs with tools off, its `finished` event has `hit_max_iterations` set, so your UI can say the answer stopped short:
+When a run reaches the cap, unless `max_iterations=1`, its last `finished` event has `hit_max_iterations` set, so your UI can say the answer stopped short:
 
 ```python
 if event.kind == "finished" and event.hit_max_iterations:
