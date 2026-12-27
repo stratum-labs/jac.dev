@@ -1,4 +1,4 @@
-# Fetch page
+# Fetch URL
 
 `FetchUrl` reads a public web page for an agent, cleaned down to its text. JAC runs it and bills each call to your API key.
 

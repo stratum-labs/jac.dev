@@ -26,7 +26,7 @@ export const overviewCopy = {
     secondary: { label: "Pricing", href: "/#pricing" },
     cards: {
       search: {
-        title: "Web search",
+        title: "Search web",
         description: "Ranked results from across the web, for an agent that has to look something up.",
         stats: [
           { label: "Returns", value: "Up to 100 results" },
@@ -35,7 +35,7 @@ export const overviewCopy = {
         ],
       },
       fetch: {
-        title: "Fetch page",
+        title: "Fetch URL",
         description: "Any public HTTPS page, cleaned down to the text an agent can read.",
         stats: [
           { label: "Returns", value: "Readable text" },

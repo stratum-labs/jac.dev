@@ -106,7 +106,7 @@ Each provider sets its own formats and limits, and a router may hand a part only
 
 ### Links
 
-A link inside a part, like an image's or a video's `url`, is fetched by your provider, so it must be public, or signed for long enough to be read, like a presigned S3 URL. A link in a turn's text is only text: the model sees the address, not what's behind it. To have the agent read one, give it [Fetch page](/docs/fetch-page) or [Watch YouTube](/docs/watch-youtube), and it takes the link from the message and calls the tool itself.
+A link inside a part, like an image's or a video's `url`, is fetched by your provider, so it must be public, or signed for long enough to be read, like a presigned S3 URL. A link in a turn's text is only text: the model sees the address, not what's behind it. To have the agent read one, give it [Fetch URL](/docs/fetch-url) or [Watch YouTube](/docs/watch-youtube), and it takes the link from the message and calls the tool itself.
 
 ## Read its events
 

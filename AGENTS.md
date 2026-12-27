@@ -39,7 +39,7 @@ src/
     CmdK/              The ⌘K search in the docs' header: Results/ (the list) and Preview/ (the pane beside it), the Footer, searchIndex/ (every section, built from the Markdown and served at /docs/search.json, then loaded and searched in the browser) and match/ (marking the words that matched)
     GetStarted/        Overview/ (the docs' home: Hero/, HostedTools/, Explore/), Quickstart/, Providers/, Pricing/, ReleaseNotes/ (what shipped, as a timeline: notes/ holds a file per note, releaseNotesSnippet.ts writes them into the page's Markdown by month, releaseTimeline.ts reads the months and dated entries back, ReleaseTimeline/ draws them)
     Agents/            Agents/ Runs/ StreamingEvents/ UiLabels/ UsageAndCost/ Transcripts/
-    Tools/             Tools/ YourTools/ ClientTools/ WebSearch/ FetchPage/ WatchYoutube/
+    Tools/             Tools/ YourTools/ ClientTools/ SearchWeb/ FetchUrl/ WatchYoutube/
     Reference/         PythonReference/ Typescript/ Errors/ Faq/ ApiReference/
                        Each page's folder holds its Markdown (yourTools.md), the component named for it (YourTools.tsx, drawing it with MarkdownPage), and what only it uses (yourToolsFlow.ts, the diagram on Your tools)
     md/                Markdown into the docs' blocks: parseDocsMarkdown.ts, codeSample.ts (a code fence's info string), snippets/ (`{{name}}` placeholders: docsSnippets.ts and expandSnippets.ts, then the fences/ and tables/ they're built from), and primitives/ (what every page draws: MarkdownPage/ with its Article/; MarkdownBody/ with MarkdownInline and blocks/, a component per block; CodeGroup/ with TabbedSamples/ and codeLanguage/, the reader's language across cards and pages; ToolCallFlow/)
