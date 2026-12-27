@@ -45,7 +45,7 @@ The levels differ by provider and model: some add `"none"` to turn thinking off,
 
 ## Cap how many turns a run takes
 
-Each turn, the model either replies or calls tools, and the run ends the first time it replies without calling one. `max_iterations` caps the turns: if the model is still calling tools on the last one, that turn runs with tools turned off and a note asking for a concise summary, so the run ends with an answer. A one-turn agent keeps its tools: with `max_iterations=1`, a run whose model calls one ends on the tool results, without a reply. Set `final_turn_template` to word the note your way; it fills in `{current}` and `{max_iterations}`:
+Each turn, the model either replies or calls tools, and the run ends the first time it replies without calling one. `max_iterations` caps the turns: if the model is still calling tools on the last one, that turn runs with tools turned off and a note asking for a concise summary, so the run ends with an answer. That only happens on a run of more than one turn: with `max_iterations=1`, the one turn still has its tools, and if the model calls one, the run ends on its result, without a reply. Set `final_turn_template` to word the note your way; it fills in `{current}` and `{max_iterations}`:
 
 ```python
 agent = Agent(
