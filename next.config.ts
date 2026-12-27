@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 import withStyleX from "@stylexswc/nextjs-plugin/turbopack";
 
-import { movedPages } from "./src/docs/catalog/movedPages";
 import { rsOptions } from "./stylex.config.mjs";
 
 const nextConfig: NextConfig = {
@@ -10,12 +9,6 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   experimental: {
       optimizePackageImports: ["motion"],
-  },
-  async redirects() {
-    return Object.entries(movedPages).flatMap(([from, to]) => [
-      { source: `/docs/${from}`, destination: `/docs/${to}`, permanent: true },
-      { source: `/docs/${from}.md`, destination: `/docs/${to}.md`, permanent: true },
-    ]);
   },
   // Each docs page as Markdown beside it, as `/docs/quickstart.md`: a route segment can't end in `.md`, so the files live under /docs-markdown.
   async rewrites() {
