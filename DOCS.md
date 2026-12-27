@@ -215,7 +215,7 @@ So it has to stand alone:
 - **Spelling:** British, as the rest of the site: labelled, behaviour, colour.
 - **Code names:** name things as the SDK does, in code font: `Run`, `tool_call`, `user_id`. Prose uses Python's names. The TypeScript tab shows camel case, and Streaming events says so once.
 - **The three kinds of tool** are always **your tools**, **client tools** and **hosted tools**.
-- **A tool you write** is a tool, never a "handler" or a "server": the SDK runs it, and you write only what it does. `server` is only the argument it's passed as.
+- **What a tool of yours runs** is its **function**, passed as `server`, never a "handler": the function is part of the tool, and the SDK calls it.
 - **Keys:** hosted tools bill to **your API key** (the **JAC key** where it sits beside another), and your provider bills to **your provider's key**.
 - **Links:** link the first mention of a concept another page owns, to its heading: `[client tools](/docs/client-tools#answer-it)`. Links between pages are `/docs/<slug>`, with an `#anchor` where one fits.
 - **Promises:** promise nothing that isn't shipped except in a NOTE ("coming soon", "a preview").

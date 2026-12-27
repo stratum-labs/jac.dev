@@ -10,7 +10,7 @@ The run streams a `client_tool` event to your app and waits. Your app does the w
 
 ## Define one
 
-Give the tool a `ClientTool` as its `client`.
+Give the tool a `ClientTool` in place of a function.
 
 ```python
 from jac import ClientTool, Tool, ToolLabels

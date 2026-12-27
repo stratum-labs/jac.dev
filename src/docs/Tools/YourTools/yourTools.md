@@ -1,16 +1,16 @@
 # Your tools
 
-A tool you write is an async function: pass it as `server`, and the SDK runs every call to it in the same process as the run, with no wiring of your own.
+A tool you write runs in your code, beside the run: give it a function, and the agent can reach anything your server can.
 
 ## How a call runs
 
-The model asks for your tool by name. The run streams a `tool_call` event for your UI as the model writes the call, runs the tool once its arguments are complete, streams a `tool_result` event, and hands the result back to the model.
+The model asks for your tool by name. The run streams a `tool_call` event for your UI as the model writes the call, calls your function on your server once its arguments are complete, streams a `tool_result` event, and hands the result back to the model.
 
 {{flow:your-tools}}
 
 ## Write a tool
 
-A tool is an async function of its arguments and the run's context. It returns a `ToolResult`, whose `content` is what the model reads.
+A tool's function is async, and takes the tool's arguments and the run's context. It returns a `ToolResult`, whose `content` is what the model reads.
 
 ```python
 from jac import RunContext, Tool, ToolLabels, ToolResult
@@ -62,7 +62,7 @@ const lookUp = new Tool({
 
 A tool has exactly one of `server` or `client`: one with both, or neither, raises `ValueError`.
 
-Optionally, a tool can read the run's context, as `look_up_order` reads `ctx.user_id` to look up only that user's orders. It's what [client tools](/docs/client-tools#answer-it) match results by; a tool of yours needs it only to act for the user. Pass it when you start the run, from your app's auth: `Run(..., user_id=request.user.id)`.
+Optionally, a tool's function can read the run's context, as `look_up_order` reads `ctx.user_id` to look up only that user's orders. It's what [client tools](/docs/client-tools#answer-it) match results by; a tool of yours needs it only to act for the user. Pass it when you start the run, from your app's auth: `Run(..., user_id=request.user.id)`.
 
 ## What a tool returns
 
