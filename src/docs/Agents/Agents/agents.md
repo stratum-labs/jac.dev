@@ -85,6 +85,9 @@ if (event.kind === "finished" && event.hitMaxIterations) {
 }
 ```
 
+> [!NOTE]
+> With `max_iterations=1`, the run's one turn keeps its tools. If the model calls one, the run ends on its result, without a reply, and `hit_max_iterations` stays false.
+
 ## Add context without breaking the cache
 
 `turn_suffix` is text JAC adds to the end of the last user message on every turn. The model reads it, but the transcript doesn't keep it: the run hands back the conversation as it was written.

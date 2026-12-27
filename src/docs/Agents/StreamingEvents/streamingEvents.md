@@ -143,7 +143,7 @@ It closes every turn, and the last one closes the run. Each carries the whole ru
 | `messages` | The transcript, after the system prompt: pass it back with the next user turn to carry the conversation on |
 | `tokens`, `cost_usd` | What the run has spent; `cost_usd` is empty when nothing has billed |
 | `tool_names` | The tools the agent had |
-| `hit_max_iterations` | True when the agent reached its `max_iterations`, so its last turn ran with tools off |
+| `hit_max_iterations` | True when the agent reached its `max_iterations`, so its last turn ran with tools off, unless `max_iterations=1`, whose one turn keeps its tools |
 
 ```python
 async for event in run:
