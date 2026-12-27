@@ -10,7 +10,7 @@ const imports: Readonly<Record<SdkLanguage, string>> = {
 import asyncio
 import os
 
-from openai import OpenAI
+from openai import AsyncOpenAI
 from jac import Run
 `,
   typescript: `
