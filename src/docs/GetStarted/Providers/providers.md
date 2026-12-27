@@ -4,9 +4,9 @@ JAC runs on any provider that serves the `chat.completions` API. Pass the run a 
 
 ## Pass a client
 
-A run takes an OpenAI SDK client, pointed at whichever provider you choose; in Python, the async one, `AsyncOpenAI`. Your provider's key stays in your code: JAC never reads it.
+A run takes an async OpenAI SDK client, pointed at whichever provider you choose. Your provider's key stays in your code: JAC never reads it.
 
-Python's sync `OpenAI()` client isn't accepted: with an async client, a run waits on the provider without holding a thread, so one server streams many replies at once.
+A sync client isn't accepted: with an async client, a run waits on the provider without holding a thread, so one server streams many replies at once.
 
 {{first-request}}
 

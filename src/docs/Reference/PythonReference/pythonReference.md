@@ -39,7 +39,7 @@ One go of an agent at a conversation, iterated for its events. See [Runs](/docs/
 | Argument | Type | Default |
 | --- | --- | --- |
 | `agent` | `Agent` | Required |
-| `client` | An async `chat.completions` client, like `AsyncOpenAI` | Required |
+| `client` | An async `chat.completions` client | Required |
 | `messages` | `list[dict]`, ending with a user turn | Required |
 | `run_id` | `str` | Made for you |
 | `user_id` | `str \| None` | `None` |
