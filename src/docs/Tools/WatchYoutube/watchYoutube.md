@@ -4,6 +4,12 @@
 
 ## Add it
 
+In Python, install the package `WatchYoutube` runs on, as the `youtube` extra:
+
+{{install:youtube}}
+
+Then list it in the agent's `tools`:
+
 ```python
 from jac.tools import WatchYoutube
 
@@ -46,6 +52,7 @@ URL: https://www.youtube.com/watch?v=k3Jd8sPq2Lw
 | A link with no video id in it | `Error: could not extract video ID from <url>.` |
 | A video with no transcript | `Error: no transcript available for <url>.` |
 | A transcript that couldn't be fetched | `Error: failed to fetch transcript for <url>.` |
+| Any video, without the [`youtube` extra](/docs/errors#when-a-hosted-tool-isn-t-installed) | `Error: tool 'watch_youtube' failed.` |
 
 ## Its step
 

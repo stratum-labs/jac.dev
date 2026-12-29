@@ -26,7 +26,7 @@ These don't raise: the model gets them as the tool's result, and decides what to
 
 | Result | When |
 | --- | --- |
-| `Error: tool '<name>' failed.` | One of your tools raised; the error is logged on your server |
+| `Error: tool '<name>' failed.` | One of your tools raised, or a hosted tool [isn't installed](#when-a-hosted-tool-isn-t-installed); the error is logged on your server |
 | `Error: client tool timed out.` | Your app didn't submit a client tool's result in time |
 | `Error: …`, from your app | Your app sent an error back as a client tool's result: see [When the tool fails](/docs/client-tools#when-the-tool-fails) |
 | `This tool is not available in the current mode.` | The model called a tool outside the agent's `executable` |
@@ -35,3 +35,20 @@ These don't raise: the model gets them as the tool's result, and decides what to
 | `Error: web search failed for query: <query>` | `SearchWeb` couldn't run the search: see [When it can't search](/docs/search-web#when-it-can-t-search) |
 | `Error: url must resolve to a public host.` | `FetchUrl` was given a private, local or non-HTTPS address |
 | `Error: use watch_youtube for YouTube URLs, not fetch_url.` | `FetchUrl` was given a YouTube link |
+
+### When a hosted tool isn't installed
+
+`SearchWeb` and `WatchYoutube` each run on a package of their own, which Python installs as an extra: `search` or `youtube`. Leave it out and the run carries on without the tool: the model gets `Error: tool '<name>' failed.`, and your server's log says what to install:
+
+```text Server log
+10:14:03 ERROR Tool search_web failed for user user_42
+…
+ImportError: Please install `exa-py` to use the search_web tool,
+you can use the `search` optional group — `pip install "jac-ai[search]"`
+
+10:16:41 ERROR Tool watch_youtube failed for user user_42
+…
+ImportError: Please install `youtube-transcript-api`
+to use the watch_youtube tool, you can use the `youtube` optional group —
+`pip install "jac-ai[youtube]"`
+```
