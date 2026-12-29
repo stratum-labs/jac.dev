@@ -184,11 +184,14 @@ async function handleSteer(request) {
 
 ### When a message isn't taken
 
-`steer` returns true when the run takes the message, so another turn answers it. Otherwise it returns false, and the message goes nowhere:
+`steer` returns true when the run takes the message, and it's appended to the run so the next turn can answer it. Otherwise it returns false, and the message goes nowhere:
 
-- The run has ended, or hasn't started.
-- The run is on the last turn its agent's [`max_iterations`](/docs/agents#cap-how-many-turns-a-run-takes) allows, so there's no turn left to answer it.
-- No run on that server matches the `run_id` and `user_id`. With several servers, send the message to the one running the run, as you would a [client tool's result](/docs/client-tools#run-on-several-servers).
+| Run | Why it can't take the message |
+| --- | --- |
+| One that has ended, or hasn't started | It has no turn under way to join |
+| One on its last turn | [`max_iterations`](/docs/agents#cap-how-many-turns-a-run-takes) leaves no turn to answer it |
+| One started for another user | Its `user_id` isn't the one you passed |
+| One on another server | `steer` finds only runs on its own: [route the message](/docs/client-tools#run-on-several-servers) as you would a client tool's result |
 
 From the handler above, your app gets:
 
