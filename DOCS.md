@@ -170,7 +170,7 @@ Treat these as the standard. A new page of the same kind follows the closest one
 | UI labels | A tool's labels · What each event carries · Thinking · How a detail fills in (As the model writes the call; While the tool runs; When the tool returns) · Hosted tools' labels |
 | Usage and cost | Record a run's usage · Bill your customers · Your tools' costs |
 | Transcripts | What a transcript is · Keep the transcript · Change agents mid-conversation (What carries over) |
-| Tools | Three kinds · How a call runs · Give an agent tools (Step 1: Create a JAC key; Step 2: Set it beside your provider's key; Step 3: Add tools to your agent) · Use them together · What it costs · When a tool fails · What's next |
+| Tools | Three kinds · How a call runs · Give an agent tools (Step 1: Create a JAC key; Step 2: Set it beside your provider's key; Step 3: Install the hosted tools; Step 4: Add tools to your agent) · Use them together · What it costs · When a tool fails · What's next |
 | Your tools | How a call runs · Write a tool · What a tool returns · Describe it well |
 | Client tools | How a call runs · Define one · Answer it (When the tool fails; Run on several servers) · Time out · Shape what goes out and comes back (Prepare a call; Finalize a result) |
 | Search Web | Add it · What it takes · Options · Output · When it can't search · Its step · Price |

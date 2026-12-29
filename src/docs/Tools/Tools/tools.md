@@ -22,7 +22,7 @@ A model may call several tools in one turn; each streams its own call and result
 
 ## Give an agent tools
 
-List the tools on the agent, and the model may call any of them. Hosted tools bill to a JAC key, so here they take three steps from your [first request](/docs/quickstart#step-3-make-your-first-request).
+List the tools on the agent, and the model may call any of them. Hosted tools bill to a JAC key, so here they take four steps from your [first request](/docs/quickstart#step-3-make-your-first-request).
 
 ### Step 1: Create a JAC key
 
@@ -39,11 +39,13 @@ JAC_API_KEY="jac_..."
 
 The run reads it for you: you never pass it to a tool.
 
-### Step 3: Add tools to your agent
+### Step 3: Install the hosted tools
 
 In Python, install the packages `SearchWeb` and `WatchYoutube` run on, as the `search` and `youtube` extras. `FetchUrl` needs neither:
 
 {{install:hosted-tools}}
+
+### Step 4: Add tools to your agent
 
 Import the hosted tools and list them in the agent's `tools`, and each tool call and its result now stream too, labelled for your UI. Here's the whole file, ready to run:
 
