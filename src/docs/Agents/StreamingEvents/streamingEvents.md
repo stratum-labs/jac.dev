@@ -176,4 +176,6 @@ for await (const event of run) {
 
 The run ends after its last `finished` event: iterating it just stops, with no closing event of its own. That event's `messages` hold the whole conversation, so keep them rather than rebuild the reply from `text` events.
 
+A reply doesn't always end the run: when you [steer it](/docs/runs#steer-a-live-run), another turn follows. Your message has no event of its own, and arrives in the `messages` of the `finished` event that closes the turn you sent it in.
+
 If the provider fails partway, with a dropped connection or a rate limit, every turn that finished is in the last `messages` you kept: iterating the run raises your client's error, and the run ends there.

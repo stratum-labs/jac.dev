@@ -46,6 +46,8 @@ One go of an agent at a conversation, iterated for its events. See [Runs](/docs/
 
 `async for event in run` yields its [events](/docs/streaming-events). `await Run.submit(run_id=..., tool_call_id=..., result=..., user_id=...)` answers a client tool's call, from any request on the server the run is on, and returns `False` when no run there is waiting on that call for that user.
 
+`await Run.steer(run_id=..., content=..., user_id=...)` sends a user message, a `str` or a `list[dict]` of content parts, to a live run on that server, and returns `False` when none there matches that `run_id` and `user_id`. Leave `user_id` out for a run started without one. See [Steer a live run](/docs/runs#steer-a-live-run).
+
 ### RunContext
 
 What a tool's function is told about the run it's in.

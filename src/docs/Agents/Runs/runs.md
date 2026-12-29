@@ -14,7 +14,7 @@ A run is one go of an agent at a conversation: it takes the agent, a client for 
 | `client` | Any async `chat.completions` client: see [Providers](/docs/providers) |
 | `messages` | The conversation so far, ending with a user turn |
 | `run_id` | An id for the run, unique while it runs; one is made when you leave it out |
-| `user_id` | Who the run is for: a client tool's result is taken only for them, and you record the run's usage against them |
+| `user_id` | Who the run is for: a client tool's result, or a message that [steers the run](#steer-a-live-run), is taken only for them, and you record the run's usage against them |
 
 ## Messages
 
@@ -114,7 +114,7 @@ A run is an async iterator of [events](/docs/streaming-events), and starts when 
 
 ## Run ids
 
-A run's `run_id` names it while it runs: [client tool](/docs/client-tools) results come back to it by that id, and you can record its [usage](/docs/usage-and-cost) under it. Leave it out and one is made for you.
+A run's `run_id` names it while it runs: [client tool](/docs/client-tools) results and messages that [steer it](#steer-a-live-run) reach it by that id, and you can record its [usage](/docs/usage-and-cost) under it. Leave it out and one is made for you.
 
 Pass your own, like the id your app gave the user's message, and a request that arrives twice can't run the agent twice. While a run is running, another with its id raises `DuplicateRunError` as it starts; the id is free again once the first has finished.
 
@@ -144,3 +144,42 @@ try {
   if (!(error instanceof DuplicateRunError)) throw error;
 }
 ```
+
+## Steer a live run
+
+`Run.steer` sends a user message to a run that's under way, so your user can redirect the agent without stopping it. It finds the run by its id, so any request on the server running it can steer it:
+
+```python
+from jac import Run
+
+
+async def handle_steer(request):
+    body = request.json  # what your app sent
+    return await Run.steer(
+        run_id=body["run_id"],
+        content=body["content"],
+        user_id=request.user.id,  # who sent it
+    )
+```
+```typescript
+import { Run } from "jac-ai";
+
+async function handleSteer(request) {
+  const body = request.json; // what your app sent
+  return Run.steer({
+    runId: body.runId,
+    content: body.content,
+    userId: request.user.id, // who sent it
+  });
+}
+```
+
+`content` is a string or a list of parts, as in any [user message](#images-audio-and-files). `user_id` must be the one the run was started with.
+
+The turn under way finishes first, along with any tools it called. Your message then joins the transcript, and the agent takes another turn to answer it, even if it had just replied without calling a tool. Messages sent during the same turn join in the order they came, and the agent reads them together.
+
+### When a message isn't answered
+
+`steer` returns false when no live run on that server matches the `run_id` and `user_id`: the run hasn't started or has already ended, the id is wrong, or the run is for someone else. If the run has ended, send the message as the next user turn of a new run. With several servers, route the message to the one running the run, as you would a [client tool's result](/docs/client-tools#run-on-several-servers).
+
+Steering doesn't raise the agent's [`max_iterations`](/docs/agents#cap-how-many-turns-a-run-takes). A message sent during the last turn it allows joins the transcript, but the run ends there. Start a new run with that transcript, which now ends with the user's message, and the agent answers it.
