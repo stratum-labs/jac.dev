@@ -165,7 +165,7 @@ Treat these as the standard. A new page of the same kind follows the closest one
 | Pricing | What bills · How a call bills · See what a run cost |
 | Release notes | November 2026 (30 November: v0.1.0). A designed page: a timeline drawn from a file per note in notes/ |
 | Agents | Define an agent · Fields · Reasoning effort · Cap how many turns a run takes · Add context without breaking the cache · Tools the model sees but can't run |
-| Runs | Start a run · What a run takes · Messages (Images, audio and files; Video and other providers' parts; Links) · Read its events · Run ids |
+| Runs | Start a run · What a run takes · Messages (Images, audio and files; Video and other providers' parts; Links) · Read its events · Run ids · Steer a live run (When a message isn't taken) |
 | Streaming events | Event kinds · A run, event by event · How a tool call streams · Send events to your app · Render each step (Thinking) · Client tools · The finished event (When the run ends) |
 | UI labels | A tool's labels · What each event carries · Thinking · How a detail fills in (As the model writes the call; While the tool runs; When the tool returns) · Hosted tools' labels |
 | Usage and cost | Record a run's usage · Bill your customers · Your tools' costs |
@@ -272,7 +272,7 @@ Pages are Markdown. The parser draws exactly these blocks, and anything else (ra
 | `{{hosted-tools}}`, `{{pricing}}`, `{{price:<id>}}` | The hosted tools, what bills, one tool's price | `billing/` |
 | `{{providers}}` | The providers JAC runs on | The models section |
 | `{{faq}}` | The site's FAQ | The home page's FAQ |
-| `{{flow:<name>}}` | A sequence diagram of how a call runs | The page's own `<name>Flow.ts`, named in `catalog/toolCallFlows.ts` |
+| `{{flow:<name>}}` | A sequence diagram of how a call runs, or how a message steers a run | The page's own `<name>Flow.ts`, named in `catalog/toolCallFlows.ts` |
 
 A new placeholder is named in `md/snippets/docsSnippets.ts`. What it's built from lives with the page that owns it, or in `md/snippets/` when several pages share it.
 

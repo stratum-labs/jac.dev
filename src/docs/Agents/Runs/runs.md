@@ -14,7 +14,7 @@ A run is one go of an agent at a conversation: it takes the agent, a client for 
 | `client` | Any async `chat.completions` client: see [Providers](/docs/providers) |
 | `messages` | The conversation so far, ending with a user turn |
 | `run_id` | An id for the run, unique while it runs; one is made when you leave it out |
-| `user_id` | Who the run is for: a client tool's result is taken only for them, and you record the run's usage against them |
+| `user_id` | Who the run is for: a client tool's result, or a message that [steers the run](#steer-a-live-run), is taken only for them, and you record the run's usage against them |
 
 ## Messages
 
@@ -114,7 +114,7 @@ A run is an async iterator of [events](/docs/streaming-events), and starts when 
 
 ## Run ids
 
-A run's `run_id` names it while it runs: [client tool](/docs/client-tools) results come back to it by that id, and you can record its [usage](/docs/usage-and-cost) under it. Leave it out and one is made for you.
+A run's `run_id` names it while it runs: [client tool](/docs/client-tools) results and messages that [steer it](#steer-a-live-run) reach it by that id, and you can record its [usage](/docs/usage-and-cost) under it. Leave it out and one is made for you.
 
 Pass your own, like the id your app gave the user's message, and a request that arrives twice can't run the agent twice. While a run is running, another with its id raises `DuplicateRunError` as it starts; the id is free again once the first has finished.
 
@@ -144,3 +144,73 @@ try {
   if (!(error instanceof DuplicateRunError)) throw error;
 }
 ```
+
+## Steer a live run
+
+`Run.steer` sends a user message to a run that's under way, so your user can redirect the agent without stopping it.
+
+{{flow:steer}}
+
+It finds the run by its id, so any request on the server running it can steer it:
+
+```python
+from jac import Run
+
+
+async def handle_steer(request):
+    body = request.json  # what your app sent
+    steered = await Run.steer(
+        run_id=body["run_id"],
+        content=body["content"],
+        user_id=request.user.id,  # who sent it
+    )
+    return {"steered": steered}
+```
+```typescript
+import { Run } from "jac-ai";
+
+async function handleSteer(request) {
+  const body = request.json; // what your app sent
+  const steered = await Run.steer({
+    runId: body.runId,
+    content: body.content,
+    userId: request.user.id, // who sent it
+  });
+  return { steered };
+}
+```
+
+`content` is a string or a list of parts, as in any [user message](#images-audio-and-files). `user_id` must be the one the run was started with.
+
+### When a message isn't taken
+
+`steer` returns true when the run takes the message, and it's appended to the run so the next turn can answer it. Otherwise it returns false, and the message goes nowhere:
+
+| Run | Why it can't take the message |
+| --- | --- |
+| One that has ended, or hasn't started | It has no turn under way to join |
+| One on its last turn | [`max_iterations`](/docs/agents#cap-how-many-turns-a-run-takes) leaves no turn to answer it |
+| One started for another user | Its `user_id` isn't the one you passed |
+| One on another server | `steer` finds only runs on its own: [route the message](/docs/client-tools#run-on-several-servers) as you would a client tool's result |
+
+From the handler above, your app gets:
+
+```json Result
+{
+  "steered": false
+}
+```
+
+Put the message back in the composer, so your user can send it as the next turn:
+
+```python
+response = await send_steer(run_id, content)  # your request
+if not response["steered"]:
+    composer.restore(content)
+```
+```typescript
+const { steered } = await sendSteer(runId, content); // your request
+if (!steered) composer.restore(content);
+```
+
+There's nothing to undo in your store: only a message the run takes joins the `messages` you [keep](/docs/transcripts#keep-the-transcript).
