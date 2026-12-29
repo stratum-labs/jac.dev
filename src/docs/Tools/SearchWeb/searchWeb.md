@@ -4,6 +4,12 @@
 
 ## Add it
 
+In Python, install the `search` extra, which brings in the package `SearchWeb` needs:
+
+{{install:search}}
+
+Then list the tool on your agent:
+
 ```python
 from jac.tools import SearchWeb
 
@@ -80,8 +86,9 @@ The results in rank order, numbered: each one's title and link, its author and d
 | --- | --- |
 | A search that finds nothing | `No results found.` |
 | A search that fails to run | `Error: web search failed for query: <query>` |
+| Any search, with the `search` extra [not installed](/docs/errors#when-a-hosted-tool-isn-t-installed) | `Error: tool 'search_web' failed.` |
 
-The model reads either one as the tool's result, and can search again in other words or answer without it.
+The model reads any of these as the tool's result, and can search again in other words or answer without it.
 
 ## Its step
 
