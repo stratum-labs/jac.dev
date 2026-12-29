@@ -22,7 +22,7 @@ A model may call several tools in one turn; each streams its own call and result
 
 ## Give an agent tools
 
-List the tools on the agent, and the model may call any of them. Hosted tools run on a JAC key, so here they take three steps from your [first request](/docs/quickstart#step-3-make-your-first-request).
+List the tools on the agent, and the model may call any of them. Hosted tools bill to a JAC key, so here they take three steps from your [first request](/docs/quickstart#step-3-make-your-first-request).
 
 ### Step 1: Create a JAC key
 
@@ -41,7 +41,7 @@ The run reads it for you: you never pass it to a tool.
 
 ### Step 3: Add tools to your agent
 
-In Python, `SearchWeb` and `WatchYoutube` each need a package that `jac-ai` leaves out by default. Install both with their extras, `search` and `youtube`:
+In Python, install the packages `SearchWeb` and `WatchYoutube` run on, as the `search` and `youtube` extras. `FetchUrl` needs neither:
 
 {{install:hosted-tools}}
 
@@ -88,7 +88,7 @@ See [Pricing](/docs/pricing) for what a call includes.
 
 ## When a tool fails
 
-A tool that raises doesn't end the run. The model gets `Error: tool '<name>' failed.` as the tool's result, and carries on: often it tries again, or answers without it. The error is logged on your server with the run's user. If it's a hosted tool's package that's missing, the log says [what to install](/docs/errors#when-a-hosted-tool-isn-t-installed).
+A tool that raises doesn't end the run. The model gets `Error: tool '<name>' failed.` as the tool's result, and carries on: often it tries again, or answers without it. The error is logged on your server with the run's user. A hosted tool that [isn't installed](/docs/errors#when-a-hosted-tool-isn-t-installed) fails the same way, and the log says what to install.
 
 ## What's next
 

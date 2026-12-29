@@ -38,13 +38,17 @@ These don't raise: the model gets them as the tool's result, and decides what to
 
 ### When a hosted tool isn't installed
 
-In Python, `SearchWeb` and `WatchYoutube` each need a package that comes with an extra. Without it, the agent still builds and the run still starts. When the model calls the tool, it gets `Error: tool '<name>' failed.`, and your server's log has an `ImportError` that names the package and the command to install it:
+`SearchWeb` and `WatchYoutube` each run on a package of their own, which Python installs as an extra: `search` or `youtube`. Leave it out and the run carries on without the tool: the model gets `Error: tool '<name>' failed.`, and your server's log says what to install:
 
-```text Search
-ImportError: Please install `exa-py` to use the search_web tool, you can use the `search` optional group — `pip install "jac-ai[search]"`
-```
-```text YouTube
-ImportError: Please install `youtube-transcript-api` to use the watch_youtube tool, you can use the `youtube` optional group — `pip install "jac-ai[youtube]"`
-```
+```text Server log
+10:14:03 ERROR Tool search_web failed for user user_42
+…
+ImportError: Please install `exa-py` to use the search_web tool,
+you can use the `search` optional group — `pip install "jac-ai[search]"`
 
-Run the command, then restart your server. `FetchUrl` needs no extra.
+10:16:41 ERROR Tool watch_youtube failed for user user_42
+…
+ImportError: Please install `youtube-transcript-api`
+to use the watch_youtube tool, you can use the `youtube` optional group —
+`pip install "jac-ai[youtube]"`
+```
