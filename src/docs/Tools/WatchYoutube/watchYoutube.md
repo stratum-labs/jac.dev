@@ -4,7 +4,7 @@
 
 ## Add it
 
-In Python, install the package `WatchYoutube` runs on, as the `youtube` extra:
+Install the package `WatchYoutube` runs on, as the `youtube` extra:
 
 {{install:youtube}}
 
