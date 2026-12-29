@@ -265,7 +265,7 @@ Pages are Markdown. The parser draws exactly these blocks, and anything else (ra
 | Placeholder | What it brings in | From |
 | --- | --- | --- |
 | `{{install}}` | The install command, per language | The home page's quick start |
-| `{{install:hosted-tools}}`, `{{install:search}}`, `{{install:youtube}}` | Python's install, with the extras hosted tools need | `md/snippets/fences/extraFence.ts` |
+| `{{install:hosted-tools}}`, `{{install:search}}`, `{{install:youtube}}` | The install of the extras hosted tools need, per language | `md/snippets/fences/extraFences.ts` |
 | `{{first-request}}` | The agent with no tools, and its run | `GetStarted/Quickstart/firstRequest.ts`; also the overview's hero |
 | `{{quickstart:define}}`, `{{quickstart:run}}` | The quick start's steps after install | The home page's quick start |
 | `{{quickstart:file}}` | Those steps as one file | `Tools/Tools/quickstartFile.ts` |

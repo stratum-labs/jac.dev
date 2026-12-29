@@ -41,7 +41,7 @@ The run reads it for you: you never pass it to a tool.
 
 ### Step 3: Install the hosted tools
 
-In Python, install the packages `SearchWeb` and `WatchYoutube` run on, as the `search` and `youtube` extras. `FetchUrl` needs neither:
+Install the packages `SearchWeb` and `WatchYoutube` run on, as the `search` and `youtube` extras. `FetchUrl` needs neither:
 
 {{install:hosted-tools}}
 

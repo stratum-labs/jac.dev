@@ -38,7 +38,7 @@ These don't raise: the model gets them as the tool's result, and decides what to
 
 ### When a hosted tool isn't installed
 
-`SearchWeb` and `WatchYoutube` each run on a package of their own, which Python installs as an extra: `search` or `youtube`. Leave it out and the run carries on without the tool: the model gets `Error: tool '<name>' failed.`, and your server's log says what to install:
+`SearchWeb` and `WatchYoutube` each run on a package of their own, which you install as an extra: `search` or `youtube`. Leave it out and the run carries on without the tool: the model gets `Error: tool '<name>' failed.`, and your server's log says what to install:
 
 ```text Server log
 10:14:03 ERROR Tool search_web failed for user user_42

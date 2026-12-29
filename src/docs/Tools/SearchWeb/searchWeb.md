@@ -4,7 +4,7 @@
 
 ## Add it
 
-In Python, install the package `SearchWeb` runs on, as the `search` extra:
+Install the package `SearchWeb` runs on, as the `search` extra:
 
 {{install:search}}
 

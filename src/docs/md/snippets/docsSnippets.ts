@@ -1,7 +1,7 @@
 import { pricing } from "@/billing/pricing";
 import { toolCallFlows } from "@/docs/catalog/toolCallFlows";
 import { codeFence } from "@/docs/md/snippets/fences/codeFence";
-import { extraFence } from "@/docs/md/snippets/fences/extraFence";
+import { extraFences } from "@/docs/md/snippets/fences/extraFences";
 import { faqSnippet } from "@/docs/Reference/Faq/faqSnippet";
 import { firstRequest } from "@/docs/GetStarted/Quickstart/firstRequest";
 import { flowFence } from "@/docs/md/snippets/fences/flowFence";
@@ -20,8 +20,8 @@ import { sdkLanguages } from "@/site/sdkLanguages";
 /**
  * What the docs share with the rest of the site, by the name a page writes
  * on a line of its own (`{{install}}`), as Markdown, so a page never drifts
- * from the home page, billing or the FAQ: the install commands, and Python's
- * with the extras hosted tools need; the first request (also the overview's),
+ * from the home page, billing or the FAQ: the install commands, and the
+ * extras hosted tools need; the first request (also the overview's),
  * each quick start step after install, the run step with its imports, and the
  * steps as one file; the hosted tools, what bills, and one tool's price; the
  * providers; the FAQ; and how a call to each kind of tool runs; and the
@@ -29,9 +29,9 @@ import { sdkLanguages } from "@/site/sdkLanguages";
  */
 export const docsSnippets: Readonly<Record<string, string>> = {
   install: sdkLanguages.map(({ id, label }) => codeFence(`bash ${label} for=${id}`, installCommands[id])).join("\n"),
-  "install:hosted-tools": extraFence("search", "youtube"),
-  "install:search": extraFence("search"),
-  "install:youtube": extraFence("youtube"),
+  "install:hosted-tools": extraFences("search", "youtube"),
+  "install:search": extraFences("search"),
+  "install:youtube": extraFences("youtube"),
   "first-request": sdkFences(firstRequest),
   "start-run": sdkFences(startRun),
   "quickstart:file": sdkFences(quickstartFile),
