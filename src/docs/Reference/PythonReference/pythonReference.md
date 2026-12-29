@@ -114,6 +114,20 @@ Give exactly one of `server` or `client`.
 
 | Constructor | Tool name the model calls | Takes |
 | --- | --- | --- |
-| `SearchWeb(num_results=5)` | `search_web` | `query` |
+| `SearchWeb()` | `search_web` | `query` |
 | `FetchUrl()` | `fetch_url` | `url` |
 | `WatchYoutube()` | `watch_youtube` | `url` |
+
+### SearchWeb
+
+Its options shape every search the agent runs, and all of them can be left out. See [Search web](/docs/search-web#options) for what each one does.
+
+| Option | Type | Default |
+| --- | --- | --- |
+| `num_results` | `int` | `5` |
+| `search_type` | `str` | `"auto"` |
+| `include_domains` | `list[str] \| None` | `None`, every domain |
+| `exclude_domains` | `list[str] \| None` | `None` |
+| `start_published_date` | `str \| None`, in ISO 8601 | `None`, any date |
+| `end_published_date` | `str \| None`, in ISO 8601 | `None`, any date |
+| `max_age_hours` | `int \| None`, hours | `None`, cached text where there is any |
