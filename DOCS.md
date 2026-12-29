@@ -272,7 +272,7 @@ Pages are Markdown. The parser draws exactly these blocks, and anything else (ra
 | `{{hosted-tools}}`, `{{pricing}}`, `{{price:<id>}}` | The hosted tools, what bills, one tool's price | `billing/` |
 | `{{providers}}` | The providers JAC runs on | The models section |
 | `{{faq}}` | The site's FAQ | The home page's FAQ |
-| `{{flow:<name>}}` | A sequence diagram of how a call runs | The page's own `<name>Flow.ts`, named in `catalog/toolCallFlows.ts` |
+| `{{flow:<name>}}` | A sequence diagram of how a call runs, or how a message steers a run | The page's own `<name>Flow.ts`, named in `catalog/toolCallFlows.ts` |
 
 A new placeholder is named in `md/snippets/docsSnippets.ts`. What it's built from lives with the page that owns it, or in `md/snippets/` when several pages share it.
 

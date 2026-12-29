@@ -147,7 +147,11 @@ try {
 
 ## Steer a live run
 
-`Run.steer` sends a user message to a run that's under way, so your user can redirect the agent without stopping it. It finds the run by its id, so any request on the server running it can steer it:
+`Run.steer` sends a user message to a run that's under way, so your user can redirect the agent without stopping it.
+
+{{flow:steer}}
+
+It finds the run by its id, so any request on the server running it can steer it:
 
 ```python
 from jac import Run
@@ -155,31 +159,61 @@ from jac import Run
 
 async def handle_steer(request):
     body = request.json  # what your app sent
-    return await Run.steer(
+    steered = await Run.steer(
         run_id=body["run_id"],
         content=body["content"],
         user_id=request.user.id,  # who sent it
     )
+    return {"steered": steered}
 ```
 ```typescript
 import { Run } from "jac-ai";
 
 async function handleSteer(request) {
   const body = request.json; // what your app sent
-  return Run.steer({
+  const steered = await Run.steer({
     runId: body.runId,
     content: body.content,
     userId: request.user.id, // who sent it
   });
+  return { steered };
 }
 ```
 
 `content` is a string or a list of parts, as in any [user message](#images-audio-and-files). `user_id` must be the one the run was started with.
 
-The turn under way finishes first, along with any tools it called. Your message then joins the transcript, and the agent takes another turn to answer it, even if it had just replied without calling a tool. Messages sent during the same turn join in the order they came, and the agent reads them together.
-
 ### When a message isn't answered
 
-`steer` returns false when no live run on that server matches the `run_id` and `user_id`: the run hasn't started or has already ended, the id is wrong, or the run is for someone else. If the run has ended, send the message as the next user turn of a new run. With several servers, route the message to the one running the run, as you would a [client tool's result](/docs/client-tools#run-on-several-servers).
+`steer` returns false when no live run on that server matches the `run_id` and `user_id`, most often because the run has just ended. From the handler above, your app gets:
 
-Steering doesn't raise the agent's [`max_iterations`](/docs/agents#cap-how-many-turns-a-run-takes). A message sent during the last turn it allows joins the transcript, but the run ends there. Start a new run with that transcript, which now ends with the user's message, and the agent answers it.
+```json Result
+{
+  "steered": false
+}
+```
+
+To have it answered anyway, your server can start a new run with the message as its next user turn:
+
+```python
+if not steered:
+    history = await store.load(conversation_id)
+    run = Run(
+        agent,
+        client=client,
+        messages=[*history, {"role": "user", "content": content}],
+    )
+```
+```typescript
+if (!steered) {
+  const history = await store.load(conversationId);
+  const run = new Run(agent, {
+    client,
+    messages: [...history, { role: "user", content }],
+  });
+}
+```
+
+With several servers, send the message to the one running the run, as you would a [client tool's result](/docs/client-tools#run-on-several-servers).
+
+> [!WARNING]
+> A message sent during the last turn [`max_iterations`](/docs/agents#cap-how-many-turns-a-run-takes) allows goes unanswered, though `steer` returns true. If the run's last `finished` event has `messages` that end with a user turn, pass them to a new run as they are.
