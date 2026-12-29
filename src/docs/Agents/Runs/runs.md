@@ -201,7 +201,7 @@ From the handler above, your app gets:
 }
 ```
 
-Put the message back in the composer, so your user can send it as the next turn:
+So your UI can put the message back in the composer, ready for your user to send as the next turn:
 
 ```python
 response = await send_steer(run_id, content)  # your request
