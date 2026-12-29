@@ -8,7 +8,7 @@ Tools are what an agent does beyond writing: look something up, read a page, edi
 | --- | --- | --- |
 | [Your tools](/docs/your-tools) | In your code, beside the run | Your database, your APIs, anything your server can reach |
 | [Client tools](/docs/client-tools) | In your app: a browser, an editor, a desktop app | What only the user's machine can do, like editing an open file |
-| Hosted tools | On JAC, billed per call to your key | [Search web](/docs/search-web), [Fetch URL](/docs/fetch-url), [Watch YouTube](/docs/watch-youtube) |
+| Hosted tools | On JAC, billed per call to your key | [Search Web](/docs/search-web), [Fetch URL](/docs/fetch-url), [Watch YouTube](/docs/watch-youtube) |
 
 ## How a call runs
 
@@ -94,5 +94,5 @@ A tool that raises doesn't end the run. The model gets `Error: tool '<name>' fai
 
 - [Your tools](/docs/your-tools): write a tool that runs in your code.
 - [Client tools](/docs/client-tools): execute tools in your app from an agent anywhere, through the client tool bridge.
-- [Search web](/docs/search-web), [Fetch URL](/docs/fetch-url) and [Watch YouTube](/docs/watch-youtube): each hosted tool's options and output.
+- [Search Web](/docs/search-web), [Fetch URL](/docs/fetch-url) and [Watch YouTube](/docs/watch-youtube): each hosted tool's options and output.
 - [Streaming events](/docs/streaming-events): every event a run yields, and how to render each one.

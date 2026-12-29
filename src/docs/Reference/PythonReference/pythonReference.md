@@ -46,6 +46,8 @@ One go of an agent at a conversation, iterated for its events. See [Runs](/docs/
 
 `async for event in run` yields its [events](/docs/streaming-events). `await Run.submit(run_id=..., tool_call_id=..., result=..., user_id=...)` answers a client tool's call, from any request on the server the run is on, and returns `False` when no run there is waiting on that call for that user.
 
+`await Run.steer(run_id=..., content=..., user_id=...)` sends a user message, a `str` or a `list[dict]` of content parts, to a live run on that server, and returns `True` when the run takes it. It returns `False` when none there matches that `run_id` and `user_id`, or the run is on the last turn `max_iterations` allows. Leave `user_id` out for a run started without one. See [Steer a live run](/docs/runs#steer-a-live-run).
+
 ### RunContext
 
 What a tool's function is told about the run it's in.
@@ -114,6 +116,20 @@ Give exactly one of `server` or `client`.
 
 | Constructor | Tool name the model calls | Takes |
 | --- | --- | --- |
-| `SearchWeb(num_results=5)` | `search_web` | `query` |
+| `SearchWeb()` | `search_web` | `query` |
 | `FetchUrl()` | `fetch_url` | `url` |
 | `WatchYoutube()` | `watch_youtube` | `url` |
+
+### SearchWeb
+
+Its options shape every search the agent runs, and all of them can be left out. See [Search Web](/docs/search-web#options) for what each one does.
+
+| Option | Type | Default |
+| --- | --- | --- |
+| `num_results` | `int` | `5` |
+| `search_type` | `str` | `"auto"` |
+| `include_domains` | `list[str] \| None` | `None`, every domain |
+| `exclude_domains` | `list[str] \| None` | `None` |
+| `start_published_date` | `str \| None`, in ISO 8601 | `None`, any date |
+| `end_published_date` | `str \| None`, in ISO 8601 | `None`, any date |
+| `max_age_hours` | `int \| None`, hours | `None`, cached text where there is any |
