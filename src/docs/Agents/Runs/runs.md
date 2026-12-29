@@ -182,9 +182,15 @@ async function handleSteer(request) {
 
 `content` is a string or a list of parts, as in any [user message](#images-audio-and-files). `user_id` must be the one the run was started with.
 
-### When a message isn't answered
+### When a message isn't taken
 
-`steer` returns false when no live run on that server matches the `run_id` and `user_id`, most often because the run has just ended. From the handler above, your app gets:
+`steer` returns true when the run takes the message, so another turn answers it. Otherwise it returns false, and the message goes nowhere:
+
+- The run has ended, or hasn't started.
+- The run is on the last turn its agent's [`max_iterations`](/docs/agents#cap-how-many-turns-a-run-takes) allows, so there's no turn left to answer it.
+- No run on that server matches the `run_id` and `user_id`. With several servers, send the message to the one running the run, as you would a [client tool's result](/docs/client-tools#run-on-several-servers).
+
+From the handler above, your app gets:
 
 ```json Result
 {
@@ -192,28 +198,16 @@ async function handleSteer(request) {
 }
 ```
 
-To have it answered anyway, your server can start a new run with the message as its next user turn:
+Put the message back in the composer, so your user can send it as the next turn:
 
 ```python
-if not steered:
-    history = await store.load(conversation_id)
-    run = Run(
-        agent,
-        client=client,
-        messages=[*history, {"role": "user", "content": content}],
-    )
+response = await send_steer(run_id, content)  # your request
+if not response["steered"]:
+    composer.restore(content)
 ```
 ```typescript
-if (!steered) {
-  const history = await store.load(conversationId);
-  const run = new Run(agent, {
-    client,
-    messages: [...history, { role: "user", content }],
-  });
-}
+const { steered } = await sendSteer(runId, content); // your request
+if (!steered) composer.restore(content);
 ```
 
-With several servers, send the message to the one running the run, as you would a [client tool's result](/docs/client-tools#run-on-several-servers).
-
-> [!WARNING]
-> A message sent during the last turn [`max_iterations`](/docs/agents#cap-how-many-turns-a-run-takes) allows goes unanswered, though `steer` returns true. If the run's last `finished` event has `messages` that end with a user turn, pass them to a new run as they are.
+There's nothing to undo in your store: only a message the run takes joins the `messages` you [keep](/docs/transcripts#keep-the-transcript).

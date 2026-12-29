@@ -165,7 +165,7 @@ Treat these as the standard. A new page of the same kind follows the closest one
 | Pricing | What bills · How a call bills · See what a run cost |
 | Release notes | November 2026 (30 November: v0.1.0). A designed page: a timeline drawn from a file per note in notes/ |
 | Agents | Define an agent · Fields · Reasoning effort · Cap how many turns a run takes · Add context without breaking the cache · Tools the model sees but can't run |
-| Runs | Start a run · What a run takes · Messages (Images, audio and files; Video and other providers' parts; Links) · Read its events · Run ids · Steer a live run (When a message isn't answered) |
+| Runs | Start a run · What a run takes · Messages (Images, audio and files; Video and other providers' parts; Links) · Read its events · Run ids · Steer a live run (When a message isn't taken) |
 | Streaming events | Event kinds · A run, event by event · How a tool call streams · Send events to your app · Render each step (Thinking) · Client tools · The finished event (When the run ends) |
 | UI labels | A tool's labels · What each event carries · Thinking · How a detail fills in (As the model writes the call; While the tool runs; When the tool returns) · Hosted tools' labels |
 | Usage and cost | Record a run's usage · Bill your customers · Your tools' costs |
