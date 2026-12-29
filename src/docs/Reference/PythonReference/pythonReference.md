@@ -120,7 +120,7 @@ Give exactly one of `server` or `client`.
 
 ### SearchWeb
 
-Its options shape every search the agent runs, and all of them can be left out. See [Search web](/docs/search-web#options) for what each one does.
+Its options shape every search the agent runs, and all of them can be left out. See [Search Web](/docs/search-web#options) for what each one does.
 
 | Option | Type | Default |
 | --- | --- | --- |
